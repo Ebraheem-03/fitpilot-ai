@@ -23,3 +23,4 @@ data/evaluation-fixtures/vision/**/*.landmarks.json
 
 # Claude Code agent worktrees (local only)
 .claude/worktrees
+docs/ai-sessions
