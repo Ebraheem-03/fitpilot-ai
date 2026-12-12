@@ -1,0 +1,30 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "screening": {
+      "type": "object",
+      "properties": {
+        "medical_condition": {
+          "type": "boolean"
+        },
+        "pregnant_or_breastfeeding": {
+          "type": "boolean"
+        },
+        "eating_disorder": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "medical_condition",
+        "pregnant_or_breastfeeding",
+        "eating_disorder"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "screening"
+  ],
+  "additionalProperties": false
+}
