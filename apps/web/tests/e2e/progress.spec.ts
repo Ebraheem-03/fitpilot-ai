@@ -122,7 +122,8 @@ test("EXIT-S6: two full workouts → progress view → a suggestion citing both 
   await visible(page, "pending-proposal")
     .getByRole("button", { name: "Accept this change" })
     .click();
-  await expect(visible(page, "decision-confirmed")).toContainText("version 2 is now your plan");
+  // the page refreshes and the decided proposal leaves the list (as on the plan page)
+  await expect(visible(page, "pending-proposal")).toHaveCount(0);
   await page.goto("/app/plan");
   await expect(page.getByTestId("plan-version-label")).toHaveText("· version 2");
 
