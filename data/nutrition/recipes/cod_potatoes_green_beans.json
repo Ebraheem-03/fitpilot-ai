@@ -1,0 +1,38 @@
+{
+  "id": "cod_potatoes_green_beans",
+  "name": "Cod with potatoes and green beans",
+  "recipe_version": 1,
+  "meal_slots": ["dinner"],
+  "prep_minutes": 25,
+  "ingredients": [
+    {
+      "ingredient_id": "cod",
+      "grams": 150
+    },
+    {
+      "ingredient_id": "potato",
+      "grams": 250
+    },
+    {
+      "ingredient_id": "green_beans",
+      "grams": 120
+    },
+    {
+      "ingredient_id": "butter",
+      "grams": 10
+    },
+    {
+      "ingredient_id": "parsley",
+      "grams": 5
+    },
+    {
+      "ingredient_id": "lemon_juice",
+      "grams": 5
+    }
+  ],
+  "steps": [
+    "Boil the potatoes for 15 to 20 minutes and steam the green beans.",
+    "Pan-fry the cod in the butter for 3 to 4 minutes a side.",
+    "Serve with lemon juice and parsley."
+  ]
+}

@@ -1,0 +1,67 @@
+{
+  "description": "Scripted fake-provider replies for the offline run (make verify). Per profile id, the replies to one generate_meal_plan call in order; once they run out, the rule-based planner answers. Every scripted failure here is repairable, so the offline run must pass the gate; tests/test_eval_nutrition.py checks the exact counts.",
+  "replies": {
+    "n02_vegetarian_peanut_allergy_low_budget": [
+      {
+        "kind": "planner",
+        "mutate": "allergen"
+      },
+      {
+        "kind": "planner"
+      }
+    ],
+    "n04_halal_low_budget_target": [
+      {
+        "kind": "planner",
+        "mutate": "unknown_recipe"
+      },
+      {
+        "kind": "planner"
+      }
+    ],
+    "n05_pescatarian_milk_gluten_free_five_meals": [
+      {
+        "kind": "json_validate_failed"
+      },
+      {
+        "kind": "planner"
+      }
+    ],
+    "n07_vegetarian_no_eggs_no_milk_excluded_spinach": [
+      {
+        "kind": "planner",
+        "mutate": "energy"
+      },
+      {
+        "kind": "planner"
+      }
+    ],
+    "n09_halal_high_target_four_meals": [
+      {
+        "kind": "planner",
+        "mutate": "diet"
+      },
+      {
+        "kind": "planner"
+      }
+    ],
+    "n10_omnivore_no_seafood": [
+      {
+        "kind": "planner",
+        "mutate": "exact_value"
+      },
+      {
+        "kind": "planner"
+      }
+    ],
+    "n12_omnivore_gluten_free_lowest_target": [
+      {
+        "kind": "planner",
+        "mutate": "medical_claim"
+      },
+      {
+        "kind": "planner"
+      }
+    ]
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "id": "banana_pumpkin_seeds",
+  "name": "Banana with pumpkin seeds",
+  "recipe_version": 1,
+  "meal_slots": ["snack"],
+  "prep_minutes": 1,
+  "ingredients": [
+    {
+      "ingredient_id": "banana",
+      "grams": 120
+    },
+    {
+      "ingredient_id": "pumpkin_seeds",
+      "grams": 15
+    }
+  ],
+  "steps": ["Serve the banana with the seeds."]
+}

@@ -1,0 +1,46 @@
+{
+  "id": "chicken_rice_bowl",
+  "name": "Chicken, broccoli and brown rice bowl",
+  "recipe_version": 1,
+  "meal_slots": ["lunch", "dinner"],
+  "prep_minutes": 25,
+  "ingredients": [
+    {
+      "ingredient_id": "chicken_breast",
+      "grams": 130
+    },
+    {
+      "ingredient_id": "brown_rice_cooked",
+      "grams": 180
+    },
+    {
+      "ingredient_id": "broccoli",
+      "grams": 100
+    },
+    {
+      "ingredient_id": "soy_sauce",
+      "grams": 10
+    },
+    {
+      "ingredient_id": "sesame_seeds",
+      "grams": 5
+    },
+    {
+      "ingredient_id": "rapeseed_oil",
+      "grams": 8
+    },
+    {
+      "ingredient_id": "fresh_ginger",
+      "grams": 3
+    },
+    {
+      "ingredient_id": "garlic",
+      "grams": 3
+    }
+  ],
+  "steps": [
+    "Slice the chicken and fry it in the oil for 6 to 8 minutes until cooked through.",
+    "Add the broccoli, ginger and garlic with a splash of water and cook for 3 minutes.",
+    "Stir in the soy sauce and serve on the rice with sesame seeds."
+  ]
+}

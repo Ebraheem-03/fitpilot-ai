@@ -1,0 +1,82 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "dietary_pattern": {
+      "type": "string",
+      "enum": [
+        "omnivore",
+        "pescatarian",
+        "vegetarian",
+        "vegan",
+        "halal"
+      ]
+    },
+    "allergies": {
+      "maxItems": 14,
+      "type": "array",
+      "items": {
+        "type": "string",
+        "enum": [
+          "gluten",
+          "crustaceans",
+          "eggs",
+          "fish",
+          "peanuts",
+          "soy",
+          "milk",
+          "tree_nuts",
+          "celery",
+          "mustard",
+          "sesame",
+          "sulphites",
+          "lupin",
+          "molluscs"
+        ]
+      }
+    },
+    "excluded_ingredients": {
+      "maxItems": 30,
+      "type": "array",
+      "items": {
+        "type": "string",
+        "maxLength": 64,
+        "pattern": "^[a-z0-9_]+$"
+      }
+    },
+    "budget_level": {
+      "type": "string",
+      "enum": [
+        "low",
+        "moderate",
+        "flexible"
+      ]
+    },
+    "meals_per_day": {
+      "type": "integer",
+      "minimum": 2,
+      "maximum": 5
+    },
+    "energy_target_kcal": {
+      "anyOf": [
+        {
+          "type": "integer",
+          "minimum": 500,
+          "maximum": 6000
+        },
+        {
+          "type": "null"
+        }
+      ]
+    }
+  },
+  "required": [
+    "dietary_pattern",
+    "allergies",
+    "excluded_ingredients",
+    "budget_level",
+    "meals_per_day",
+    "energy_target_kcal"
+  ],
+  "additionalProperties": false
+}

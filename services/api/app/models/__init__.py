@@ -2,6 +2,13 @@
 
 from app.models.base import Base
 from app.models.gym import Gym, GymMembership, MembershipStatus
+from app.models.nutrition import (
+    BudgetLevel,
+    DietaryPattern,
+    MealPlanGenerationClaim,
+    MealPlanRecord,
+    MemberNutritionProfile,
+)
 from app.models.plan import (
     PlanGenerationClaim,
     PlannedExerciseRecord,
@@ -22,10 +29,15 @@ from app.models.user import User, UserRole, UserStatus
 
 __all__ = [
     "Base",
+    "BudgetLevel",
+    "DietaryPattern",
     "ExperienceLevel",
     "Goal",
     "Gym",
     "GymMembership",
+    "MealPlanGenerationClaim",
+    "MealPlanRecord",
+    "MemberNutritionProfile",
     "MemberProfile",
     "MembershipStatus",
     "PerformanceRecord",

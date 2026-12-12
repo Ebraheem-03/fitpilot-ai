@@ -1,0 +1,33 @@
+{
+  "id": "millet_mango_porridge",
+  "name": "Millet porridge with mango",
+  "recipe_version": 1,
+  "meal_slots": ["breakfast"],
+  "prep_minutes": 10,
+  "ingredients": [
+    {
+      "ingredient_id": "millet_cooked",
+      "grams": 200
+    },
+    {
+      "ingredient_id": "coconut_milk",
+      "grams": 50
+    },
+    {
+      "ingredient_id": "mango",
+      "grams": 100
+    },
+    {
+      "ingredient_id": "sunflower_seeds",
+      "grams": 10
+    },
+    {
+      "ingredient_id": "maple_syrup",
+      "grams": 10
+    }
+  ],
+  "steps": [
+    "Warm the cooked millet with the coconut milk and a splash of water.",
+    "Top with diced mango, sunflower seeds and maple syrup."
+  ]
+}

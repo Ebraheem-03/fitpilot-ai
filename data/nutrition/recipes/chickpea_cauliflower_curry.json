@@ -1,0 +1,58 @@
+{
+  "id": "chickpea_cauliflower_curry",
+  "name": "Chickpea and cauliflower curry with brown rice",
+  "recipe_version": 1,
+  "meal_slots": ["dinner"],
+  "prep_minutes": 30,
+  "ingredients": [
+    {
+      "ingredient_id": "chickpeas_cooked",
+      "grams": 150
+    },
+    {
+      "ingredient_id": "cauliflower",
+      "grams": 100
+    },
+    {
+      "ingredient_id": "spinach",
+      "grams": 50
+    },
+    {
+      "ingredient_id": "onion",
+      "grams": 60
+    },
+    {
+      "ingredient_id": "canned_tomatoes",
+      "grams": 120
+    },
+    {
+      "ingredient_id": "coconut_milk",
+      "grams": 60
+    },
+    {
+      "ingredient_id": "curry_powder",
+      "grams": 4
+    },
+    {
+      "ingredient_id": "garlic",
+      "grams": 4
+    },
+    {
+      "ingredient_id": "fresh_ginger",
+      "grams": 3
+    },
+    {
+      "ingredient_id": "rapeseed_oil",
+      "grams": 8
+    },
+    {
+      "ingredient_id": "brown_rice_cooked",
+      "grams": 150
+    }
+  ],
+  "steps": [
+    "Soften the onion, garlic and ginger in the oil and stir in the curry powder.",
+    "Add the cauliflower, chickpeas, tomatoes and coconut milk and simmer for 15 minutes.",
+    "Stir in the spinach and serve with rice."
+  ]
+}

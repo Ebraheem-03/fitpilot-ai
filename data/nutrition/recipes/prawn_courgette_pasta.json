@@ -1,0 +1,42 @@
+{
+  "id": "prawn_courgette_pasta",
+  "name": "Garlic prawn and courgette pasta",
+  "recipe_version": 1,
+  "meal_slots": ["dinner"],
+  "prep_minutes": 20,
+  "ingredients": [
+    {
+      "ingredient_id": "shrimp",
+      "grams": 120
+    },
+    {
+      "ingredient_id": "pasta_cooked",
+      "grams": 200
+    },
+    {
+      "ingredient_id": "courgette",
+      "grams": 100
+    },
+    {
+      "ingredient_id": "garlic",
+      "grams": 6
+    },
+    {
+      "ingredient_id": "olive_oil",
+      "grams": 10
+    },
+    {
+      "ingredient_id": "lemon_juice",
+      "grams": 5
+    },
+    {
+      "ingredient_id": "parsley",
+      "grams": 5
+    }
+  ],
+  "steps": [
+    "Fry the sliced courgette in the oil for 4 minutes.",
+    "Add the garlic and prawns and cook for 3 minutes until pink all through.",
+    "Toss with the pasta, lemon juice and parsley."
+  ]
+}

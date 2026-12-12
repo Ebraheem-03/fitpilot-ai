@@ -1,0 +1,46 @@
+{
+  "id": "tofu_scramble_tortillas",
+  "name": "Tofu scramble in corn tortillas",
+  "recipe_version": 1,
+  "meal_slots": ["breakfast", "lunch"],
+  "prep_minutes": 15,
+  "ingredients": [
+    {
+      "ingredient_id": "tofu_firm",
+      "grams": 150
+    },
+    {
+      "ingredient_id": "red_pepper",
+      "grams": 60
+    },
+    {
+      "ingredient_id": "spinach",
+      "grams": 40
+    },
+    {
+      "ingredient_id": "onion",
+      "grams": 40
+    },
+    {
+      "ingredient_id": "olive_oil",
+      "grams": 5
+    },
+    {
+      "ingredient_id": "paprika",
+      "grams": 1
+    },
+    {
+      "ingredient_id": "corn_tortilla",
+      "grams": 52
+    },
+    {
+      "ingredient_id": "salt",
+      "grams": 1
+    }
+  ],
+  "steps": [
+    "Soften the chopped onion and pepper in the oil for 4 minutes.",
+    "Crumble in the tofu with paprika and salt and cook for 3 minutes.",
+    "Stir in the spinach until wilted and serve in warm tortillas."
+  ]
+}

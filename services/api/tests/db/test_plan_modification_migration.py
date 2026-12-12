@@ -1,4 +1,4 @@
-"""Migration 0008 (M4 S5): plan versions say who made them, why, and what changed; proposals."""
+"""Migration 0009 (M4 S5): plan versions say who made them, why, and what changed; proposals."""
 
 import uuid
 
@@ -36,7 +36,7 @@ def _user(db: Session) -> uuid.UUID:
     return user
 
 
-def test_0008_round_trips_and_drops_rows_the_old_schema_cannot_hold(db_url: str) -> None:
+def test_0009_round_trips_and_drops_rows_the_old_schema_cannot_hold(db_url: str) -> None:
     cfg = alembic_config(db_url)
     eng = create_engine(db_url)
     user = uuid.uuid4()
@@ -56,7 +56,7 @@ def test_0008_round_trips_and_drops_rows_the_old_schema_cannot_hold(db_url: str)
                         "p": None,
                     },
                 )
-        command.downgrade(cfg, "0007")
+        command.downgrade(cfg, "0008")
         with eng.connect() as conn:
             left = conn.execute(
                 text("SELECT version, status FROM training_plans WHERE user_id = :u"), {"u": user}
