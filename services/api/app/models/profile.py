@@ -73,3 +73,5 @@ class MemberProfile(Timestamps, Base):
     tracking_data_consent_version: Mapped[int | None] = mapped_column(SmallInteger)
     chat_storage_consent_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     chat_storage_consent_version: Mapped[int | None] = mapped_column(SmallInteger)
+    # when the member last deleted all saved chats: an answer in flight then is not saved
+    chat_history_cleared_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))

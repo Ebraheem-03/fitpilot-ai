@@ -37,7 +37,11 @@ COACH_OUTCOMES: tuple[CoachOutcome, ...] = (
     "fallback",
 )
 CoachProposalErrorCode = Literal[
-    "plan_change_invalid", "proposal_pending", "modification_limit_reached", "no_active_plan"
+    "plan_change_invalid",
+    "proposal_pending",
+    "modification_limit_reached",
+    "no_active_plan",
+    "proposal_failed",
 ]
 Role = Literal["member", "assistant"]
 

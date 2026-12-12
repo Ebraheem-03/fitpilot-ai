@@ -17,6 +17,8 @@ export function sendErrorMessage(code: CoachErrorCode, retryAfterS: number | nul
       return "Saving chats is off, so this conversation can't be continued. Start a new chat.";
     case "conversation_not_found":
       return "That conversation isn't available any more. Start a new chat.";
+    case "idempotency_key_reused":
+      return "That message couldn't be sent as it was. Please send it again.";
     case "coach_limit_reached":
       return `You've reached today's limit for messages to the coach.${wait(retryAfterS)}`;
     case "coach_busy":
@@ -43,6 +45,7 @@ export const PROPOSAL_ERROR_TITLES: Record<CoachProposalErrorCode, string> = {
   proposal_pending: "Not proposed: another change is waiting for your decision",
   modification_limit_reached: "Not proposed: today's limit for plan changes is reached",
   no_active_plan: "Not proposed: you don't have an active plan yet",
+  proposal_failed: "Not proposed: the change could not be made",
 };
 
 export function formatDate(iso: string): string {

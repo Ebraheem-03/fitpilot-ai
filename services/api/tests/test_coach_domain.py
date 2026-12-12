@@ -8,6 +8,7 @@ from collections.abc import Sequence
 from typing import Any
 
 import pytest
+from pydantic import ValidationError
 
 from app.schemas.plan import PlanEdit, PlanValidationIssue
 from app.services.catalog import load_catalog
@@ -198,6 +199,21 @@ def test_plan_change_shape_and_rules() -> None:
     medical = proposal_turn()
     medical["plan_change"]["reason"] = "Easier on your injury."
     assert codes(medical) == ["medical_claim"]
+
+
+def test_a_blank_proposal_reason_is_a_schema_error_and_is_repaired() -> None:
+    blank = proposal_turn()
+    blank["plan_change"]["reason"] = "   "
+    with pytest.raises(ValidationError):
+        CoachTurn.model_validate(blank)
+    padded = proposal_turn()
+    padded["plan_change"]["reason"] = "  More variety.  "
+    change = CoachTurn.model_validate(padded).plan_change
+    assert change is not None and change.reason == "More variety."
+    draft, _fake, executor = run(blank, proposal_turn(), message="swap the squat")
+    assert (draft.reply.outcome, draft.result) == ("proposal", "repaired")
+    assert draft.first_issue_codes == ("schema",)
+    assert len(executor.calls) == 1 and executor.calls[0][1] == "More variety on Monday."
 
 
 def test_wire_schema_is_strict_and_narrowed_to_the_catalogue() -> None:

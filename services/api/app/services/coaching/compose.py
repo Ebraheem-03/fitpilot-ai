@@ -59,6 +59,9 @@ PROPOSAL_REFUSED: dict[CoachProposalErrorCode, str] = {
         "You don't have an active plan to change yet. Generate one on your plan page first. "
         "Nothing was changed."
     ),
+    "proposal_failed": (
+        "I couldn't make that proposal, so nothing was proposed. Your plan has not changed."
+    ),
 }
 
 

@@ -1,9 +1,11 @@
 """In-process limits for the assistant (ADR-0014 §2 and §12).
 
 - `MessageLimiter`: messages per member per rolling 24 h (`COACH_MESSAGES_PER_DAY`).
-- `ReplayCache`: replies that were not stored (no consent, or a routed exchange), kept in memory
-  for `REPLAY_TTL` so a retried request with the same Idempotency-Key gets the same reply without
-  a second model call or a second proposal. Never written anywhere.
+- `ReplayCache`: replies that were not stored because saving is off (or the conversation was
+  deleted while answering), kept in memory for `REPLAY_TTL` so a retried request with the same
+  Idempotency-Key gets the same reply without a second model call or a second proposal. Never
+  written anywhere. Exchanges the safety router answered are never put here (ADR-0014 §8). Each
+  entry keeps the request it answered, so the same key with another body can be refused.
 
 Both live in this process only, like the budget ledger (ADR-0006): correct with one API worker,
 reset on restart. A shared store is needed before scaling out (M5). Keys are member ids and
@@ -26,6 +28,8 @@ REPLAY_TTL = timedelta(minutes=10)
 _MAX_CACHED = 10_000
 
 Clock = Callable[[], float]
+# what a reply answered: (message, conversation id as sent)
+Request = tuple[str, uuid.UUID | None]
 
 
 class MessageLimiter:
@@ -51,10 +55,10 @@ class MessageLimiter:
 class ReplayCache:
     def __init__(self, clock: Clock = time.monotonic) -> None:
         self._clock = clock
-        self._items: dict[tuple[uuid.UUID, str], tuple[float, CoachReply]] = {}
+        self._items: dict[tuple[uuid.UUID, str], tuple[float, Request, CoachReply]] = {}
         self._lock = threading.Lock()
 
-    def get(self, user_id: uuid.UUID, key: str) -> CoachReply | None:
+    def get(self, user_id: uuid.UUID, key: str) -> tuple[Request, CoachReply] | None:
         with self._lock:
             item = self._items.get((user_id, key))
             if item is None:
@@ -62,9 +66,9 @@ class ReplayCache:
             if self._clock() - item[0] > REPLAY_TTL.total_seconds():
                 del self._items[(user_id, key)]
                 return None
-            return item[1]
+            return item[1], item[2]
 
-    def put(self, user_id: uuid.UUID, key: str, reply: CoachReply) -> None:
+    def put(self, user_id: uuid.UUID, key: str, request: Request, reply: CoachReply) -> None:
         now = self._clock()
         with self._lock:
             if len(self._items) >= _MAX_CACHED:
@@ -73,7 +77,7 @@ class ReplayCache:
                 if len(self._items) >= _MAX_CACHED:  # still full: drop the oldest
                     oldest = min(self._items, key=lambda k: self._items[k][0])
                     del self._items[oldest]
-            self._items[(user_id, key)] = (now, reply)
+            self._items[(user_id, key)] = (now, request, reply)
 
 
 @lru_cache

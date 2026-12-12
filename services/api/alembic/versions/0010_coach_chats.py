@@ -4,11 +4,16 @@ ADR-0014. Chats are stored only with the member's chat-storage consent, which is
 tracking consent (ADR-0011):
 
 - `member_profiles.chat_storage_consent_at` / `chat_storage_consent_version`: both or neither.
+- `member_profiles.chat_history_cleared_at`: when the member last deleted all saved chats; an
+  answer that was in flight then is not saved (ADR-0014 §5).
 - `coach_conversations`: per member, with the consent version it was started under.
 - `coach_messages`: the member's message (with its idempotency key, unique per member) and the
   assistant's reply to it (`reply_to_id`, at most one per message), each exactly as shown; the
   reply's outcome, cited cues, the proposal it made (`proposal_plan_id`, SET NULL if the plan row
   ever goes) and metadata without text. `created_at` is indexed for the 90-day purge.
+- Integrity in the schema, not only in the service: composite foreign keys put a message in a
+  conversation of the same member (`(conversation_id, user_id)`) and a reply in the conversation
+  of the message it answers (`(reply_to_id, conversation_id)`), each backed by a unique key.
 
 Same posture as 0001 to 0008: RLS enabled with no policies and the Data API roles' grants revoked
 (0007 already removes the defaults; the explicit REVOKE is belt and braces). Scoping: per member,
@@ -63,6 +68,10 @@ def upgrade() -> None:
         "member_profiles",
         sa.Column("chat_storage_consent_version", sa.SmallInteger(), nullable=True),
     )
+    op.add_column(
+        "member_profiles",
+        sa.Column("chat_history_cleared_at", sa.DateTime(timezone=True), nullable=True),
+    )
     op.create_check_constraint(
         op.f("ck_member_profiles_chat_consent_both_or_neither"),
         "member_profiles",
@@ -83,6 +92,7 @@ def upgrade() -> None:
             ondelete="CASCADE",
         ),
         sa.PrimaryKeyConstraint("id", name=op.f("pk_coach_conversations")),
+        sa.UniqueConstraint("id", "user_id", name=op.f("uq_coach_conversations_id_user_id")),
     )
     op.create_index(op.f("ix_coach_conversations_user_id"), "coach_conversations", ["user_id"])
 
@@ -144,8 +154,8 @@ def upgrade() -> None:
             name=op.f("ck_coach_messages_reply_has_parent"),
         ),
         sa.ForeignKeyConstraint(
-            ["conversation_id"],
-            ["coach_conversations.id"],
+            ["conversation_id", "user_id"],
+            ["coach_conversations.id", "coach_conversations.user_id"],
             name=op.f("fk_coach_messages_conversation_id_coach_conversations"),
             ondelete="CASCADE",
         ),
@@ -156,8 +166,8 @@ def upgrade() -> None:
             ondelete="CASCADE",
         ),
         sa.ForeignKeyConstraint(
-            ["reply_to_id"],
-            ["coach_messages.id"],
+            ["reply_to_id", "conversation_id"],
+            ["coach_messages.id", "coach_messages.conversation_id"],
             name=op.f("fk_coach_messages_reply_to_id_coach_messages"),
             ondelete="CASCADE",
         ),
@@ -172,6 +182,9 @@ def upgrade() -> None:
             "user_id", "idempotency_key", name=op.f("uq_coach_messages_user_id_idempotency_key")
         ),
         sa.UniqueConstraint("reply_to_id", name=op.f("uq_coach_messages_reply_to_id")),
+        sa.UniqueConstraint(
+            "id", "conversation_id", name=op.f("uq_coach_messages_id_conversation_id")
+        ),
     )
     op.create_index(
         "ix_coach_messages_conversation_id_created_at",
@@ -195,5 +208,6 @@ def downgrade() -> None:
     op.drop_constraint(
         op.f("ck_member_profiles_chat_consent_both_or_neither"), "member_profiles", type_="check"
     )
+    op.drop_column("member_profiles", "chat_history_cleared_at")
     op.drop_column("member_profiles", "chat_storage_consent_version")
     op.drop_column("member_profiles", "chat_storage_consent_at")

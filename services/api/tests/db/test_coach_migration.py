@@ -76,7 +76,7 @@ def test_0010_round_trips(db_url: str) -> None:
                 )
             )
         assert not tables & set(TABLES)
-        assert not {c for c in columns if c.startswith("chat_storage")}
+        assert not {c for c in columns if c.startswith("chat_")}
     finally:
         command.upgrade(cfg, "head")
         eng.dispose()
@@ -150,6 +150,25 @@ def test_shape_checks(db: Session) -> None:
     )
     assert _message(db, c=c, u=user, key=first_key) is None
     assert _message(db, c=c, u=user, outcome=None, key=f"k-{uuid.uuid4()}") is not None
+
+
+def test_a_message_belongs_to_its_members_conversation(db: Session) -> None:
+    """Composite FK (conversation_id, user_id): no row can file a message under another member's
+    conversation, whatever the service does."""
+    mine, theirs = _user(db), _user(db)
+    c = _conversation(db, mine)
+    assert _message(db, c=c, u=theirs) is None
+    assert _message(db, c=c, u=mine) is not None
+
+
+def test_a_reply_belongs_to_the_same_conversation(db: Session) -> None:
+    """Composite FK (reply_to_id, conversation_id): a reply sits in its message's conversation."""
+    user = _user(db)
+    first, second = _conversation(db, user), _conversation(db, user)
+    asked = _message(db, c=first, u=user)
+    reply = dict(role="assistant", content="Monday is a full-body day.", key=None, outcome="answer")
+    assert _message(db, c=second, u=user, **reply, reply_to=asked) is None
+    assert _message(db, c=first, u=user, **reply, reply_to=asked) is not None
 
 
 def test_consent_columns_are_both_or_neither(db: Session) -> None:

@@ -98,9 +98,16 @@ class LLMClient:
     ) -> StructuredResult[T]:
         """Ask for one `schema` object. `json_schema` overrides the wire schema derived from
         `schema` (e.g. to narrow an id field to a per-request enum); the reply is always parsed
-        with `schema` itself. `max_completion_tokens` overrides the client's cap for this call
-        (the budget guard reserves the smaller cap)."""
-        cap = max_completion_tokens or self.max_completion_tokens
+        with `schema` itself. `max_completion_tokens` can only lower the client's cap for this call
+        (a larger value is clamped to it); the budget guard reserves the cap actually sent. A cap
+        of 0 or less is a programming error (ValueError)."""
+        cap = (
+            self.max_completion_tokens
+            if max_completion_tokens is None
+            else min(max_completion_tokens, self.max_completion_tokens)
+        )
+        if cap <= 0:
+            raise ValueError("max_completion_tokens must be positive")
         request = CompletionRequest(
             model=self.model,
             messages=tuple(messages),

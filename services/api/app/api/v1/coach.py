@@ -7,7 +7,8 @@
   `DELETE /coach/conversations`: the member's saved chats (90-day retention).
 
 Error bodies are `{"detail": {"code": ..., "message": ...}}`: `profile_required` (409),
-`chat_consent_required` (409), `conversation_not_found` (404), `coach_limit_reached` (429 +
+`chat_consent_required` (409), `idempotency_key_reused` (409: the key was used for another
+message, or for one past retention), `conversation_not_found` (404), `coach_limit_reached` (429 +
 Retry-After), `coach_busy` (503 + Retry-After), `ai_unavailable` (503).
 """
 
@@ -102,7 +103,7 @@ def withdraw_consent(user: CurrentUser, db: DbSession) -> ChatConsentStatus:
     response_model=CoachReply,
     responses={
         404: {"description": "conversation_not_found"},
-        409: {"description": "profile_required or chat_consent_required"},
+        409: {"description": "profile_required, chat_consent_required or idempotency_key_reused"},
         429: {"description": "coach_limit_reached (with Retry-After)"},
         503: {"description": "coach_busy (with Retry-After) or ai_unavailable"},
     },
@@ -143,6 +144,12 @@ def send_message(
         ) from e
     except coach.ConversationNotFound as e:
         raise _not_found() from e
+    except coach.IdempotencyKeyReused as e:
+        raise _error(
+            status.HTTP_409_CONFLICT,
+            "idempotency_key_reused",
+            "That Idempotency-Key was already used for another message.",
+        ) from e
     except coach.CoachLimitReached as e:
         raise _error(
             status.HTTP_429_TOO_MANY_REQUESTS,

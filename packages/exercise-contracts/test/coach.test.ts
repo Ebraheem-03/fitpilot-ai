@@ -76,6 +76,13 @@ describe("CoachMessage (FR-09)", () => {
     expect(ok(CoachMessage, { ...assistant(), proposal_error: error })).toBe(false);
   });
 
+  it("has a refusal code for a proposal the backend could not make for any other reason", () => {
+    const error = { code: "proposal_failed", issues: [] };
+    expect(
+      ok(CoachMessage, { ...assistant(), outcome: "proposal_not_made", proposal_error: error }),
+    ).toBe(true);
+  });
+
   it("cites cues by rule and message id with recorded measurements", () => {
     const cue = {
       rule_id: "squat.depth.shallow",

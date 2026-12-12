@@ -84,6 +84,8 @@ export const COACH_PROPOSAL_ERROR_CODES = [
   "proposal_pending",
   "modification_limit_reached",
   "no_active_plan",
+  /** refused for any other reason (e.g. the idempotency key was used for another change) */
+  "proposal_failed",
 ] as const;
 export const CoachProposalErrorCode = z.enum(COACH_PROPOSAL_ERROR_CODES);
 

@@ -13,8 +13,14 @@ Scoping: every read and write goes through the member's own id; another member's
 5. Router → one structured call → validate → repair once → fallback (generator.py). A validated
    `propose_plan_change` runs S5's `propose_modification(source=assistant, apply=False)` with a
    key derived from the message key, so a retry replays the same proposal.
-6. With consent (checked again now) and unless the safety router answered, the member's message
-   and the reply are stored together; otherwise the reply goes to the in-memory replay cache.
+6. Unless the safety router answered (then nothing is kept anywhere, and the log says only
+   `not_answered`), the member's message and the reply are stored together if, under a FOR SHARE
+   lock on the profile row: consent is still given, no delete-all happened since the request
+   started, and a continued conversation still exists. Otherwise the reply goes to the in-memory
+   replay cache only.
+
+The same Idempotency-Key with a different message (or another conversation), or a key whose
+exchange is past retention, is `IdempotencyKeyReused` (409).
 
 Logging (FR-13): ids, outcome, intent, result, attempts, issue codes, tokens, latency, `stored`.
 Never message text, prompts, model output, the routing category or idempotency keys.
@@ -98,6 +104,10 @@ class ConversationNotFound(Exception):
 
 class ChatConsentRequired(Exception):
     """A saved conversation was named, but the member has no chat-storage consent."""
+
+
+class IdempotencyKeyReused(Exception):
+    """The key was used for another message, or for one now past retention."""
 
 
 class CoachLimitReached(Exception):
@@ -208,6 +218,12 @@ def _executor(db: Session, user: User, key: str, max_per_day: int) -> ProposalEx
             return ProposalRefused("modification_limit_reached")
         except (plans.PlanNotFound, plans.ProfileRequired):
             return ProposalRefused("no_active_plan")
+        except (modification.ModificationError, ValueError) as e:
+            # anything else S5 refuses (e.g. the derived key was used for another change, or an
+            # empty reason): no proposal, said honestly, never a 500
+            db.rollback()
+            log_event(logger, "coach.proposal_failed", logging.WARNING, error=type(e).__name__)
+            return ProposalRefused("proposal_failed")
         record = result.plan
         return ProposalMade(record.id, record.version, record.status.value, result.replayed)
 
@@ -240,6 +256,16 @@ def load_context(
     )
 
 
+def _same_request(
+    request: CoachMessageRequest, message: str, conversation_id: uuid.UUID | None
+) -> bool:
+    """Is this the request the stored (or remembered) reply answered? The first message of a new
+    conversation is sent without an id, so a retry without one matches the conversation it made."""
+    return request.message == message and (
+        request.conversation_id is None or request.conversation_id == conversation_id
+    )
+
+
 def send_message(
     db: Session,
     user: User,
@@ -254,19 +280,32 @@ def send_message(
     catalogue: Mapping[str, ExerciseContract] | None = None,
 ) -> Sent:
     user_id = user.id
-    stored = repo.exchange_by_key(db, user_id, idempotency_key)
+    now = _now()
+    stored = repo.exchange_by_key(db, user_id, idempotency_key, _since(now))
     if stored is not None:
+        asked, _answered = stored
+        if not _same_request(request, asked.content, asked.conversation_id):
+            db.rollback()
+            log_event(logger, "coach.rejected", logging.WARNING, reason="key_reused")
+            raise IdempotencyKeyReused
         reply = _stored_reply(db, user_id, *stored)
         db.commit()
         log_event(logger, "coach.replayed", stored=True)
         return Sent(reply, replayed=True)
+    if repo.key_used(db, user_id, idempotency_key):  # past retention: not replayed, not reused
+        db.rollback()
+        log_event(logger, "coach.rejected", logging.WARNING, reason="key_reused")
+        raise IdempotencyKeyReused
     cached = replays.get(user_id, idempotency_key)
     if cached is not None:
         db.rollback()
+        (message, conversation_id), reply = cached
+        if (message, conversation_id) != (request.message, request.conversation_id):
+            log_event(logger, "coach.rejected", logging.WARNING, reason="key_reused")
+            raise IdempotencyKeyReused
         log_event(logger, "coach.replayed", stored=False)
-        return Sent(cached, replayed=True)
+        return Sent(reply, replayed=True)
 
-    now = _now()
     try:
         profile = _own_profile(db, user)
         consent = consent_active(profile)
@@ -315,12 +354,19 @@ def send_message(
         raise
 
     routed = draft.result == "routed_before_model" or draft.reply.outcome == "routed"
-    if not routed and consent_active(profiles.get(db, user_id)):
+    if routed:
+        # answered, never kept: not stored, not remembered, not logged as routed (ADR-0014 §8)
+        db.rollback()
+        reply = _unstored_reply(request.message, draft.reply, now)
+        _log_reply(draft, reply)
+        return Sent(reply, replayed=False)
+
+    if _may_store(db, user_id, conversation_id, now):
         try:
             reply = _store(db, user_id, conversation_id, request.message, idempotency_key, draft)
         except IntegrityError:
             db.rollback()
-            twin = repo.exchange_by_key(db, user_id, idempotency_key)
+            twin = repo.exchange_by_key(db, user_id, idempotency_key, _since())
             if twin is None:
                 raise
             reply = _stored_reply(db, user_id, *twin)
@@ -329,9 +375,27 @@ def send_message(
     else:
         db.rollback()
         reply = _unstored_reply(request.message, draft.reply, now)
-        replays.put(user_id, idempotency_key, reply)
+        replays.put(user_id, idempotency_key, (request.message, request.conversation_id), reply)
     _log_reply(draft, reply)
     return Sent(reply, replayed=False)
+
+
+def _may_store(
+    db: Session, user_id: uuid.UUID, conversation_id: uuid.UUID | None, started: datetime
+) -> bool:
+    """Checked under a FOR SHARE lock on the profile row, held until the save commits: consent
+    still given, no delete-all since the request started, and the conversation (if continued)
+    not deleted meanwhile. Otherwise the reply is shown but not saved (ADR-0014 §5)."""
+    profile = repo.profile_for_share(db, user_id)
+    if not consent_active(profile):
+        return False
+    assert profile is not None
+    cleared = profile.chat_history_cleared_at
+    if cleared is not None and cleared >= started:
+        return False
+    return (
+        conversation_id is None or repo.get_conversation(db, user_id, conversation_id) is not None
+    )
 
 
 def _store(
@@ -342,10 +406,11 @@ def _store(
     key: str,
     draft: CoachDraft,
 ) -> CoachReply:
+    # the profile row is locked FOR SHARE by _may_store in this transaction
     profile = profiles.get(db, user_id)
     assert profile is not None and profile.chat_storage_consent_version is not None
     live = None if conversation_id is None else repo.get_conversation(db, user_id, conversation_id)
-    if live is None:  # new, or deleted by the member while the model was answering
+    if live is None:
         live = repo.add_conversation(db, user_id, profile.chat_storage_consent_version)
     else:
         repo.touch(db, live)
@@ -441,6 +506,12 @@ def _stored_reply(
 
 
 def _log_reply(draft: CoachDraft, reply: CoachReply) -> None:
+    if reply.assistant_message.outcome == "routed":
+        # M1: every record carries the member id, so nothing may say the exchange was routed or
+        # high risk, or how (no result, intent, attempts or tokens). The `llm.call` events of a
+        # model-flagged one carry no intent either.
+        log_event(logger, "coach.replied", outcome="not_answered", stored=False)
+        return
     meta = draft.metadata()
     fields = {
         "outcome": reply.assistant_message.outcome,
@@ -521,6 +592,10 @@ def delete_conversation(db: Session, user: User, conversation_id: uuid.UUID) -> 
 
 
 def delete_all_conversations(db: Session, user: User) -> int:
+    """Delete every saved chat and record when, so an answer in flight is not saved afterwards."""
+    profile = repo.profile_for_update(db, user.id)
+    if profile is not None:
+        profiles.update(db, profile, {"chat_history_cleared_at": _now()})
     count = repo.delete_all_conversations(db, user.id)
     db.commit()
     log_event(logger, "coach.conversations_deleted", count=count)
@@ -533,6 +608,7 @@ __all__ = [
     "CoachLimitReached",
     "CoachRole",
     "ConversationNotFound",
+    "IdempotencyKeyReused",
     "ProfileRequired",
     "Sent",
     "consent_status",

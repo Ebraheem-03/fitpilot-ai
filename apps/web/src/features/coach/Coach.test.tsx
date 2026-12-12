@@ -194,6 +194,19 @@ describe("Chat (FR-09)", () => {
     expect(keys[2]).not.toBe(keys[0]);
   });
 
+  it("after a refused key, sending again uses a new key", async () => {
+    send
+      .mockResolvedValueOnce({ status: "error", code: "idempotency_key_reused", retryAfterS: null })
+      .mockResolvedValueOnce({ status: "reply", reply: reply({}), replayed: false });
+    render(<Chat conversationId={null} initialMessages={[]} saving={false} />);
+    await userEvent.type(screen.getByLabelText("Your message"), "What is on Monday?");
+    await userEvent.click(screen.getByRole("button", { name: "Send" }));
+    expect((await screen.findByTestId("coach-error")).textContent).toContain("send it again");
+    await userEvent.click(screen.getByRole("button", { name: "Send" }));
+    await waitFor(() => expect(send).toHaveBeenCalledTimes(2));
+    expect(send.mock.calls[1]![0].key).not.toBe(send.mock.calls[0]![0].key);
+  });
+
   it("opens the saved conversation after the first stored reply", async () => {
     send.mockResolvedValue({ status: "reply", reply: reply({}, true), replayed: false });
     render(<Chat conversationId={null} initialMessages={[]} saving />);

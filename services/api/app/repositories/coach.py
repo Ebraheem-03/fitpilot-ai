@@ -16,6 +16,7 @@ from app.models import (
     CoachConversationRecord,
     CoachMessageRecord,
     CoachRole,
+    MemberProfile,
     SessionStatus,
     TrainingPlanRecord,
     WorkoutSession,
@@ -160,9 +161,10 @@ def messages(
 
 
 def exchange_by_key(
-    db: Session, user_id: uuid.UUID, key: str
+    db: Session, user_id: uuid.UUID, key: str, since: datetime
 ) -> tuple[CoachMessageRecord, CoachMessageRecord] | None:
-    """The member message sent with this Idempotency-Key and the reply to it."""
+    """The member message sent with this Idempotency-Key and the reply to it, if still inside
+    retention (an expired exchange is never returned, purged or not)."""
     reply = aliased(CoachMessageRecord)
     row = db.execute(
         select(CoachMessageRecord, reply)
@@ -170,10 +172,43 @@ def exchange_by_key(
         .where(
             CoachMessageRecord.user_id == user_id,
             CoachMessageRecord.idempotency_key == key,
+            CoachMessageRecord.created_at >= since,
             reply.user_id == user_id,
         )
     ).first()
     return None if row is None else (row[0], row[1])
+
+
+def key_used(db: Session, user_id: uuid.UUID, key: str) -> bool:
+    """Was this key ever used by the member, inside retention or not (not yet purged)?"""
+    return (
+        db.scalar(
+            select(CoachMessageRecord.id).where(
+                CoachMessageRecord.user_id == user_id, CoachMessageRecord.idempotency_key == key
+            )
+        )
+        is not None
+    )
+
+
+def profile_for_share(db: Session, user_id: uuid.UUID) -> MemberProfile | None:
+    """The member's profile, re-read and locked FOR SHARE until the transaction ends: a consent
+    withdrawal or delete-all (both UPDATE this row) waits for the save, or the save sees it."""
+    return db.scalar(
+        select(MemberProfile)
+        .where(MemberProfile.user_id == user_id)
+        .with_for_update(read=True)
+        .execution_options(populate_existing=True)
+    )
+
+
+def profile_for_update(db: Session, user_id: uuid.UUID) -> MemberProfile | None:
+    return db.scalar(
+        select(MemberProfile)
+        .where(MemberProfile.user_id == user_id)
+        .with_for_update()
+        .execution_options(populate_existing=True)
+    )
 
 
 def add_exchange(

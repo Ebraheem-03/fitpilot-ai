@@ -52,6 +52,8 @@ export function Chat({
         conversationId,
       }).catch(() => ({ status: "error", code: "unknown", retryAfterS: null }) as const);
       if (result.status === "error") {
+        // a key the server won't accept again is dropped, so "send again" makes a fresh one
+        if (result.code === "idempotency_key_reused") key.current = null;
         setError(sendErrorMessage(result.code, result.retryAfterS));
         return;
       }
@@ -140,7 +142,7 @@ export function Chat({
           {!error && unsaved && (
             <p className="text-sm text-muted" data-testid="coach-unsaved">
               {saving
-                ? "That exchange was about health, so it was not saved."
+                ? "That exchange was not saved. Messages about health are never saved, and nothing is saved into a chat deleted while the coach was answering."
                 : "Not saved: saving chats is off, so this chat disappears when you leave the page."}
             </p>
           )}

@@ -41,8 +41,11 @@ class TurnReferences(_Strict):
 
 class PlanChangeDraft(_Strict):
     edits: list[PlanEdit] = Field(min_length=EDITS[0], max_length=EDITS[1])
-    # shown to the member with the proposal; training terms only
-    reason: str = Field(min_length=1, max_length=REASON_LENGTH)
+    # shown to the member with the proposal; training terms only. Whitespace-only is no reason
+    # (S5 would refuse it with a ValueError).
+    reason: Annotated[
+        str, StringConstraints(strip_whitespace=True, min_length=1, max_length=REASON_LENGTH)
+    ]
 
 
 class CoachTurn(_Strict):

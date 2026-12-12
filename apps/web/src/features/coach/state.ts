@@ -4,6 +4,7 @@ export type CoachErrorCode =
   | "profile_required"
   | "chat_consent_required"
   | "conversation_not_found"
+  | "idempotency_key_reused"
   | "coach_limit_reached"
   | "coach_busy"
   | "ai_unavailable"

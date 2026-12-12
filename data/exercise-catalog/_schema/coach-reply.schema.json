@@ -171,7 +171,8 @@
                     "plan_change_invalid",
                     "proposal_pending",
                     "modification_limit_reached",
-                    "no_active_plan"
+                    "no_active_plan",
+                    "proposal_failed"
                   ]
                 },
                 "issues": {
@@ -390,7 +391,8 @@
                     "plan_change_invalid",
                     "proposal_pending",
                     "modification_limit_reached",
-                    "no_active_plan"
+                    "no_active_plan",
+                    "proposal_failed"
                   ]
                 },
                 "issues": {

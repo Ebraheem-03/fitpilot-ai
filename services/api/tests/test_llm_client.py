@@ -81,6 +81,17 @@ def test_a_call_can_lower_the_completion_cap() -> None:
     assert fake.calls[1].max_completion_tokens == 6000
 
 
+def test_a_call_cannot_raise_the_completion_cap() -> None:
+    """An override above the client's cap is clamped to it; a non-positive cap is refused."""
+    reply = FakeReply.ok({"title": "x", "count": None})
+    client, fake, _ = fake_client(reply)
+    client.generate_structured(Answer, MESSAGES, max_completion_tokens=60_000, **KW)
+    assert fake.calls[0].max_completion_tokens == 6000
+    with pytest.raises(ValueError):
+        client.generate_structured(Answer, MESSAGES, max_completion_tokens=0, **KW)
+    assert len(fake.calls) == 1
+
+
 def test_strict_schema_keeps_property_names_and_drops_annotations() -> None:
     schema = strict_json_schema(Answer)
     assert "title" in schema["properties"]  # a property *named* title survives

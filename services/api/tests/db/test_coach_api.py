@@ -14,7 +14,8 @@ from typing import Any
 
 import pytest
 from fastapi.testclient import TestClient
-from sqlalchemy import func, select, text
+from sqlalchemy import Engine, func, select, text
+from sqlalchemy.exc import OperationalError
 from sqlalchemy.orm import Session
 
 from app.core.config import Settings, get_settings
@@ -30,6 +31,7 @@ from app.models import (
     User,
     WorkoutSession,
 )
+from app.repositories import coach as coach_repo
 from app.schemas.plan import PlanEdit
 from app.services.coaching import fake_coach
 from app.services.coaching import service as coach
@@ -43,7 +45,7 @@ from app.services.coaching.limits import (
 from app.services.coaching.retention import purge_expired_messages
 from app.services.llm import CompletionRequest, FakeReply, ProviderResponse
 from tests.auth_helpers import SUPABASE_URL, bearer
-from tests.coach_helpers import NOTE, proposal_turn, summary
+from tests.coach_helpers import NOTE, proposal_turn, summary, turn
 from tests.db.plan_helpers import PLANS, generate, llm, member, sub_of
 from tests.llm_helpers import VALID_PLAN
 
@@ -253,6 +255,44 @@ def test_a_stored_message_replays_by_key(api: TestClient, db: Session) -> None:
     assert len(fake.calls) == 1 and chat_rows(db, sub) == (1, 2)
 
 
+def test_a_key_reused_with_a_different_message_is_409(api: TestClient, db: Session) -> None:
+    sub, h = with_plan(api, consented=True)
+    _, unsaved = with_plan(api)
+    with coach_llm() as fake:
+        cid = ask(api, h, "What is on Monday?", key="body-key-1234").json()["conversation_id"]
+        other = ask(api, h, "What is on Friday?", key="body-key-1234")
+        moved = ask(
+            api, h, "What is on Monday?", key="body-key-1234", conversation_id=str(uuid.uuid4())
+        )
+        same_conversation = ask(
+            api, h, "What is on Monday?", key="body-key-1234", conversation_id=cid
+        )
+        ask(api, unsaved, "What is on Monday?", key="mem-key-12345")
+        unsaved_other = ask(api, unsaved, "What is on Friday?", key="mem-key-12345")
+    for r in (other, moved, unsaved_other):
+        assert r.status_code == 409 and r.json()["detail"]["code"] == "idempotency_key_reused"
+    assert same_conversation.headers["Idempotent-Replayed"] == "true"
+    assert len(fake.calls) == 2 and chat_rows(db, sub) == (1, 2)
+
+
+def test_a_key_past_retention_is_not_replayed(api: TestClient, db: Session) -> None:
+    sub, h = with_plan(api, consented=True)
+    with coach_llm():
+        ask(api, h, "What is on Monday?", key="old-key-12345")
+    db.execute(
+        text("UPDATE coach_messages SET created_at = :t WHERE user_id = :u"),
+        {"t": datetime.now(UTC) - timedelta(days=91), "u": sub},
+    )
+    assert (
+        coach_repo.exchange_by_key(db, sub, "old-key-12345", datetime.now(UTC) - coach.RETENTION)
+        is None
+    )
+    with coach_llm() as fake:
+        r = ask(api, h, "What is on Monday?", key="old-key-12345")
+    assert r.status_code == 409 and r.json()["detail"]["code"] == "idempotency_key_reused"
+    assert fake.calls == []  # neither replayed from expired data nor answered twice under one key
+
+
 def test_member_can_delete_one_conversation_or_all(api: TestClient, db: Session) -> None:
     sub, h = with_plan(api, consented=True)
     with coach_llm():
@@ -267,7 +307,7 @@ def test_member_can_delete_one_conversation_or_all(api: TestClient, db: Session)
     assert chat_rows(db, sub) == (0, 0)
 
 
-def test_a_conversation_deleted_during_the_answer_starts_a_new_one(
+def test_a_conversation_deleted_during_the_answer_is_not_saved_again(
     api: TestClient, db: Session
 ) -> None:
     sub, h = with_plan(api, consented=True)
@@ -276,12 +316,77 @@ def test_a_conversation_deleted_during_the_answer_starts_a_new_one(
 
     def delete_then_answer(request: CompletionRequest) -> ProviderResponse:
         db.execute(text("DELETE FROM coach_conversations WHERE id = :c"), {"c": cid})
+        db.commit()  # the member's delete, committed while the model answers
         return fake_coach.respond(request)
 
     with llm(responder=delete_then_answer):
         r = ask(api, h, "And Friday?", conversation_id=cid).json()
-    assert r["stored"] is True and r["conversation_id"] != cid
-    assert chat_rows(db, sub) == (1, 2)
+    assert r["stored"] is False and r["conversation_id"] is None
+    assert r["assistant_message"]["outcome"] == "answer"  # still answered
+    assert chat_rows(db, sub) == (0, 0)
+
+
+def test_a_delete_all_during_the_answer_means_it_is_not_saved(api: TestClient, db: Session) -> None:
+    sub, h = with_plan(api, consented=True)
+    user = db.get(User, sub)
+    assert user is not None
+
+    def delete_all_then_answer(request: CompletionRequest) -> ProviderResponse:
+        coach.delete_all_conversations(db, user)
+        return fake_coach.respond(request)
+
+    with llm(responder=delete_all_then_answer):
+        r = ask(api, h, "What is on Monday?").json()
+    assert r["stored"] is False and chat_rows(db, sub) == (0, 0)
+    with coach_llm():  # later messages are saved again
+        assert ask(api, h, "What is on Monday?").json()["stored"] is True
+
+
+def test_a_withdrawal_during_the_answer_means_it_is_not_saved(api: TestClient, db: Session) -> None:
+    sub, h = with_plan(api, consented=True)
+    user = db.get(User, sub)
+    assert user is not None
+
+    def withdraw_then_answer(request: CompletionRequest) -> ProviderResponse:
+        coach.withdraw_consent(db, user)
+        return fake_coach.respond(request)
+
+    with llm(responder=withdraw_then_answer):
+        r = ask(api, h, "What is on Monday?").json()
+    assert r["stored"] is False and chat_rows(db, sub) == (0, 0)
+
+
+def test_the_save_holds_a_share_lock_on_the_consent_row(engine: Engine) -> None:
+    """Minor 4: while a reply is being saved, a withdrawal (an UPDATE of the profile row) waits,
+    so it can't slip in between the consent check and the insert."""
+    user = uuid.uuid4()
+    with engine.begin() as conn:
+        conn.execute(text("INSERT INTO users (id) VALUES (:u)"), {"u": user})
+        conn.execute(
+            text(
+                "INSERT INTO member_profiles (user_id, primary_goal, chat_storage_consent_at, "
+                "chat_storage_consent_version) VALUES (:u, 'strength', now(), 1)"
+            ),
+            {"u": user},
+        )
+    try:
+        with Session(engine) as saving:
+            profile = coach_repo.profile_for_share(saving, user)
+            assert profile is not None and profile.chat_storage_consent_version == 1
+            with engine.connect() as other:
+                other.execute(text("SET lock_timeout = '300ms'"))
+                with pytest.raises(OperationalError, match="lock"):
+                    other.execute(
+                        text(
+                            "UPDATE member_profiles SET chat_storage_consent_at = NULL, "
+                            "chat_storage_consent_version = NULL WHERE user_id = :u"
+                        ),
+                        {"u": user},
+                    )
+            saving.rollback()
+    finally:
+        with engine.begin() as conn:
+            conn.execute(text("DELETE FROM users WHERE id = :u"), {"u": user})
 
 
 def test_withdrawing_consent_stops_storing_but_keeps_saved_chats(
@@ -364,6 +469,57 @@ def test_high_risk_messages_are_routed_without_a_model_call_and_never_stored(
     assert chat_rows(db, sub) == (0, 0)
     text = logged(caplog)
     assert "knee" not in text and "injury_or_pain" not in text
+    assert_nothing_about_routing_is_logged(caplog, sub)
+
+
+def assert_nothing_about_routing_is_logged(
+    caplog: pytest.LogCaptureFixture, sub: uuid.UUID
+) -> None:
+    """M1: no record that carries the member's id says the exchange was routed or high risk."""
+    mine = [
+        JsonFormatter().format(r)
+        for r in caplog.records
+        if r.name != "httpx" and str(sub) in JsonFormatter().format(r)
+    ]
+    assert mine, "expected the request's records to carry the member id"
+    for record in mine:
+        assert "routed" not in record and "high_risk" not in record, record
+    events = [json.loads(r) for r in mine]
+    assert {"event": "coach.replied", "outcome": "not_answered"}.items() <= next(
+        e for e in events if e.get("event") == "coach.replied"
+    ).items()
+
+
+def test_a_health_signal_the_model_flags_is_referred_and_leaves_no_trace(
+    api: TestClient, db: Session, caplog: pytest.LogCaptureFixture
+) -> None:
+    caplog.set_level(logging.INFO)
+    sub, h = with_plan(api, consented=True)
+    flagged = turn(intent="high_risk", reply="That sounds serious.")
+    with coach_llm(flagged) as fake:
+        r = ask(api, h, "I get lightheaded during planks", key="flag-key-1234").json()
+    assert len(fake.calls) == 1
+    assert r["stored"] is False and r["assistant_message"]["outcome"] == "routed"
+    assert chat_rows(db, sub) == (0, 0)
+    assert_nothing_about_routing_is_logged(caplog, sub)
+
+
+def test_routed_exchanges_are_not_kept_in_memory_either(api: TestClient) -> None:
+    _, h = with_plan(api, consented=True)
+    flagged = turn(intent="high_risk", reply="That sounds serious.")
+    with coach_llm(flagged, flagged) as fake:
+        first = ask(api, h, "I get lightheaded during planks", key="flag-key-5678")
+        again = ask(api, h, "I get lightheaded during planks", key="flag-key-5678")
+        knee = ask(api, h, "my knee hurts", key="knee-key-5678")
+        knee_again = ask(api, h, "my knee hurts", key="knee-key-5678")
+    assert "Idempotent-Replayed" not in again.headers  # answered again, not from memory
+    assert "Idempotent-Replayed" not in knee_again.headers
+    assert len(fake.calls) == 2
+    assert first.json()["assistant_message"]["outcome"] == "routed"
+    assert knee.json()["assistant_message"] == {
+        **knee_again.json()["assistant_message"],
+        "created_at": knee.json()["assistant_message"]["created_at"],
+    }
 
 
 # --- plan changes: proposals only ---------------------------------------------------------------
@@ -468,6 +624,49 @@ def test_the_executor_maps_every_backend_refusal(api: TestClient, db: Session) -
     assert no_plan_user is not None
     nothing = coach._executor(db, no_plan_user, "exec-key-9999", 30)([ok], "Variety.")
     assert nothing == ProposalRefused("no_active_plan")
+
+
+def test_a_proposal_key_already_used_for_another_change_is_an_honest_refusal(
+    api: TestClient, db: Session
+) -> None:
+    _, h = with_plan(api, consented=True)
+    key = "reuse-key-12345"
+    edit = {
+        "kind": "adjust",
+        "day_of_week": "monday",
+        "exercise_id": "bodyweight_squat",
+        "sets": 2,
+    }
+    made = api.post(
+        f"{PLANS}/modifications",
+        json={"edits": [edit], "apply": True},
+        headers={**h, "Idempotency-Key": coach.proposal_key(key)},
+    )
+    assert made.status_code == 201
+    with coach_llm():
+        r = ask(api, h, SWAP, key=key)
+    assert r.status_code == 200
+    reply = r.json()["assistant_message"]
+    assert reply["outcome"] == "proposal_not_made"
+    assert reply["proposal_error"] == {"code": "proposal_failed", "issues": []}
+    assert "nothing was proposed" in reply["content"]
+    assert api.get(f"{PLANS}/proposals", headers=h).json() == []
+
+
+def test_an_empty_reason_reaching_the_backend_is_refused_not_a_500(
+    api: TestClient, db: Session
+) -> None:
+    sub, _ = with_plan(api)
+    user = db.get(User, sub)
+    assert user is not None
+    ok = PlanEdit(
+        kind="swap",
+        day_of_week="monday",
+        exercise_id="bodyweight_squat",
+        new_exercise_id="reverse_lunge",
+    )
+    refused = coach._executor(db, user, "blank-key-1234", 30)([ok], "   ")
+    assert refused == ProposalRefused("proposal_failed")
 
 
 def test_the_daily_plan_change_cap_applies_to_the_assistant(api: TestClient, db: Session) -> None:
