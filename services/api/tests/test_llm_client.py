@@ -71,6 +71,16 @@ def test_sends_a_strict_schema_and_the_adr_0006_settings() -> None:
     assert request.json_schema["required"] == ["title", "count"]
 
 
+def test_a_call_can_lower_the_completion_cap() -> None:
+    """The coaching assistant (M4 S8) asks for short replies; the guard reserves that cap."""
+    reply = FakeReply.ok({"title": "x", "count": None})
+    client, fake, _ = fake_client(reply, reply)
+    client.generate_structured(Answer, MESSAGES, max_completion_tokens=1500, **KW)
+    assert fake.calls[0].max_completion_tokens == 1500
+    client.generate_structured(Answer, MESSAGES, **KW)
+    assert fake.calls[1].max_completion_tokens == 6000
+
+
 def test_strict_schema_keeps_property_names_and_drops_annotations() -> None:
     schema = strict_json_schema(Answer)
     assert "title" in schema["properties"]  # a property *named* title survives

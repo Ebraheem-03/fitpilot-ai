@@ -77,6 +77,7 @@ __all__ = [
     "Proposed",
     "confirm_proposal",
     "decline_proposal",
+    "issues_introduced",
     "propose_modification",
 ]
 
@@ -292,8 +293,19 @@ def _introduced_issues(
     profile = profiles.get(db, user_id)
     if profile is None:
         raise ProfileRequired
+    return issues_introduced(before, after, PlanInputs.from_profile(profile), catalogue)
+
+
+def issues_introduced(
+    before: TrainingPlan,
+    after: TrainingPlan,
+    inputs: PlanInputs,
+    catalogue: Mapping[str, ExerciseContract],
+) -> list[ValidationIssue]:
+    """What `after` gets wrong that `before` did not, for a member with these inputs. Pure: the
+    coaching assistant checks its proposed edits with it before asking for them (M4 S8)."""
     # The plan's own schedule stands: a profile edit since generation must not block every change.
-    inputs = replace(PlanInputs.from_profile(profile), days_per_week=len(before.days))
+    inputs = replace(inputs, days_per_week=len(before.days))
     known = {(i.code, i.message) for i in validate_plan(before, inputs, catalogue)}
     return [i for i in validate_plan(after, inputs, catalogue) if (i.code, i.message) not in known]
 
