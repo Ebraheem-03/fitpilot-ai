@@ -32,7 +32,17 @@ describe("ExerciseGuide", () => {
     );
   });
 
-  it.each(["push_up", "plank", "dumbbell_biceps_curl", "glute_bridge", "reverse_lunge"])(
+  it.each(["dumbbell_biceps_curl", "push_up"])(
+    "%s: shows the 3D viewer but no camera link until live tracking ships",
+    (id) => {
+      render(<ExerciseGuide exercise={byId(id)} />);
+      expect(screen.getByTestId("exercise-viewer")).toBeTruthy();
+      expect(screen.queryByTestId("no-demo")).toBeNull();
+      expect(screen.queryByRole("link")).toBeNull();
+    },
+  );
+
+  it.each(["plank", "glute_bridge", "reverse_lunge"])(
     "%s: says there is no 3D demo, lists the written steps and offers no camera link",
     (id) => {
       const exercise = byId(id);
@@ -67,6 +77,12 @@ describe("ExerciseCard", () => {
     expect(tags).toEqual(["Held for time", "No 3D demo yet"]);
     expect(screen.getByRole("link").getAttribute("href")).toBe("/app/exercises/plank");
     expect(screen.getByText(/None \(bodyweight\)/)).toBeTruthy();
+  });
+
+  it("tags a demo-only exercise with its demo and nothing about camera tracking", () => {
+    render(<ExerciseCard exercise={byId("push_up")} />);
+    const tags = screen.getAllByRole("listitem").map((li) => li.textContent);
+    expect(tags).toEqual(["Counted in reps", "3D demo"]);
   });
 
   it("lists the equipment a dumbbell exercise needs", () => {
