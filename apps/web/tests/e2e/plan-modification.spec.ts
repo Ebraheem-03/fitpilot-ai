@@ -37,7 +37,7 @@ test("adjust an exercise: it is a proposal until accepted, then a new version wi
   const newSets = sets > 1 ? sets - 1 : sets + 1;
 
   const form = await openChangeForm(page);
-  await form.getByLabel("Sets").fill(String(newSets));
+  await form.getByLabel("Sets", { exact: true }).fill(String(newSets));
   await form.getByLabel("Why? (optional)").fill("Trying a different volume");
   await form.getByRole("button", { name: "Review the change" }).click();
   await expect(form.getByTestId("change-proposed")).toContainText("waiting for your decision");
@@ -92,7 +92,7 @@ test("a change that breaks a rule is refused with the reasons and nothing is sav
   await planWithOneVersion(page);
   const form = await openChangeForm(page);
   // six sets with four minutes of rest cannot fit in a 45-minute session
-  await form.getByLabel("Sets").fill("6");
+  await form.getByLabel("Sets", { exact: true }).fill("6");
   await form.getByLabel("Rest between sets (s)").fill("240");
   await form.getByRole("button", { name: "Review the change" }).click();
 
@@ -148,7 +148,7 @@ test("a pending change is private, keyboard operable and passes the accessibilit
   const a = await browser.newPage();
   await planWithOneVersion(a);
   const form = await openChangeForm(a);
-  await form.getByLabel("Sets").fill("2");
+  await form.getByLabel("Sets", { exact: true }).fill("2");
   await form.getByRole("button", { name: "Review the change" }).click();
   await expect(pending(a)).toHaveCount(1);
 
