@@ -5,6 +5,44 @@
   "equipment": ["dumbbells"],
   "target_muscles": ["biceps", "forearms"],
   "prescription": "reps",
+  "animation": {
+    "asset": "curl.glb",
+    "clip": "curl",
+    "duration_s": 5,
+    "phases": [
+      {
+        "phase": "start",
+        "start_s": 0,
+        "end_s": 0.6,
+        "instruction_indices": [0]
+      },
+      {
+        "phase": "curling",
+        "start_s": 0.6,
+        "end_s": 2,
+        "instruction_indices": [1]
+      },
+      {
+        "phase": "top",
+        "start_s": 2,
+        "end_s": 2.6,
+        "instruction_indices": [2]
+      },
+      {
+        "phase": "lowering",
+        "start_s": 2.6,
+        "end_s": 4.4,
+        "instruction_indices": [3]
+      },
+      {
+        "phase": "start",
+        "start_s": 4.4,
+        "end_s": 5,
+        "instruction_indices": [0]
+      }
+    ]
+  },
+  "supported_capabilities": ["demo_3d"],
   "phases": ["start", "curling", "top", "lowering"],
   "instructions": [
     "Stand tall with a dumbbell in each hand, arms by your sides and palms facing forward.",

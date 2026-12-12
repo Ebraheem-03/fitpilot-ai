@@ -47,9 +47,17 @@ describe("exercise catalogue content", () => {
     );
   });
 
-  it("only the squat has a demo and tracking so far", () => {
+  it("only the squat has tracking so far", () => {
     expect(catalogue.filter((e) => isTracked(e)).map((e) => e.id)).toEqual(["bodyweight_squat"]);
-    expect(catalogue.filter((e) => e.animation).map((e) => e.id)).toEqual(["bodyweight_squat"]);
+  });
+
+  it("the squat, the biceps curl and the push-up have a 3D demo (M4 S3)", () => {
+    expect(
+      catalogue
+        .filter((e) => e.animation)
+        .map((e) => e.id)
+        .sort(),
+    ).toEqual(["bodyweight_squat", "dumbbell_biceps_curl", "push_up"]);
   });
 
   it("every declared cue rule belongs to a tracked catalogue exercise", () => {
