@@ -72,6 +72,88 @@ test("EXIT: open the squat, play, pause, replay, reset and follow the steps", as
   expect(await shownTime(page)).toBeLessThan(3);
 });
 
+// M4 S3: the same open → play → pause → replay journey for the two new demos (FR-03), driven by
+// the catalogue timeline so the phase labels are the ones the contract declares.
+const NEW_DEMOS = [
+  {
+    id: "dumbbell_biceps_curl",
+    name: "Dumbbell Biceps Curl",
+    link: /Dumbbell Biceps Curl/,
+    total: "5.0",
+    first: "Start",
+    midTime: "2.2",
+    midLabel: "Top",
+    midStep: "Pause briefly at the top without letting your shoulders shrug up.",
+    playing: "Curling",
+  },
+  {
+    id: "push_up",
+    name: "Push-Up",
+    link: /Push-Up/,
+    total: "4.4",
+    first: "Top",
+    midTime: "2.4",
+    midLabel: "Bottom",
+    midStep: "Lower until your chest is close to the floor, or as far as is comfortable.",
+    playing: "Lowering",
+  },
+] as const;
+
+for (const demo of NEW_DEMOS) {
+  test(`EXIT (${demo.id}): open, play, pause, replay and reset with phase sync`, async ({
+    page,
+  }) => {
+    await signUp(page);
+    await page
+      .getByRole("navigation", { name: "Main" })
+      .getByRole("link", { name: "Exercises" })
+      .click();
+    await page.getByRole("link", { name: demo.link }).click();
+    await expect(page).toHaveURL(new RegExp(`/app/exercises/${demo.id}$`));
+
+    await expect(page.getByRole("heading", { level: 1, name: demo.name })).toBeVisible();
+    await expect(viewer(page)).toHaveAttribute("data-status", "ready");
+    await expect(viewer(page).locator("canvas")).toBeVisible();
+    await expect(page.getByTestId("no-demo")).toHaveCount(0);
+
+    // The avatar really moves: the frame mid-exercise differs from the start frame.
+    const slider = page.getByRole("slider", { name: "Position in demonstration" });
+    const start = await viewer(page).screenshot();
+    await slider.fill(demo.midTime);
+    await expect(phaseLabel(page)).toHaveText(
+      `${demo.midLabel} · ${demo.midTime} / ${demo.total} s`,
+    );
+    // the phase chip and the written instruction for that phase are both marked as current
+    const current = page.locator('li[aria-current="step"]').filter({ visible: true });
+    await expect(current.getByText(demo.midLabel, { exact: true })).toBeVisible();
+    await expect(current.filter({ hasText: demo.midStep })).toBeVisible();
+    await expect
+      .poll(async () => (await viewer(page).screenshot()).equals(start), { timeout: 5000 })
+      .toBe(false);
+
+    await button(page, "Reset").click();
+    await expect(viewer(page)).toHaveAttribute("data-status", "paused");
+    await expect(phaseLabel(page)).toHaveText(`${demo.first} · 0.0 / ${demo.total} s`);
+
+    await button(page, "Play").click();
+    await expect(viewer(page)).toHaveAttribute("data-status", "playing");
+    await expect(phaseLabel(page)).toContainText(demo.playing, { timeout: 5000 });
+
+    await button(page, "Pause").click();
+    await expect(viewer(page)).toHaveAttribute("data-status", "paused");
+    const pausedAt = await shownTime(page);
+    await page.waitForTimeout(600);
+    expect(await shownTime(page)).toBe(pausedAt);
+
+    await button(page, "Play").click();
+    await expect(viewer(page)).toHaveAttribute("data-status", "ended", { timeout: 10_000 });
+    await expect(phaseLabel(page)).toHaveText(`${demo.first} · ${demo.total} / ${demo.total} s`);
+    await button(page, "Replay").click();
+    await expect(viewer(page)).toHaveAttribute("data-status", "playing");
+    expect(await shownTime(page)).toBeLessThan(3);
+  });
+}
+
 test("the page stays usable while the 3D model is still loading", async ({ page }) => {
   await signUp(page);
   let release!: () => void;
@@ -141,10 +223,11 @@ test("an exercise outside the catalogue is not found", async ({ page }) => {
 
 test("exercise pages have no serious accessibility violations", async ({ page }) => {
   await signUp(page);
-  for (const path of ["/app/exercises", SQUAT]) {
+  const pages = ["/app/exercises", SQUAT, ...NEW_DEMOS.map((d) => `/app/exercises/${d.id}`)];
+  for (const path of pages) {
     await page.goto(path);
     await expect(page.locator("main#content h1")).toBeVisible();
-    if (path === SQUAT) await expect(viewer(page)).toHaveAttribute("data-status", "ready");
+    if (path !== pages[0]) await expect(viewer(page)).toHaveAttribute("data-status", "ready");
     const { violations } = await new AxeBuilder({ page }).include("body").analyze();
     const serious = violations.filter((v) => v.impact === "serious" || v.impact === "critical");
     expect(serious, `${path}: ${serious.map((v) => v.id).join(", ")}`).toEqual([]);

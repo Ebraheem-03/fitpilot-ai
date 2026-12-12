@@ -5,6 +5,44 @@
   "equipment": [],
   "target_muscles": ["chest", "triceps", "shoulders", "core"],
   "prescription": "reps",
+  "animation": {
+    "asset": "push_up.glb",
+    "clip": "push_up",
+    "duration_s": 4.4,
+    "phases": [
+      {
+        "phase": "top",
+        "start_s": 0,
+        "end_s": 0.6,
+        "instruction_indices": [0]
+      },
+      {
+        "phase": "lowering",
+        "start_s": 0.6,
+        "end_s": 2.2,
+        "instruction_indices": [1]
+      },
+      {
+        "phase": "bottom",
+        "start_s": 2.2,
+        "end_s": 2.6,
+        "instruction_indices": [2]
+      },
+      {
+        "phase": "pressing",
+        "start_s": 2.6,
+        "end_s": 3.8,
+        "instruction_indices": [3]
+      },
+      {
+        "phase": "top",
+        "start_s": 3.8,
+        "end_s": 4.4,
+        "instruction_indices": [0]
+      }
+    ]
+  },
+  "supported_capabilities": ["demo_3d"],
   "phases": ["top", "lowering", "bottom", "pressing"],
   "instructions": [
     "Start in a high plank with your hands slightly wider than your shoulders and your body in a straight line from head to heels.",
