@@ -1,5 +1,8 @@
 // @vitest-environment jsdom
+import { ExerciseContract } from "@fitpilot/exercise-contracts";
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import { useEffect } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ViewerError } from "./compat";
@@ -237,3 +240,66 @@ describe("ExerciseDemo failure states (FR-03: handle missing or incompatible ass
     }
   });
 });
+
+// M4 S3: the curl and push-up timelines come straight from the catalogue, so a drift between the
+// JSON, the labels and the playback controls shows up here (the clip itself is gated in avatar).
+const fromCatalogue = (id: string): DemoExercise => {
+  const file = join(process.cwd(), "../../data/exercise-catalog", `${id}.json`);
+  return ExerciseContract.parse(JSON.parse(readFileSync(file, "utf8"))) as DemoExercise;
+};
+
+describe.each([
+  ["dumbbell_biceps_curl", "start", "curling", "top", "lowering", "5.0"],
+  ["push_up", "top", "lowering", "bottom", "pressing", "4.4"],
+] as const)(
+  "ExerciseDemo with the %s catalogue timeline",
+  (id, first, second, third, fourth, total) => {
+    const label = (phase: string) => phase.charAt(0).toUpperCase() + phase.slice(1);
+    const exercise = fromCatalogue(id);
+    const at = (t: number) =>
+      fireEvent.change(screen.getByRole("slider", { name: "Position in demonstration" }), {
+        target: { value: String(t) },
+      });
+
+    it("loads the catalogue's asset and syncs the phase and instruction to the scrubber", async () => {
+      render(<ExerciseDemo exercise={exercise} />);
+      await screen.findByTestId("scene");
+      await waitFor(() => expect(viewer().dataset.status).not.toBe("loading"));
+      expect(mocks.load).toHaveBeenCalledWith(
+        `/exercises/${id}/${exercise.animation.asset}`,
+        exercise.animation,
+        expect.any(AbortSignal),
+      );
+      const span = (phase: string) => exercise.animation.phases.find((p) => p.phase === phase)!;
+      for (const phase of [first, second, third, fourth]) {
+        const { start_s, end_s, instruction_indices } = span(phase);
+        at((start_s + end_s) / 2);
+        expect(currentStep()).toEqual([
+          label(phase),
+          ...instruction_indices.map((i) => exercise.instructions[i]),
+        ]);
+      }
+      expect(screen.getByTestId("viewer-phase").textContent).toContain(`/ ${total} s`);
+    });
+
+    it("plays, pauses, replays and resets", async () => {
+      render(<ExerciseDemo exercise={exercise} />);
+      await screen.findByTestId("scene");
+      await waitFor(() => expect(viewer().dataset.status).not.toBe("loading"));
+      fireEvent.click(button("Play"));
+      act(() =>
+        mocks.store!.dispatch({ type: "tick", dt: exercise.animation.phases[1]!.start_s + 0.1 }),
+      );
+      expect(screen.getByTestId("viewer-phase").textContent).toContain(label(second));
+      fireEvent.click(button("Pause"));
+      expect(announced()).toBe(`Paused at the ${second} phase.`);
+      act(() => mocks.store!.dispatch({ type: "tick", dt: 1 }));
+      expect(viewer().dataset.status).toBe("paused");
+      fireEvent.click(button("Replay"));
+      expect(mocks.store!.getState()).toMatchObject({ status: "playing", time: 0 });
+      fireEvent.click(button("Reset"));
+      expect(mocks.store!.getState()).toMatchObject({ status: "paused", time: 0 });
+      expect(screen.getByTestId("viewer-phase").textContent).toContain(label(first));
+    });
+  },
+);
