@@ -1,0 +1,313 @@
+import { readdirSync } from "node:fs";
+import { join } from "node:path";
+import { LandmarkFixture } from "@fitpilot/exercise-contracts";
+import { describe, expect, it } from "vitest";
+import { buildLandmarkFixture } from "./fixture";
+import {
+  CAPTURE_EXERCISE_IDS,
+  captureFps,
+  clipIdFor,
+  compareFixtures,
+  fixturesBranch,
+  fixturesReadme,
+  parseExerciseId,
+  parseModels,
+  parseVideoIds,
+  pickPexelsFile,
+  planContactSheets,
+  type PexelsVideo,
+} from "./headless";
+
+const CATALOG = join(import.meta.dirname, "../../../../../../data/exercise-catalog");
+
+describe("workflow inputs are validated before they reach a shell, URL or branch name", () => {
+  it("accepts only catalogue exercises the capture tool knows", () => {
+    const catalogue = readdirSync(CATALOG).map((f) => f.replace(/\.json$/, ""));
+    for (const id of CAPTURE_EXERCISE_IDS) expect(catalogue).toContain(id);
+    expect(parseExerciseId(" push_up ")).toBe("push_up");
+    expect(() => parseExerciseId("plank")).toThrow(/not a capture exercise/);
+    expect(() => parseExerciseId("push_up; rm -rf /")).toThrow();
+  });
+
+  it("parses comma- or space-separated numeric video ids, deduplicated, in order", () => {
+    expect(parseVideoIds("4065452, 5025965 7426039,4065452")).toEqual([
+      "4065452",
+      "5025965",
+      "7426039",
+    ]);
+  });
+
+  it("rejects anything that isn't a plain numeric id, and empty or oversized lists", () => {
+    expect(() => parseVideoIds("")).toThrow(/at least one/);
+    expect(() => parseVideoIds("123,abc")).toThrow(/"abc"/);
+    expect(() => parseVideoIds("123/../x")).toThrow();
+    expect(() => parseVideoIds("$(whoami)")).toThrow();
+    expect(() => parseVideoIds("1".repeat(13))).toThrow();
+    expect(() => parseVideoIds(Array.from({ length: 31 }, (_, i) => i + 1).join(","))).toThrow(
+      /at most 30/,
+    );
+  });
+
+  it("parses the model list (lite is the runtime model and always comes first)", () => {
+    expect(parseModels("lite")).toEqual(["lite"]);
+    expect(parseModels("full, lite")).toEqual(["lite", "full"]);
+    expect(() => parseModels("heavy")).toThrow(/heavy/);
+    expect(() => parseModels("")).toThrow();
+  });
+
+  it("names clips as M2 did and branches under fixtures/", () => {
+    expect(clipIdFor("4065452", "lite")).toBe("pexels_4065452");
+    expect(clipIdFor("4065452", "full")).toBe("pexels_4065452_full");
+    expect(fixturesBranch("push_up", "12345678")).toBe("fixtures/push_up-12345678");
+    expect(() => fixturesBranch("push_up", "12a")).toThrow();
+  });
+});
+
+const file = (
+  width: number,
+  height: number,
+  extra: Partial<PexelsVideo["video_files"][0]> = {},
+) => ({
+  quality: "sd",
+  file_type: "video/mp4",
+  width,
+  height,
+  fps: 29.97,
+  link: `https://videos.pexels.com/video-files/1/1-sd_${width}_${height}_30fps.mp4`,
+  ...extra,
+});
+
+describe("pickPexelsFile", () => {
+  const video: PexelsVideo = {
+    id: 1,
+    video_files: [
+      file(1920, 1080, { quality: "hd" }),
+      file(426, 240),
+      file(640, 360),
+      file(960, 540),
+    ],
+  };
+
+  it("takes the smallest mp4 whose short side is at least 360 px (the M2 rule)", () => {
+    expect(pickPexelsFile(video)).toEqual({
+      link: "https://videos.pexels.com/video-files/1/1-sd_640_360_30fps.mp4",
+      width: 640,
+      height: 360,
+      fps: 30,
+    });
+  });
+
+  it("prefers the exact rendition of an existing fixture, so a re-capture is like for like", () => {
+    expect(pickPexelsFile(video, { width: 426, height: 240 }).width).toBe(426);
+    // no such rendition: fall back to the rule
+    expect(pickPexelsFile(video, { width: 506, height: 960 }).width).toBe(640);
+  });
+
+  it("works for portrait video", () => {
+    const portrait = { id: 2, video_files: [file(240, 426), file(360, 640), file(720, 1280)] };
+    expect(pickPexelsFile(portrait)).toMatchObject({ width: 360, height: 640 });
+  });
+
+  it("never downloads from anywhere but Pexels' video host over https", () => {
+    const elsewhere = {
+      id: 3,
+      video_files: [
+        file(640, 360, { link: "https://evil.example/v.mp4" }),
+        file(640, 360, { link: "http://videos.pexels.com/v.mp4" }),
+        file(640, 360, { link: "https://videos.pexels.com.evil.example/v.mp4" }),
+      ],
+    };
+    expect(() => pickPexelsFile(elsewhere)).toThrow(/no usable mp4/);
+  });
+
+  it("ignores non-mp4 files and files without dimensions, and fails loudly when none is left", () => {
+    const none = {
+      id: 4,
+      video_files: [
+        file(640, 360, { file_type: "video/webm" }),
+        file(0, 0, { width: null, height: null }),
+        file(426, 240),
+      ],
+    };
+    expect(() => pickPexelsFile(none)).toThrow(/video 4.*short side ≥ 360/);
+  });
+});
+
+describe("captureFps", () => {
+  it("uses the native frame rate, rounded (fixtures stay at the clip's own rate, as in M2)", () => {
+    expect(captureFps(29.97, "x.mp4")).toBe(30);
+    expect(captureFps(23.976, "x.mp4")).toBe(24);
+    expect(captureFps(25, "x.mp4")).toBe(25);
+  });
+
+  it("caps high frame rates at 30 (the runtime processes at most 30 fps)", () => {
+    expect(captureFps(59.94, "x.mp4")).toBe(30);
+  });
+
+  it("falls back to the rate in the file name, and refuses to guess beyond that", () => {
+    expect(captureFps(null, "https://videos.pexels.com/video-files/1/1-sd_640_360_25fps.mp4")).toBe(
+      25,
+    );
+    expect(() => captureFps(undefined, "https://videos.pexels.com/v.mp4")).toThrow(/frame rate/);
+  });
+});
+
+describe("planContactSheets", () => {
+  it("samples one frame per 150 ms on the fixture's own clock, 8 × 6 per sheet", () => {
+    const plan = planContactSheets({ durationMs: 10_000, width: 640, height: 360 });
+    const times = plan.pages.flatMap((p) => p.frames.map((f) => f.tMs));
+    expect(times.slice(0, 4)).toEqual([0, 150, 300, 450]);
+    expect(times.at(-1)).toBe(9900);
+    expect(times).toHaveLength(67);
+    expect(plan.pages.map((p) => p.frames.length)).toEqual([48, 19]);
+    expect(plan.pages[1]!.frames[0]).toEqual({ tMs: 7200, col: 0, row: 0 });
+    expect(plan.pages[0]!.frames[9]).toEqual({ tMs: 1350, col: 1, row: 1 });
+  });
+
+  it("keeps thumbnails small: the long side is 240 px, aspect kept, even sizes", () => {
+    expect(planContactSheets({ durationMs: 1000, width: 640, height: 360 })).toMatchObject({
+      thumbWidth: 240,
+      thumbHeight: 136,
+    });
+    expect(planContactSheets({ durationMs: 1000, width: 360, height: 640 })).toMatchObject({
+      thumbWidth: 136,
+      thumbHeight: 240,
+    });
+  });
+
+  it("rejects a clip without a length", () => {
+    expect(() => planContactSheets({ durationMs: 0, width: 640, height: 360 })).toThrow();
+  });
+});
+
+describe("fixturesReadme", () => {
+  const manifest = {
+    exercise_id: "push_up",
+    models: ["lite", "full"] as ("lite" | "full")[],
+    environment: { chromium: "158.0", platform: "linux", arch: "x64", cpus: 4 },
+    clips: [
+      {
+        video_id: "123",
+        page_url: "https://www.pexels.com/video/push-ups-123/",
+        creator: "A | B\nC",
+        file: { width: 640, height: 360, fps: 30 },
+      },
+    ],
+    captures: [
+      {
+        video_id: "123",
+        clip_id: "pexels_123",
+        model: "lite" as const,
+        delegate: "CPU",
+        frames: 300,
+        person_ratio: 0.97,
+        ms_per_frame: 41.2,
+        sheets: ["pexels_123_00.jpg"],
+      },
+      {
+        video_id: "123",
+        clip_id: "pexels_123_full",
+        model: "full" as const,
+        delegate: "CPU",
+        frames: 300,
+        person_ratio: 0.98,
+        ms_per_frame: 60.1,
+      },
+    ],
+  };
+  const readme = fixturesReadme(manifest, {
+    branch: "fixtures/push_up-42",
+    runUrl: "https://github.com/o/r/actions/runs/42",
+    commit: "abc1234",
+    gate: null,
+  });
+
+  it("says what the branch is for and that it is never merged", () => {
+    expect(readme).toContain("fixtures/push_up-42");
+    expect(readme).toMatch(/never merge/i);
+    expect(readme).toContain("https://github.com/o/r/actions/runs/42");
+  });
+
+  it("credits every video, with table-safe creator names", () => {
+    expect(readme).toContain("[123](https://www.pexels.com/video/push-ups-123/)");
+    expect(readme).toContain("A / B C");
+  });
+
+  it("gives the exact command to take each landmark file into a PR", () => {
+    expect(readme).toContain(
+      "git checkout origin/fixtures/push_up-42 -- data/evaluation-fixtures/vision/push_up/pexels_123.landmarks.json",
+    );
+    expect(readme).toContain(
+      "data/evaluation-fixtures/vision/push_up/pexels_123_full.landmarks.json",
+    );
+    expect(readme).toContain("capture/sheets/pexels_123_00.jpg");
+  });
+
+  it("reports the re-capture gate only when there was one", () => {
+    expect(readme).not.toContain("Re-capture check");
+    const withGate = fixturesReadme(
+      { ...manifest, exercise_id: "bodyweight_squat" },
+      { branch: "fixtures/bodyweight_squat-42", runUrl: "u", commit: "c", gate: "pass" },
+    );
+    expect(withGate).toContain("Re-capture check");
+    expect(withGate).toContain("capture/comparison.md");
+    expect(withGate).toMatch(/test:vision.*pass/);
+  });
+});
+
+describe("compareFixtures", () => {
+  const raw = (dx: number) => {
+    const a = new Float32Array(33 * 4);
+    for (let i = 0; i < 33; i++) a.set([0.5 + dx, 0.4, -0.1, 0.9], i * 4);
+    return a;
+  };
+  const fixture = (frames: (Float32Array | null)[]) =>
+    LandmarkFixture.parse(
+      buildLandmarkFixture({
+        clipId: "c",
+        exerciseId: "bodyweight_squat",
+        kind: "synthetic",
+        model: "lite",
+        width: 640,
+        height: 480,
+        fps: 30,
+        frames: frames.map((landmarks, i) => ({ tMs: (i * 1000) / 30, landmarks })),
+      }),
+    );
+
+  it("reports identical captures as identical", () => {
+    const a = fixture([raw(0), null, raw(0)]);
+    expect(compareFixtures(a, a)).toMatchObject({
+      sameTimeline: true,
+      framesCompared: 3,
+      bothDetected: 2,
+      detectionMismatch: 0,
+      maxAbsXY: 0,
+      meanAbsXY: 0,
+    });
+  });
+
+  it("measures the largest landmark shift and counts frames where only one saw a person", () => {
+    const report = compareFixtures(
+      fixture([raw(0), raw(0), null, raw(0)]),
+      fixture([raw(0.002), null, raw(0), raw(-0.01)]),
+    );
+    expect(report.detectionMismatch).toBe(2);
+    expect(report.bothDetected).toBe(2);
+    expect(report.maxAbsXY).toBeCloseTo(0.01, 6);
+    expect(report.worst).toMatchObject({ t_ms: 100 });
+    expect(report.personRef).toBe(3);
+    expect(report.personCandidate).toBe(3);
+  });
+
+  it("compares only shared timestamps and says when the timelines differ", () => {
+    const report = compareFixtures(fixture([raw(0), raw(0), raw(0)]), fixture([raw(0), raw(0)]));
+    expect(report).toMatchObject({ sameTimeline: false, framesCompared: 2 });
+  });
+
+  it("refuses to compare fixtures with different landmark layouts", () => {
+    const a = fixture([raw(0)]);
+    const b = { ...a, landmark_names: a.landmark_names.slice(1) };
+    expect(() => compareFixtures(a, b)).toThrow(/landmark/);
+  });
+});

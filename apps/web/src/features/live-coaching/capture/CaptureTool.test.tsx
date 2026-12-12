@@ -138,6 +138,31 @@ describe("CaptureTool (M2 S2)", () => {
     expect(screen.getByRole("button", { name: "Rep end" })).toHaveProperty("disabled", true);
   });
 
+  it("labels other FR-05 exercises: their id, only their declared cue rules (M4 S0)", () => {
+    render(<CaptureTool />);
+    const exercise = screen.getByLabelText("Exercise") as HTMLSelectElement;
+    expect(exercise.value).toBe("bodyweight_squat");
+    expect([...exercise.options].map((o) => o.value)).toEqual([
+      "bodyweight_squat",
+      "dumbbell_biceps_curl",
+      "push_up",
+    ]);
+    fireEvent.change(exercise, { target: { value: "push_up" } });
+    markRep(1000, 1800, 2600);
+
+    const labels = ClipLabels.parse(window.__capture?.labels);
+    expect(labels.exercise_id).toBe("push_up");
+    expect(labels.reps).toHaveLength(1);
+    // no push-up rules are declared yet, so there is nothing to judge and no cue block
+    expect(labels.cue_labels).toBeUndefined();
+    expect(screen.queryByLabelText(/^Rep 1 cue /)).toBeNull();
+    // the generated mannequin only performs the squat
+    const source = screen.getByLabelText("Source") as HTMLSelectElement;
+    expect(source.querySelector<HTMLOptionElement>('option[value="mannequin"]')?.disabled).toBe(
+      true,
+    );
+  });
+
   it("makes no network requests while annotating (video stays local)", () => {
     render(<CaptureTool />);
     markRep(1000, 1800, 2600);
