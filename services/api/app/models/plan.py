@@ -3,6 +3,11 @@ overwritten: a new active plan supersedes the previous one, and every version st
 
 At most one `active` plan per member (partial unique index). `needs_review` plans keep the
 rejected draft's exercises (if it parsed) for trainer review (M5); the member API never shows them.
+
+Controlled modification (M4 S5, migration 0008): a change to the active plan is a new version row
+with `source` != generated, `parent_plan_id` and the `changes` it makes. `proposed` is stored but
+not active until the member confirms it (at most one per member, partial unique index); `declined`
+and `expired` proposals stay in the history. Exercise rows are never edited after insert.
 """
 
 import uuid
@@ -32,6 +37,18 @@ class PlanStatus(StrEnum):
     active = "active"
     needs_review = "needs_review"
     superseded = "superseded"
+    proposed = "proposed"
+    declined = "declined"
+    expired = "expired"
+
+
+class PlanSource(StrEnum):
+    """Who made a version. Everything but `generated` is a change to `parent_plan_id`."""
+
+    generated = "generated"
+    member_modification = "member_modification"
+    adjustment_rule = "adjustment_rule"
+    assistant = "assistant"
 
 
 class Weekday(StrEnum):
@@ -50,11 +67,25 @@ class TrainingPlanRecord(Timestamps, Base):
         UniqueConstraint("user_id", "version"),
         UniqueConstraint("user_id", "idempotency_key"),
         CheckConstraint("version >= 1", name="version_positive"),
+        # a proposal is always somebody's change, never a generated plan
+        CheckConstraint(
+            "status NOT IN ('proposed', 'declined', 'expired') OR source <> 'generated'",
+            name="proposal_has_a_source",
+        ),
+        CheckConstraint(
+            "status <> 'declined' OR decided_at IS NOT NULL", name="declined_is_decided"
+        ),
         Index(
             "uq_training_plans_one_active_per_member",
             "user_id",
             unique=True,
             postgresql_where=text("status = 'active'"),
+        ),
+        Index(
+            "uq_training_plans_one_proposal_per_member",
+            "user_id",
+            unique=True,
+            postgresql_where=text("status = 'proposed'"),
         ),
     )
 
@@ -62,10 +93,10 @@ class TrainingPlanRecord(Timestamps, Base):
         Uuid, primary_key=True, default=uuid.uuid4, server_default=text("gen_random_uuid()")
     )
     user_id: Mapped[uuid.UUID] = mapped_column(Uuid, ForeignKey("users.id", ondelete="CASCADE"))
-    # 1, 2, 3… per member: one per generation, needs_review ones included
+    # 1, 2, 3… per member: one per saved version (generated, needs_review and changes alike)
     version: Mapped[int] = mapped_column(Integer)
     status: Mapped[PlanStatus] = mapped_column(str_enum(PlanStatus, "plan_status"))
-    # Idempotency-Key of the generate request that created it (blueprint §7)
+    # Idempotency-Key of the generate / modification request that created it (blueprint §7)
     idempotency_key: Mapped[str] = mapped_column(String(128))
     prompt_version: Mapped[str] = mapped_column(String(64))
     provider: Mapped[str] = mapped_column(String(32))
@@ -82,6 +113,20 @@ class TrainingPlanRecord(Timestamps, Base):
     validation_issues: Mapped[list[dict[str, str]]] = mapped_column(
         JSONB, server_default=text("'[]'::jsonb")
     )
+
+    source: Mapped[PlanSource] = mapped_column(
+        str_enum(PlanSource, "plan_source"), server_default=PlanSource.generated.value
+    )
+    # the member's note, or the adjustment rule's / assistant's stated reason
+    reason: Mapped[str | None] = mapped_column(String(200))
+    # the version a change was made from (null for generated versions)
+    parent_plan_id: Mapped[uuid.UUID | None] = mapped_column(
+        Uuid, ForeignKey("training_plans.id", ondelete="SET NULL"), index=True
+    )
+    # [PlanChangeRecord]: what differs from the parent, computed by the server
+    changes: Mapped[list[dict[str, Any]]] = mapped_column(JSONB, server_default=text("'[]'::jsonb"))
+    # when the member confirmed (or declined) a proposal; also set on a change applied directly
+    decided_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
 
     exercises: Mapped[list["PlannedExerciseRecord"]] = relationship(
         back_populates="plan",

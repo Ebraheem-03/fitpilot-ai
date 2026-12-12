@@ -17,7 +17,10 @@
       "enum": [
         "active",
         "needs_review",
-        "superseded"
+        "superseded",
+        "proposed",
+        "declined",
+        "expired"
       ]
     },
     "prompt_version": {
@@ -54,7 +57,9 @@
               "days_count",
               "prescription",
               "session_length",
-              "medical_claim"
+              "medical_claim",
+              "edit_target",
+              "no_change"
             ]
           },
           "message": {
@@ -187,6 +192,202 @@
           "type": "null"
         }
       ]
+    },
+    "source": {
+      "type": "string",
+      "enum": [
+        "generated",
+        "member_modification",
+        "adjustment_rule",
+        "assistant"
+      ]
+    },
+    "reason": {
+      "anyOf": [
+        {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "parent_plan_id": {
+      "anyOf": [
+        {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "changes": {
+      "maxItems": 8,
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "swap",
+              "adjust"
+            ]
+          },
+          "day_of_week": {
+            "type": "string",
+            "enum": [
+              "monday",
+              "tuesday",
+              "wednesday",
+              "thursday",
+              "friday",
+              "saturday",
+              "sunday"
+            ]
+          },
+          "before": {
+            "type": "object",
+            "properties": {
+              "exercise_id": {
+                "type": "string",
+                "maxLength": 64,
+                "pattern": "^[a-z0-9_]+$"
+              },
+              "sets": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 6
+              },
+              "reps": {
+                "anyOf": [
+                  {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 30
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "duration_s": {
+                "anyOf": [
+                  {
+                    "type": "integer",
+                    "minimum": 10,
+                    "maximum": 180
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "rest_s": {
+                "type": "integer",
+                "minimum": 15,
+                "maximum": 240
+              },
+              "progression": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 200
+              }
+            },
+            "required": [
+              "exercise_id",
+              "sets",
+              "reps",
+              "duration_s",
+              "rest_s",
+              "progression"
+            ],
+            "additionalProperties": false
+          },
+          "after": {
+            "type": "object",
+            "properties": {
+              "exercise_id": {
+                "type": "string",
+                "maxLength": 64,
+                "pattern": "^[a-z0-9_]+$"
+              },
+              "sets": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 6
+              },
+              "reps": {
+                "anyOf": [
+                  {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 30
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "duration_s": {
+                "anyOf": [
+                  {
+                    "type": "integer",
+                    "minimum": 10,
+                    "maximum": 180
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "rest_s": {
+                "type": "integer",
+                "minimum": 15,
+                "maximum": 240
+              },
+              "progression": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 200
+              }
+            },
+            "required": [
+              "exercise_id",
+              "sets",
+              "reps",
+              "duration_s",
+              "rest_s",
+              "progression"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "kind",
+          "day_of_week",
+          "before",
+          "after"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "decided_at": {
+      "anyOf": [
+        {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+        },
+        {
+          "type": "null"
+        }
+      ]
     }
   },
   "required": [
@@ -197,7 +398,12 @@
     "model",
     "created_at",
     "validation_issues",
-    "plan"
+    "plan",
+    "source",
+    "reason",
+    "parent_plan_id",
+    "changes",
+    "decided_at"
   ],
   "additionalProperties": false
 }

@@ -11,8 +11,13 @@ from pydantic import TypeAdapter, ValidationError
 
 from app.schemas.plan import (
     DAYS_OF_WEEK,
+    PLAN_SOURCES,
     DayOfWeek,
+    PlanEdit,
     PlanIssueCode,
+    PlanModificationRequest,
+    PlanSource,
+    PlanStatus,
     TrainingPlan,
     TrainingPlanOut,
 )
@@ -34,6 +39,17 @@ def test_training_plan_matches() -> None:
 def test_training_plan_resource_matches() -> None:
     mirror = TypeAdapter(TrainingPlanOut).json_schema(mode="validation")
     assert schema_facets(mirror) == schema_facets(_zod("training-plan-resource.schema.json"))
+
+
+def test_plan_modification_request_matches() -> None:
+    mirror = TypeAdapter(PlanModificationRequest).json_schema(mode="validation")
+    assert schema_facets(mirror) == schema_facets(_zod("plan-modification-request.schema.json"))
+
+
+def test_sources_and_statuses_match() -> None:
+    zod = _zod("training-plan-resource.schema.json")["properties"]
+    assert zod["source"]["enum"] == list(get_args(PlanSource)) == list(PLAN_SOURCES)
+    assert zod["status"]["enum"] == list(get_args(PlanStatus))
 
 
 def test_days_tuple_matches_the_literal() -> None:
@@ -120,6 +136,11 @@ def _resource(**overrides: Any) -> dict[str, Any]:
         "created_at": "2026-10-29T10:00:00.123456+00:00",
         "validation_issues": [],
         "plan": _plan(),
+        "source": "generated",
+        "reason": None,
+        "parent_plan_id": None,
+        "changes": [],
+        "decided_at": None,
         **overrides,
     }
 
@@ -139,3 +160,69 @@ def test_resource_review_invariants() -> None:
         TrainingPlanOut.model_validate(_resource(plan=None))
     with pytest.raises(ValidationError):
         TrainingPlanOut.model_validate(_resource(validation_issues=issue))
+
+
+CHANGE = {
+    "kind": "adjust",
+    "day_of_week": "monday",
+    "before": SQUAT,
+    "after": {**SQUAT, "sets": 4},
+}
+
+
+def test_resource_changes_are_empty_exactly_when_generated() -> None:
+    proposal = {
+        "status": "proposed",
+        "source": "adjustment_rule",
+        "reason": "All sets completed twice in a row.",
+        "parent_plan_id": "1b3f6a52-6a0b-4f43-8d4e-5f4a5f6a7b8c",
+        "changes": [CHANGE],
+    }
+    TrainingPlanOut.model_validate(_resource(**proposal))
+    for status in ("declined", "expired", "active"):
+        TrainingPlanOut.model_validate(_resource(**{**proposal, "status": status}))
+    with pytest.raises(ValidationError, match="changes must be empty exactly when"):
+        TrainingPlanOut.model_validate(_resource(**{**proposal, "changes": []}))
+    with pytest.raises(ValidationError, match="changes must be empty exactly when"):
+        TrainingPlanOut.model_validate(_resource(**{**proposal, "source": "generated"}))
+    with pytest.raises(ValidationError):
+        TrainingPlanOut.model_validate(_resource(**{**proposal, "source": "somebody"}))
+
+
+def _edit(**fields: Any) -> dict[str, Any]:
+    return {
+        "kind": "adjust",
+        "day_of_week": "monday",
+        "exercise_id": "bodyweight_squat",
+        "sets": 4,
+        **fields,
+    }
+
+
+def test_edit_defaults_and_shape_rules() -> None:
+    edit = PlanEdit.model_validate(_edit())
+    assert (edit.reps, edit.duration_s, edit.rest_s, edit.new_exercise_id, edit.progression) == (
+        None,
+        None,
+        None,
+        None,
+        None,
+    )
+    swap = {"kind": "swap", "new_exercise_id": "reverse_lunge"}
+    PlanEdit.model_validate(_edit(**swap))
+    with pytest.raises(ValidationError, match="a swap needs new_exercise_id"):
+        PlanEdit.model_validate(_edit(kind="swap"))
+    for extra in ({"new_exercise_id": "plank"}, {"progression": "More."}):
+        with pytest.raises(ValidationError, match="an adjustment cannot name"):
+            PlanEdit.model_validate(_edit(**extra))
+    for bad in ({"sets": 7}, {"rest_s": 5}, {"member_id": "x"}, {"exercise_id": "Not A Slug"}):
+        with pytest.raises(ValidationError):
+            PlanEdit.model_validate(_edit(**bad))
+
+
+def test_request_bounds_and_defaults() -> None:
+    request = PlanModificationRequest.model_validate({"edits": [_edit()]})
+    assert (request.reason, request.apply) == (None, False)
+    for bad in ({"edits": []}, {"edits": [_edit()] * 9}, {"edits": [_edit()], "reason": "x" * 201}):
+        with pytest.raises(ValidationError):
+            PlanModificationRequest.model_validate(bad)

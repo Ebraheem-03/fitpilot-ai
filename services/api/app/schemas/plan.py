@@ -35,10 +35,21 @@ EXERCISES_PER_DAY = (1, 8)
 PROGRESSION_LENGTH = 200
 FOCUS_LENGTH = 80
 RATIONALE_LENGTH = 600
+# MODIFICATION_LIMITS in training-plan.ts
+EDITS = (1, 8)
+REASON_LENGTH = 200
 
 ExerciseId = Annotated[str, StringConstraints(pattern=r"^[a-z0-9_]+$", max_length=64)]
 
-PlanStatus = Literal["active", "needs_review", "superseded"]
+PlanStatus = Literal["active", "needs_review", "superseded", "proposed", "declined", "expired"]
+# Who made a version. Everything but `generated` is a change to the parent version.
+PlanSource = Literal["generated", "member_modification", "adjustment_rule", "assistant"]
+PLAN_SOURCES: tuple[PlanSource, ...] = (
+    "generated",
+    "member_modification",
+    "adjustment_rule",
+    "assistant",
+)
 PlanIssueCode = Literal[
     "generation_failed",
     "schema",
@@ -51,6 +62,8 @@ PlanIssueCode = Literal[
     "prescription",
     "session_length",
     "medical_claim",
+    "edit_target",
+    "no_change",
 ]
 # The codes the contract itself raises (as the pydantic error type).
 CONTRACT_ISSUE_CODES: frozenset[str] = frozenset(
@@ -124,6 +137,50 @@ class PlanValidationIssue(_Strict):
     message: str = Field(min_length=1, max_length=ISSUE_MESSAGE_LENGTH)
 
 
+# --- Controlled modification (FR-02, FR-10): mirror of PlanEdit & co in training-plan.ts ------
+
+
+class PlanEdit(_Strict):
+    """One change to one exercise. `None` is "leave as it is"."""
+
+    kind: Literal["swap", "adjust"]
+    day_of_week: DayOfWeek
+    # the exercise as it is in the plan today
+    exercise_id: ExerciseId
+    # swap only
+    new_exercise_id: ExerciseId | None = None
+    sets: int | None = Field(default=None, ge=SETS[0], le=SETS[1])
+    reps: int | None = Field(default=None, ge=REPS[0], le=REPS[1])
+    duration_s: int | None = Field(default=None, ge=DURATION_S[0], le=DURATION_S[1])
+    rest_s: int | None = Field(default=None, ge=REST_S[0], le=REST_S[1])
+    # swap only: the new exercise's progression line
+    progression: str | None = Field(default=None, min_length=1, max_length=PROGRESSION_LENGTH)
+
+    @model_validator(mode="after")
+    def _kind_shape(self) -> Self:
+        if self.kind == "swap" and self.new_exercise_id is None:
+            raise ValueError("a swap needs new_exercise_id")
+        if self.kind == "adjust" and (self.new_exercise_id is not None or self.progression):
+            raise ValueError("an adjustment cannot name a new exercise or progression text")
+        return self
+
+
+class PlanModificationRequest(_Strict):
+    edits: list[PlanEdit] = Field(min_length=EDITS[0], max_length=EDITS[1])
+    reason: str | None = Field(default=None, min_length=1, max_length=REASON_LENGTH)
+    # true: save and activate now; false: store a proposal the member confirms afterwards
+    apply: bool = False
+
+
+class PlanChangeRecord(_Strict):
+    """What one edit changed, computed from the two versions (never from the request)."""
+
+    kind: Literal["swap", "adjust"]
+    day_of_week: DayOfWeek
+    before: PlannedExercise
+    after: PlannedExercise
+
+
 class TrainingPlanOut(_Strict):
     """A stored plan as the API returns it (zod `TrainingPlanResource`)."""
 
@@ -139,6 +196,15 @@ class TrainingPlanOut(_Strict):
     validation_issues: list[PlanValidationIssue] = Field(max_length=MAX_PLAN_ISSUES)
     # null exactly when needs_review: a rejected draft is never shown to the member
     plan: TrainingPlan | None
+    # who made this version, and why (the member's note, or the rule's or assistant's reason)
+    source: PlanSource
+    reason: str | None = Field(min_length=1, max_length=REASON_LENGTH)
+    # the version a change was made from; null for generated versions
+    parent_plan_id: UUID | None
+    # what differs from the parent; empty exactly when generated
+    changes: list[PlanChangeRecord] = Field(max_length=EDITS[1])
+    # when the member confirmed or declined a proposal
+    decided_at: AwareDatetime | None
 
     @model_validator(mode="after")
     def _review_invariants(self) -> Self:
@@ -149,4 +215,6 @@ class TrainingPlanOut(_Strict):
             raise ValueError(
                 "validation_issues must be non-empty exactly when status is needs_review"
             )
+        if (self.source == "generated") != (not self.changes):
+            raise ValueError("changes must be empty exactly when source is generated")
         return self

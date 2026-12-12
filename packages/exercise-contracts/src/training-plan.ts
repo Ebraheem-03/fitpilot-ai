@@ -109,8 +109,21 @@ export const TrainingPlan = z
  * plan, kept as history (FR-02). `needs_review`: the generator could not produce a valid plan
  * after one repair; nothing is shown to the member until a trainer checks it (ADR-0004
  * amendment, M3 S4).
+ *
+ * M4 S5 (controlled modification): `proposed` is a change stored but not active until the member
+ * confirms it (at most one per member); confirming makes it `active` and supersedes the plan it
+ * was based on. `declined`: the member said no. `expired`: the plan it was based on was replaced
+ * (regeneration, or another change confirmed) before the member decided. Such versions stay in
+ * the history, readable, and never become active.
  */
-export const PlanStatus = z.enum(["active", "needs_review", "superseded"]);
+export const PlanStatus = z.enum([
+  "active",
+  "needs_review",
+  "superseded",
+  "proposed",
+  "declined",
+  "expired",
+]);
 
 export const PLAN_ISSUE_CODES = [
   /** the provider could not produce output in the plan format (e.g. truncated, schema error) */
@@ -132,6 +145,10 @@ export const PLAN_ISSUE_CODES = [
   "session_length",
   /** rationale, focus or progression used medical wording (diagnose, injury, pain, rehab...) */
   "medical_claim",
+  /** a requested change names a day or exercise that is not in the plan */
+  "edit_target",
+  /** a requested change leaves the plan as it was */
+  "no_change",
 ] as const;
 export const PlanIssueCode = z.enum(PLAN_ISSUE_CODES);
 
@@ -142,6 +159,80 @@ export const PlanValidationIssue = z.strictObject({
 });
 
 export const MAX_PLAN_ISSUES = 50;
+
+// --- Controlled modification (FR-02, FR-10) ---------------------------------------------------
+
+/**
+ * Who a plan version came from. `generated`: the plan generator. `member_modification`: the
+ * member changed it. `adjustment_rule`: a rule-based adjustment from recorded history (FR-10).
+ * `assistant`: the coaching assistant (FR-09). Everything but `generated` is a change to the
+ * parent version, and only the member can make it active.
+ */
+export const PLAN_SOURCES = [
+  "generated",
+  "member_modification",
+  "adjustment_rule",
+  "assistant",
+] as const;
+export const PlanSource = z.enum(PLAN_SOURCES);
+
+export const MODIFICATION_LIMITS = { edits: { min: 1, max: 8 }, reasonLength: 200 } as const;
+
+/**
+ * One change to one exercise of the plan. `swap` replaces `exercise_id` with `new_exercise_id`
+ * (sets, rest and the reps or duration carry over where they apply; anything given overrides).
+ * `adjust` changes sets, reps or duration, or rest of the exercise as it is. A `null` field is
+ * "leave as it is". The API validates the result like a generated plan and rejects, never fixes.
+ */
+export const PlanEdit = z
+  .strictObject({
+    kind: z.enum(["swap", "adjust"]),
+    day_of_week: DayOfWeek,
+    /** the exercise as it is in the plan today */
+    exercise_id: ExerciseId,
+    /** swap only: the catalogue exercise that replaces it */
+    new_exercise_id: ExerciseId.nullable().default(null),
+    sets: between(PLAN_LIMITS.sets).nullable().default(null),
+    reps: between(PLAN_LIMITS.reps).nullable().default(null),
+    duration_s: between(PLAN_LIMITS.duration_s).nullable().default(null),
+    rest_s: between(PLAN_LIMITS.rest_s).nullable().default(null),
+    /** swap only: the new exercise's progression line (a default is used when null) */
+    progression: z.string().min(1).max(PLAN_LIMITS.progressionLength).nullable().default(null),
+  })
+  .superRefine((edit, ctx) => {
+    if (edit.kind === "swap" && edit.new_exercise_id === null) {
+      ctx.addIssue({
+        code: "custom",
+        message: "a swap needs new_exercise_id",
+        path: ["new_exercise_id"],
+      });
+    }
+    if (edit.kind === "adjust" && (edit.new_exercise_id !== null || edit.progression !== null)) {
+      ctx.addIssue({
+        code: "custom",
+        message: "an adjustment cannot name a new exercise or progression text",
+        path: ["kind"],
+      });
+    }
+  });
+
+/** POST /training-plans/modifications */
+export const PlanModificationRequest = z.strictObject({
+  edits: z.array(PlanEdit).min(MODIFICATION_LIMITS.edits.min).max(MODIFICATION_LIMITS.edits.max),
+  /** why the member wants it; optional, shown in the version history */
+  reason: z.string().min(1).max(MODIFICATION_LIMITS.reasonLength).nullable().default(null),
+  /** true: save and activate now. false: store a proposal the member confirms afterwards. */
+  apply: z.boolean().default(false),
+});
+
+/** What one edit changed, computed by the server from the two versions (never from the request). */
+export const PlanChangeRecord = z.strictObject({
+  /** `swap` when the exercise differs, else `adjust` */
+  kind: z.enum(["swap", "adjust"]),
+  day_of_week: DayOfWeek,
+  before: PlannedExercise,
+  after: PlannedExercise,
+});
 
 export const TrainingPlanResource = z
   .strictObject({
@@ -157,6 +248,16 @@ export const TrainingPlanResource = z
     validation_issues: z.array(PlanValidationIssue).max(MAX_PLAN_ISSUES),
     /** null exactly when `needs_review`: a rejected draft is never shown to the member */
     plan: TrainingPlan.nullable(),
+    /** who made this version */
+    source: PlanSource,
+    /** why: the member's note, or the rule's or the assistant's stated reason */
+    reason: z.string().min(1).max(MODIFICATION_LIMITS.reasonLength).nullable(),
+    /** the version a change was made from; null for generated versions */
+    parent_plan_id: z.string().uuid().nullable(),
+    /** what differs from the parent; empty exactly when `generated` */
+    changes: z.array(PlanChangeRecord).max(MODIFICATION_LIMITS.edits.max),
+    /** when the member confirmed or declined a proposal; null otherwise */
+    decided_at: z.string().datetime({ offset: true }).nullable(),
   })
   .superRefine((resource, ctx) => {
     const review = resource.status === "needs_review";
@@ -174,6 +275,13 @@ export const TrainingPlanResource = z
         path: ["validation_issues"],
       });
     }
+    if ((resource.source === "generated") !== (resource.changes.length === 0)) {
+      ctx.addIssue({
+        code: "custom",
+        message: "changes must be empty exactly when source is generated",
+        path: ["changes"],
+      });
+    }
   });
 
 export type DayOfWeek = z.infer<typeof DayOfWeek>;
@@ -183,4 +291,9 @@ export type TrainingPlan = z.infer<typeof TrainingPlan>;
 export type PlanStatus = z.infer<typeof PlanStatus>;
 export type PlanIssueCode = z.infer<typeof PlanIssueCode>;
 export type PlanValidationIssue = z.infer<typeof PlanValidationIssue>;
+export type PlanSource = z.infer<typeof PlanSource>;
+export type PlanEdit = z.infer<typeof PlanEdit>;
+export type PlanEditInput = z.input<typeof PlanEdit>;
+export type PlanModificationRequest = z.infer<typeof PlanModificationRequest>;
+export type PlanChangeRecord = z.infer<typeof PlanChangeRecord>;
 export type TrainingPlanResource = z.infer<typeof TrainingPlanResource>;

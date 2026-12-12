@@ -12,8 +12,12 @@ Generation (blueprint §7: tolerates retries):
   claim (short transaction). A worker that overran the timeout and lost its claim drops its result.
 - The same Idempotency-Key returns the stored plan, without an LLM call. The plan is replayed as
   it was, whatever the member's profile says now.
-- A valid plan becomes `active` and the previous active plan `superseded`. An invalid one is saved
-  as `needs_review` with its issues and leaves the active plan alone (ADR-0004 amendment).
+- A valid plan becomes `active` and the previous active plan `superseded`; a change still waiting
+  for the member's confirmation (a `proposed` version, M4 S5) was based on that plan and becomes
+  `expired`. An invalid one is saved as `needs_review` with its issues and leaves the active plan
+  alone (ADR-0004 amendment).
+- Changes to a plan (swap / adjust, proposals) live in `modification.py`; the member's plan
+  versions are serialised by a row lock on the member (`repo.lock_member`).
 - `LLMBusy` / `LLMUnavailable` propagate and nothing is saved.
 
 Logging (FR-13): ids, version, status, outcome, issue codes, tokens, latency. Never profile
@@ -32,13 +36,14 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from app.core.logging import log_event
-from app.models import PlanStatus, TrainingPlanRecord, User
+from app.models import PlanSource, PlanStatus, TrainingPlanRecord, User
 from app.repositories import profiles
 from app.repositories import training_plans as repo
 from app.schemas.exercise import ExerciseContract
 from app.schemas.plan import (
     DAYS_OF_WEEK,
     DayOfWeek,
+    PlanChangeRecord,
     PlannedExercise,
     PlanValidationIssue,
     TrainingDay,
@@ -81,13 +86,21 @@ def _check_generation_cap(db: Session, user_id: uuid.UUID, max_per_day: int) -> 
     """Raise PlanLimitReached when the member has `max_per_day` plans (any status) younger than
     24 h. Retry-After is the time until the oldest of those ages out."""
     created, now = repo.recent_generation_times(db, user_id, GENERATION_WINDOW)
-    if len(created) < max_per_day:
+    retry = retry_after_s(created, now, max_per_day)
+    if retry is None:
         return
-    # the row that must age out for a slot to open is the (len - max + 1)th oldest
-    blocking = created[len(created) - max_per_day]
-    retry = max(1, math.ceil((blocking + GENERATION_WINDOW - now).total_seconds()))
     log_event(logger, "plan.generation_rejected", logging.WARNING, reason="daily_limit")
     raise PlanLimitReached(retry)
+
+
+def retry_after_s(created: list[datetime], now: datetime, max_per_day: int) -> int | None:
+    """None while fewer than `max_per_day` rows (oldest first) are younger than 24 h; else the
+    seconds until the oldest blocking one ages out."""
+    if len(created) < max_per_day:
+        return None
+    # the row that must age out for a slot to open is the (len - max + 1)th oldest
+    blocking = created[len(created) - max_per_day]
+    return max(1, math.ceil((blocking + GENERATION_WINDOW - now).total_seconds()))
 
 
 @dataclass(frozen=True)
@@ -227,25 +240,18 @@ def _persist(
 
 
 def _save(db: Session, user_id: uuid.UUID, key: str, draft: PlanDraft) -> TrainingPlanRecord:
+    repo.lock_member(db, user_id)
     active = draft.status == "active"
     if active:
+        # pending proposals were based on the plan being replaced
+        repo.expire_proposals(db, user_id)
         repo.supersede_active(db, user_id)
     plan = draft.plan
-    exercises = []
-    if plan is not None:
-        for day in plan.days:
-            for position, ex in enumerate(day.exercises):
-                exercises.append(
-                    {
-                        "day_of_week": day.day_of_week,
-                        "position": position,
-                        **ex.model_dump(),
-                    }
-                )
     return repo.add(
         db,
         user_id=user_id,
-        exercises=exercises,
+        exercises=exercise_rows(plan) if plan is not None else [],
+        source=PlanSource.generated,
         version=repo.next_version(db, user_id),
         status=PlanStatus.active if active else PlanStatus.needs_review,
         idempotency_key=key,
@@ -257,6 +263,15 @@ def _save(db: Session, user_id: uuid.UUID, key: str, draft: PlanDraft) -> Traini
         generation_metadata=draft.metadata(),
         validation_issues=[{"code": i.code, "message": i.message} for i in draft.issues],
     )
+
+
+def exercise_rows(plan: TrainingPlan) -> list[dict[str, object]]:
+    """The `planned_exercises` rows for a plan, in the plan's order."""
+    return [
+        {"day_of_week": day.day_of_week, "position": position, **ex.model_dump()}
+        for day in plan.days
+        for position, ex in enumerate(day.exercises)
+    ]
 
 
 def _log_generated(record: TrainingPlanRecord, draft: PlanDraft) -> None:
@@ -293,6 +308,12 @@ def get_current(db: Session, user: User) -> TrainingPlanRecord:
     if plan is None:
         raise PlanNotFound
     return plan
+
+
+def pending_proposals(db: Session, user: User) -> list[TrainingPlanRecord]:
+    """Changes waiting for the member's decision (at most one)."""
+    pending = repo.get_pending_proposal(db, user.id)
+    return [pending] if pending is not None else []
 
 
 def list_versions(db: Session, user: User, limit: int) -> list[TrainingPlanRecord]:
@@ -347,10 +368,18 @@ def to_out(record: TrainingPlanRecord) -> TrainingPlanOut:
         created_at=record.created_at,
         validation_issues=[PlanValidationIssue.model_validate(i) for i in record.validation_issues],
         plan=plan_of(record),
+        source=record.source.value,
+        reason=record.reason,
+        parent_plan_id=record.parent_plan_id,
+        changes=[PlanChangeRecord.model_validate(c) for c in record.changes],
+        decided_at=record.decided_at,
     )
 
 
 def day_count(record: TrainingPlanRecord) -> int:
-    """How many days a session can reference (`plan_day_index` < this). 0 while in review."""
+    """How many days a session can reference (`plan_day_index` < this). 0 for a plan that isn't
+    the member's to follow: in review, or a change that was proposed, declined or expired."""
+    if record.status not in (PlanStatus.active, PlanStatus.superseded):
+        return 0
     plan = plan_of(record)
     return len(plan.days) if plan else 0

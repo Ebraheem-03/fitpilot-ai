@@ -5,6 +5,7 @@ from app.models.gym import Gym, GymMembership, MembershipStatus
 from app.models.plan import (
     PlanGenerationClaim,
     PlannedExerciseRecord,
+    PlanSource,
     PlanStatus,
     TrainingPlanRecord,
     Weekday,
@@ -29,6 +30,7 @@ __all__ = [
     "MembershipStatus",
     "PerformanceRecord",
     "PlanGenerationClaim",
+    "PlanSource",
     "PlanStatus",
     "PlannedExerciseRecord",
     "SessionEventRow",

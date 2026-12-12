@@ -9,7 +9,14 @@ from sqlalchemy import DateTime, delete, func, select, update
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.orm import Session
 
-from app.models import PlanGenerationClaim, PlannedExerciseRecord, PlanStatus, TrainingPlanRecord
+from app.models import (
+    PlanGenerationClaim,
+    PlannedExerciseRecord,
+    PlanSource,
+    PlanStatus,
+    TrainingPlanRecord,
+    User,
+)
 
 # A claim this old is assumed to belong to a dead worker and may be taken over. Longer than the
 # slowest legitimate generation (two provider calls, each up to LLM_TIMEOUT_S = 60 s, plus one
@@ -88,8 +95,23 @@ def get_by_idempotency_key(db: Session, user_id: uuid.UUID, key: str) -> Trainin
 def recent_generation_times(
     db: Session, user_id: uuid.UUID, window: timedelta
 ) -> tuple[list[datetime], datetime]:
-    """created_at of the member's plans (any status) made within `window`, oldest first, and the
-    database clock's now (so the caller's arithmetic uses one clock)."""
+    """created_at of the member's generated plans (any status) made within `window`, oldest
+    first, and the database clock's now (so the caller's arithmetic uses one clock). Changes the
+    member, a rule or the assistant made are not generations and are counted separately."""
+    return _recent_times(db, user_id, window, TrainingPlanRecord.source == PlanSource.generated)
+
+
+def recent_modification_times(
+    db: Session, user_id: uuid.UUID, window: timedelta
+) -> tuple[list[datetime], datetime]:
+    """Like `recent_generation_times`, for versions that are changes to a plan (any source other
+    than `generated`, any status: a declined proposal still cost a row)."""
+    return _recent_times(db, user_id, window, TrainingPlanRecord.source != PlanSource.generated)
+
+
+def _recent_times(
+    db: Session, user_id: uuid.UUID, window: timedelta, which: Any
+) -> tuple[list[datetime], datetime]:
     now = db.scalar(select(_now()))
     assert now is not None
     created = list(
@@ -98,11 +120,19 @@ def recent_generation_times(
             .where(
                 TrainingPlanRecord.user_id == user_id,
                 TrainingPlanRecord.created_at > now - window,
+                which,
             )
             .order_by(TrainingPlanRecord.created_at)
         )
     )
     return created, now
+
+
+def lock_member(db: Session, user_id: uuid.UUID) -> None:
+    """Serialise changes to the member's plan versions (propose, confirm, decline, and the save
+    step of a generation) for the rest of the transaction. FOR NO KEY UPDATE: it conflicts with
+    itself but not with the FOR KEY SHARE the plan rows' foreign key takes."""
+    db.execute(select(User.id).where(User.id == user_id).with_for_update(key_share=True))
 
 
 def get_owned(db: Session, user_id: uuid.UUID, plan_id: uuid.UUID) -> TrainingPlanRecord | None:
@@ -118,6 +148,15 @@ def get_active(db: Session, user_id: uuid.UUID) -> TrainingPlanRecord | None:
         select(TrainingPlanRecord).where(
             TrainingPlanRecord.user_id == user_id,
             TrainingPlanRecord.status == PlanStatus.active,
+        )
+    )
+
+
+def get_pending_proposal(db: Session, user_id: uuid.UUID) -> TrainingPlanRecord | None:
+    return db.scalar(
+        select(TrainingPlanRecord).where(
+            TrainingPlanRecord.user_id == user_id,
+            TrainingPlanRecord.status == PlanStatus.proposed,
         )
     )
 
@@ -148,6 +187,19 @@ def supersede_active(db: Session, user_id: uuid.UUID) -> None:
             TrainingPlanRecord.status == PlanStatus.active,
         )
         .values(status=PlanStatus.superseded)
+        .execution_options(synchronize_session="fetch")
+    )
+
+
+def expire_proposals(db: Session, user_id: uuid.UUID) -> None:
+    """The plan the pending proposals were based on is being replaced: they can no longer apply."""
+    db.execute(
+        update(TrainingPlanRecord)
+        .where(
+            TrainingPlanRecord.user_id == user_id,
+            TrainingPlanRecord.status == PlanStatus.proposed,
+        )
+        .values(status=PlanStatus.expired)
         .execution_options(synchronize_session="fetch")
     )
 

@@ -4,6 +4,7 @@ import { z } from "zod";
 import {
   CUE_RULES,
   ExerciseContract,
+  PlanModificationRequest,
   SessionEvent,
   SessionEventBatch,
   SessionSummary,
@@ -19,6 +20,8 @@ export const GENERATED: Record<string, unknown> = {
   // the LLM's output shape (FR-02) and the stored plan the API returns
   "training-plan.schema.json": z.toJSONSchema(TrainingPlan),
   "training-plan-resource.schema.json": z.toJSONSchema(TrainingPlanResource),
+  // the member's controlled-modification request (FR-02)
+  "plan-modification-request.schema.json": z.toJSONSchema(PlanModificationRequest),
   // rule_id -> { exercise_id, measurements }: the API rejects undeclared rules and keys with it
   "cue-rules.json": CUE_RULES,
 };
