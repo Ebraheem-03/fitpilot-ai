@@ -1,4 +1,8 @@
-import type { TrainingDay, TrainingPlanResource } from "@fitpilot/exercise-contracts";
+import type {
+  PlannedExercise,
+  TrainingDay,
+  TrainingPlanResource,
+} from "@fitpilot/exercise-contracts";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { capitalise, prescriptionLabel, restLabel } from "./labels";
@@ -26,10 +30,13 @@ export function PlanView({
   plan,
   exercises,
   dayAction,
+  exerciseAction,
 }: {
   plan: NonNullable<TrainingPlanResource["plan"]>;
   exercises: ExerciseIndex;
   dayAction?: (day: TrainingDay, index: number) => ReactNode;
+  /** per-exercise control (e.g. "Change this exercise"); the view knows nothing about it */
+  exerciseAction?: (planned: PlannedExercise, day: TrainingDay) => ReactNode;
 }) {
   return (
     <div className="flex flex-col gap-6" data-testid="plan-view">
@@ -47,6 +54,7 @@ export function PlanView({
               index={index}
               exercises={exercises}
               action={dayAction?.(day, index)}
+              exerciseAction={exerciseAction}
             />
           </li>
         ))}
@@ -60,11 +68,13 @@ function DayCard({
   index,
   exercises,
   action,
+  exerciseAction,
 }: {
   day: TrainingDay;
   index: number;
   exercises: ExerciseIndex;
   action: ReactNode;
+  exerciseAction?: (planned: PlannedExercise, day: TrainingDay) => ReactNode;
 }) {
   const headingId = `day-${day.day_of_week}`;
   return (
@@ -115,6 +125,7 @@ function DayCard({
                   </Link>
                 )}
               </div>
+              {exerciseAction?.(planned, day)}
             </li>
           );
         })}

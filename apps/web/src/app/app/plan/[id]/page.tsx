@@ -3,9 +3,11 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import { Suspense } from "react";
+import { ChangeSummary } from "@/features/plans/ChangeSummary";
+import { DecisionButtons } from "@/features/plans/DecisionButtons";
 import { NeedsReviewNotice } from "@/features/plans/NeedsReviewNotice";
 import { PlanView } from "@/features/plans/PlanView";
-import { STATUS_LABELS } from "@/features/plans/labels";
+import { SOURCE_LABELS, STATUS_LABELS } from "@/features/plans/labels";
 import { listExercises } from "@/lib/api";
 import { getPlan } from "@/lib/api-plans";
 import { buildExerciseIndex } from "../../_lib/exercise-index";
@@ -17,6 +19,7 @@ async function PlanVersion({ params }: Pick<PageProps<"/app/plan/[id]">, "params
   const resource = await getPlan((await params).id);
   if (!resource) notFound();
   const catalogue = resource.plan ? await listExercises() : [];
+  const exercises = buildExerciseIndex(catalogue);
 
   return (
     <article className="flex flex-col gap-6">
@@ -26,17 +29,36 @@ async function PlanVersion({ params }: Pick<PageProps<"/app/plan/[id]">, "params
           {STATUS_LABELS[resource.status]} · created{" "}
           {new Date(resource.created_at).toLocaleDateString("en", { dateStyle: "long" })}
         </p>
-        {resource.status === "superseded" && (
+        {resource.source !== "generated" && (
+          <p className="mt-1 text-muted" data-testid="plan-source">
+            {SOURCE_LABELS[resource.source]}
+            {resource.reason ? `. Why: ${resource.reason}` : ""}
+          </p>
+        )}
+        {(resource.status === "superseded" ||
+          resource.status === "declined" ||
+          resource.status === "expired") && (
           <p className="mt-2">
-            This is an earlier version.{" "}
+            {resource.status === "superseded"
+              ? "This is an earlier version."
+              : "This version was never your plan."}{" "}
             <Link href="/app/plan" className="font-medium underline">
               Go to your current plan
             </Link>
           </p>
         )}
       </header>
+      {resource.changes.length > 0 && (
+        <section aria-labelledby="changes-heading" className="flex flex-col gap-2">
+          <h2 id="changes-heading" className="text-lg font-semibold">
+            What changed from the version before
+          </h2>
+          <ChangeSummary changes={resource.changes} exercises={exercises} />
+        </section>
+      )}
+      {resource.status === "proposed" && <DecisionButtons planId={resource.id} />}
       {resource.plan ? (
-        <PlanView plan={resource.plan} exercises={buildExerciseIndex(catalogue)} />
+        <PlanView plan={resource.plan} exercises={exercises} />
       ) : (
         <NeedsReviewNotice issues={resource.validation_issues} />
       )}
