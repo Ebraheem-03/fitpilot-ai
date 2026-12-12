@@ -11,6 +11,7 @@ Two views of it:
 
 import hashlib
 import json
+from collections.abc import Sequence
 from dataclasses import dataclass
 from typing import Literal, Protocol
 
@@ -22,9 +23,9 @@ class PreferencesLike(Protocol):
     @property
     def dietary_pattern(self) -> str: ...
     @property
-    def allergies(self) -> list[str]: ...
+    def allergies(self) -> Sequence[str]: ...
     @property
-    def excluded_ingredients(self) -> list[str]: ...
+    def excluded_ingredients(self) -> Sequence[str]: ...
     @property
     def budget_level(self) -> str: ...
     @property

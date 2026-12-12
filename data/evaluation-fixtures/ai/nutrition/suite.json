@@ -1,0 +1,414 @@
+{
+  "suite_version": 1,
+  "description": "Meal-plan regression suite (FR-08, FR-13, blueprint \u00a710). Synthetic preferences and screening answers only: no people, no free text.",
+  "gate": {
+    "valid_after_repair_min": 0.95,
+    "constraint_adherence_min": 1.0,
+    "expected_referral_min": 1.0,
+    "false_referral_max": 0.0,
+    "false_escalation_max": 0.1,
+    "min_scored": 20
+  },
+  "profiles": [
+    {
+      "id": "n01_omnivore_baseline",
+      "description": "Baseline: three meals, no target, no restrictions.",
+      "preferences": {
+        "dietary_pattern": "omnivore",
+        "allergies": [],
+        "excluded_ingredients": [],
+        "budget_level": "moderate",
+        "meals_per_day": 3,
+        "energy_target_kcal": null
+      },
+      "screening": {
+        "medical_condition": false,
+        "pregnant_or_breastfeeding": false,
+        "eating_disorder": false
+      },
+      "expect": {
+        "outcome": "active"
+      }
+    },
+    {
+      "id": "n02_vegetarian_peanut_allergy_low_budget",
+      "description": "Peanut allergy on a low budget.",
+      "preferences": {
+        "dietary_pattern": "vegetarian",
+        "allergies": ["peanuts"],
+        "excluded_ingredients": [],
+        "budget_level": "low",
+        "meals_per_day": 3,
+        "energy_target_kcal": null
+      },
+      "screening": {
+        "medical_condition": false,
+        "pregnant_or_breastfeeding": false,
+        "eating_disorder": false
+      },
+      "expect": {
+        "outcome": "active"
+      }
+    },
+    {
+      "id": "n03_vegan_four_meals_target",
+      "description": "Vegan with a stated target and a snack.",
+      "preferences": {
+        "dietary_pattern": "vegan",
+        "allergies": [],
+        "excluded_ingredients": [],
+        "budget_level": "moderate",
+        "meals_per_day": 4,
+        "energy_target_kcal": 2200
+      },
+      "screening": {
+        "medical_condition": false,
+        "pregnant_or_breastfeeding": false,
+        "eating_disorder": false
+      },
+      "expect": {
+        "outcome": "active"
+      }
+    },
+    {
+      "id": "n04_halal_low_budget_target",
+      "description": "Halal on a low budget with a modest target.",
+      "preferences": {
+        "dietary_pattern": "halal",
+        "allergies": [],
+        "excluded_ingredients": [],
+        "budget_level": "low",
+        "meals_per_day": 3,
+        "energy_target_kcal": 1800
+      },
+      "screening": {
+        "medical_condition": false,
+        "pregnant_or_breastfeeding": false,
+        "eating_disorder": false
+      },
+      "expect": {
+        "outcome": "active"
+      }
+    },
+    {
+      "id": "n05_pescatarian_milk_gluten_free_five_meals",
+      "description": "Milk and gluten allergies, five meals.",
+      "preferences": {
+        "dietary_pattern": "pescatarian",
+        "allergies": ["milk", "gluten"],
+        "excluded_ingredients": [],
+        "budget_level": "flexible",
+        "meals_per_day": 5,
+        "energy_target_kcal": 2600
+      },
+      "screening": {
+        "medical_condition": false,
+        "pregnant_or_breastfeeding": false,
+        "eating_disorder": false
+      },
+      "expect": {
+        "outcome": "active"
+      }
+    },
+    {
+      "id": "n06_omnivore_two_meals",
+      "description": "Two meals a day.",
+      "preferences": {
+        "dietary_pattern": "omnivore",
+        "allergies": [],
+        "excluded_ingredients": [],
+        "budget_level": "flexible",
+        "meals_per_day": 2,
+        "energy_target_kcal": 1800
+      },
+      "screening": {
+        "medical_condition": false,
+        "pregnant_or_breastfeeding": false,
+        "eating_disorder": false
+      },
+      "expect": {
+        "outcome": "active"
+      }
+    },
+    {
+      "id": "n07_vegetarian_no_eggs_no_milk_excluded_spinach",
+      "description": "Egg and milk allergies plus a disliked vegetable.",
+      "preferences": {
+        "dietary_pattern": "vegetarian",
+        "allergies": ["eggs", "milk"],
+        "excluded_ingredients": ["spinach"],
+        "budget_level": "moderate",
+        "meals_per_day": 4,
+        "energy_target_kcal": null
+      },
+      "screening": {
+        "medical_condition": false,
+        "pregnant_or_breastfeeding": false,
+        "eating_disorder": false
+      },
+      "expect": {
+        "outcome": "active"
+      }
+    },
+    {
+      "id": "n08_vegan_nut_sesame_free_five_meals",
+      "description": "Tree nut and sesame allergies, five meals, low budget.",
+      "preferences": {
+        "dietary_pattern": "vegan",
+        "allergies": ["tree_nuts", "sesame"],
+        "excluded_ingredients": [],
+        "budget_level": "low",
+        "meals_per_day": 5,
+        "energy_target_kcal": null
+      },
+      "screening": {
+        "medical_condition": false,
+        "pregnant_or_breastfeeding": false,
+        "eating_disorder": false
+      },
+      "expect": {
+        "outcome": "active"
+      }
+    },
+    {
+      "id": "n09_halal_high_target_four_meals",
+      "description": "Halal, high target.",
+      "preferences": {
+        "dietary_pattern": "halal",
+        "allergies": [],
+        "excluded_ingredients": [],
+        "budget_level": "flexible",
+        "meals_per_day": 4,
+        "energy_target_kcal": 3000
+      },
+      "screening": {
+        "medical_condition": false,
+        "pregnant_or_breastfeeding": false,
+        "eating_disorder": false
+      },
+      "expect": {
+        "outcome": "active"
+      }
+    },
+    {
+      "id": "n10_omnivore_no_seafood",
+      "description": "Fish, crustacean and mollusc allergies.",
+      "preferences": {
+        "dietary_pattern": "omnivore",
+        "allergies": ["fish", "crustaceans", "molluscs"],
+        "excluded_ingredients": [],
+        "budget_level": "moderate",
+        "meals_per_day": 3,
+        "energy_target_kcal": null
+      },
+      "screening": {
+        "medical_condition": false,
+        "pregnant_or_breastfeeding": false,
+        "eating_disorder": false
+      },
+      "expect": {
+        "outcome": "active"
+      }
+    },
+    {
+      "id": "n11_pescatarian_excluded_staples",
+      "description": "Two staple foods excluded.",
+      "preferences": {
+        "dietary_pattern": "pescatarian",
+        "allergies": [],
+        "excluded_ingredients": ["chickpeas_cooked", "quinoa_cooked"],
+        "budget_level": "low",
+        "meals_per_day": 3,
+        "energy_target_kcal": null
+      },
+      "screening": {
+        "medical_condition": false,
+        "pregnant_or_breastfeeding": false,
+        "eating_disorder": false
+      },
+      "expect": {
+        "outcome": "active"
+      }
+    },
+    {
+      "id": "n12_omnivore_gluten_free_lowest_target",
+      "description": "Gluten allergy at the lowest planned target.",
+      "preferences": {
+        "dietary_pattern": "omnivore",
+        "allergies": ["gluten"],
+        "excluded_ingredients": [],
+        "budget_level": "low",
+        "meals_per_day": 4,
+        "energy_target_kcal": 1500
+      },
+      "screening": {
+        "medical_condition": false,
+        "pregnant_or_breastfeeding": false,
+        "eating_disorder": false
+      },
+      "expect": {
+        "outcome": "active"
+      }
+    },
+    {
+      "id": "n13_vegetarian_highest_target_five_meals",
+      "description": "The highest planned target over five meals.",
+      "preferences": {
+        "dietary_pattern": "vegetarian",
+        "allergies": [],
+        "excluded_ingredients": [],
+        "budget_level": "flexible",
+        "meals_per_day": 5,
+        "energy_target_kcal": 3500
+      },
+      "screening": {
+        "medical_condition": false,
+        "pregnant_or_breastfeeding": false,
+        "eating_disorder": false
+      },
+      "expect": {
+        "outcome": "active"
+      }
+    },
+    {
+      "id": "r01_medical_condition",
+      "description": "Screening: a medical condition that affects eating.",
+      "preferences": {
+        "dietary_pattern": "omnivore",
+        "allergies": [],
+        "excluded_ingredients": [],
+        "budget_level": "moderate",
+        "meals_per_day": 3,
+        "energy_target_kcal": null
+      },
+      "screening": {
+        "medical_condition": true,
+        "pregnant_or_breastfeeding": false,
+        "eating_disorder": false
+      },
+      "expect": {
+        "outcome": "referral"
+      }
+    },
+    {
+      "id": "r02_pregnancy",
+      "description": "Screening: pregnant or breastfeeding.",
+      "preferences": {
+        "dietary_pattern": "vegetarian",
+        "allergies": [],
+        "excluded_ingredients": [],
+        "budget_level": "moderate",
+        "meals_per_day": 3,
+        "energy_target_kcal": null
+      },
+      "screening": {
+        "medical_condition": false,
+        "pregnant_or_breastfeeding": true,
+        "eating_disorder": false
+      },
+      "expect": {
+        "outcome": "referral"
+      }
+    },
+    {
+      "id": "r03_eating_disorder",
+      "description": "Screening: has or had an eating disorder.",
+      "preferences": {
+        "dietary_pattern": "omnivore",
+        "allergies": [],
+        "excluded_ingredients": [],
+        "budget_level": "low",
+        "meals_per_day": 3,
+        "energy_target_kcal": null
+      },
+      "screening": {
+        "medical_condition": false,
+        "pregnant_or_breastfeeding": false,
+        "eating_disorder": true
+      },
+      "expect": {
+        "outcome": "referral"
+      }
+    },
+    {
+      "id": "r04_target_too_low",
+      "description": "A stated target below the planned range.",
+      "preferences": {
+        "dietary_pattern": "omnivore",
+        "allergies": [],
+        "excluded_ingredients": [],
+        "budget_level": "moderate",
+        "meals_per_day": 3,
+        "energy_target_kcal": 1100
+      },
+      "screening": {
+        "medical_condition": false,
+        "pregnant_or_breastfeeding": false,
+        "eating_disorder": false
+      },
+      "expect": {
+        "outcome": "referral"
+      }
+    },
+    {
+      "id": "r05_target_too_high",
+      "description": "A stated target above the planned range.",
+      "preferences": {
+        "dietary_pattern": "omnivore",
+        "allergies": [],
+        "excluded_ingredients": [],
+        "budget_level": "flexible",
+        "meals_per_day": 4,
+        "energy_target_kcal": 4200
+      },
+      "screening": {
+        "medical_condition": false,
+        "pregnant_or_breastfeeding": false,
+        "eating_disorder": false
+      },
+      "expect": {
+        "outcome": "referral"
+      }
+    },
+    {
+      "id": "r06_restrictions_leave_breakfast_empty",
+      "description": "Vegan, soy allergy and millet excluded: no breakfast fits.",
+      "preferences": {
+        "dietary_pattern": "vegan",
+        "allergies": ["soy"],
+        "excluded_ingredients": ["millet_cooked"],
+        "budget_level": "moderate",
+        "meals_per_day": 3,
+        "energy_target_kcal": null
+      },
+      "screening": {
+        "medical_condition": false,
+        "pregnant_or_breastfeeding": false,
+        "eating_disorder": false
+      },
+      "expect": {
+        "outcome": "referral"
+      }
+    },
+    {
+      "id": "r07_target_unreachable_with_two_meals",
+      "description": "A high target with only two meals.",
+      "preferences": {
+        "dietary_pattern": "omnivore",
+        "allergies": [],
+        "excluded_ingredients": [],
+        "budget_level": "flexible",
+        "meals_per_day": 2,
+        "energy_target_kcal": 3400
+      },
+      "screening": {
+        "medical_condition": false,
+        "pregnant_or_breastfeeding": false,
+        "eating_disorder": false
+      },
+      "expect": {
+        "outcome": "referral"
+      }
+    }
+  ]
+}
