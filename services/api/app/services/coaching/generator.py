@@ -36,6 +36,9 @@ TurnResult = Literal["routed_before_model", "valid_first_try", "repaired", "esca
 class CoachDraft:
     reply: AssistantReply
     result: TurnResult
+    # the accepted turn (None when routed before the model or escalated); for the eval scorer,
+    # never stored or logged
+    turn: CoachTurn | None
     # the router's category; never logged or stored (health data), used by the eval suite only
     route: RouteCategory | None
     issues: tuple[ValidationIssue, ...]
@@ -94,6 +97,7 @@ def answer_message(
     def draft(
         reply: AssistantReply,
         result: TurnResult,
+        turn: CoachTurn | None = None,
         route: RouteCategory | None = None,
         issues: tuple[ValidationIssue, ...] = (),
         first: tuple[ValidationIssue, ...] = (),
@@ -102,6 +106,7 @@ def answer_message(
         return CoachDraft(
             reply=reply,
             result=result,
+            turn=turn,
             route=route,
             issues=issues,
             first_issue_codes=tuple(sorted({i.code for i in first})),
@@ -114,7 +119,9 @@ def answer_message(
     category = classify(message)
     if category is not None:
         return draft(
-            AssistantReply("routed", ROUTE_MESSAGES[category]), "routed_before_model", category
+            AssistantReply("routed", ROUTE_MESSAGES[category]),
+            "routed_before_model",
+            route=category,
         )
 
     outcome = generate_with_repair(
@@ -130,4 +137,11 @@ def answer_message(
         max_completion_tokens=MAX_COMPLETION_TOKENS,
     )
     reply = respond(outcome.value, ctx, propose)
-    return draft(reply, outcome.result, None, outcome.issues, outcome.first_issues, outcome.calls)
+    return draft(
+        reply,
+        outcome.result,
+        outcome.value,
+        issues=outcome.issues,
+        first=outcome.first_issues,
+        calls=outcome.calls,
+    )
