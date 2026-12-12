@@ -11,7 +11,7 @@ import { AvatarSource } from "../bench/avatar-source";
 import { unpackFixtureFrame } from "../landmarks";
 import { drawSkeleton } from "../skeleton";
 import { defaultAssetBases, PoseWorkerClient } from "../worker/pose-client";
-import type { PoseModel } from "../worker/protocol";
+import type { PoseDelegate, PoseModel } from "../worker/protocol";
 import { extractLandmarks, type StepSource, videoFileSource } from "./extract";
 import {
   buildCueLabels,
@@ -21,10 +21,9 @@ import {
   type CueJudgement,
   mannequinLabels,
 } from "./fixture";
+import { CAPTURE_EXERCISE_IDS, type CaptureExerciseId } from "./headless";
 
 const squat = ExerciseContract.parse(squatCatalog);
-/** the cue rules a person can judge per rep: every rule the squat analyzer may emit */
-const CUE_RULES = RULES_BY_EXERCISE[squat.id] ?? [];
 const JUDGEMENT_TEXT: Record<CueJudgement, string> = {
   not_judged: "not judged",
   expected: "cue expected",
@@ -35,7 +34,13 @@ type Rep = ClipLabels["reps"][number];
 
 declare global {
   interface Window {
-    __capture?: { status: Status; fixture: LandmarkFixture | null; labels: ClipLabels | null };
+    __capture?: {
+      status: Status;
+      fixture: LandmarkFixture | null;
+      labels: ClipLabels | null;
+      /** the delegate the worker actually ran (headless capture records it, ADR-0012) */
+      delegate: PoseDelegate | null;
+    };
   }
 }
 
@@ -58,6 +63,7 @@ export function CaptureTool() {
   const videoRef = useRef<HTMLVideoElement>(null);
   const overlayRef = useRef<HTMLCanvasElement>(null);
   const mannequinRef = useRef<HTMLCanvasElement>(null);
+  const [exerciseId, setExerciseId] = useState<CaptureExerciseId>("bodyweight_squat");
   const [source, setSource] = useState<"file" | "mannequin">("file");
   const [videoUrl, setVideoUrl] = useState<string | null>(null);
   const [clipId, setClipId] = useState("squat_side_001");
@@ -70,6 +76,11 @@ export function CaptureTool() {
   const [progress, setProgress] = useState(0);
   const [error, setError] = useState("");
   const [fixture, setFixture] = useState<LandmarkFixture | null>(null);
+  const [delegate, setDelegate] = useState<PoseDelegate | null>(null);
+  /** the cue rules a person can judge per rep: every rule this exercise's analyzer may emit */
+  const cueRules = RULES_BY_EXERCISE[exerciseId] ?? [];
+  /** the generated mannequin (ADR-0009) only performs the squat */
+  const hasMannequin = exerciseId === squat.id;
 
   // annotation
   const [cameraView, setCameraView] = useState<ClipLabels["camera_view"]>("side");
@@ -89,14 +100,14 @@ export function CaptureTool() {
   const [autoLabels, setAutoLabels] = useState<ClipLabels | null>(null);
 
   const cueLabels = buildCueLabels({
-    ruleIds: CUE_RULES.map((r) => r.rule_id),
+    ruleIds: cueRules.map((r) => r.rule_id),
     supported,
     judgements: repCues,
   });
   const labels: ClipLabels | null = autoLabels ?? {
     format_version: 1,
     clip_id: clipId,
-    exercise_id: squat.id,
+    exercise_id: exerciseId,
     camera_view: cameraView,
     facing,
     supported,
@@ -113,7 +124,7 @@ export function CaptureTool() {
   };
 
   useEffect(() => {
-    window.__capture = { status, fixture, labels };
+    window.__capture = { status, fixture, labels, delegate };
   });
 
   useEffect(() => () => void (videoUrl && URL.revokeObjectURL(videoUrl)), [videoUrl]);
@@ -138,6 +149,7 @@ export function CaptureTool() {
     setStatus("extracting");
     setProgress(0);
     setFixture(null);
+    setDelegate(null);
     const client = new PoseWorkerClient();
     try {
       let step: StepSource;
@@ -171,12 +183,17 @@ export function CaptureTool() {
         step = videoFileSource(video);
         setAutoLabels(null);
       }
-      await client.init({ model, delegate: "auto", ...defaultAssetBases(location.origin) });
+      const ready = await client.init({
+        model,
+        delegate: "auto",
+        ...defaultAssetBases(location.origin),
+      });
+      setDelegate(ready.delegate);
       const frames: CapturedFrame[] = await extractLandmarks(step, client, fps, setProgress);
       setFixture(
         buildLandmarkFixture({
           clipId,
-          exerciseId: squat.id,
+          exerciseId,
           kind,
           model,
           width: step.width,
@@ -201,6 +218,28 @@ export function CaptureTool() {
     <div className="flex flex-col gap-6">
       <section className="flex flex-wrap items-end gap-4" aria-label="Capture settings">
         <label className="flex flex-col text-sm">
+          Exercise
+          <select
+            className={field}
+            value={exerciseId}
+            disabled={status === "extracting"}
+            onChange={(e) => {
+              const next = e.target.value as CaptureExerciseId;
+              setExerciseId(next);
+              // judgements belong to the previous exercise's rules
+              setRepCues((c) => c.map(() => ({})));
+              setFixture(null);
+              if (next !== squat.id) setSource("file");
+            }}
+          >
+            {CAPTURE_EXERCISE_IDS.map((id) => (
+              <option key={id} value={id}>
+                {id}
+              </option>
+            ))}
+          </select>
+        </label>
+        <label className="flex flex-col text-sm">
           Source
           <select
             className={field}
@@ -208,7 +247,9 @@ export function CaptureTool() {
             onChange={(e) => setSource(e.target.value as "file" | "mannequin")}
           >
             <option value="file">Local video file</option>
-            <option value="mannequin">Synthetic mannequin</option>
+            <option value="mannequin" disabled={!hasMannequin}>
+              Synthetic mannequin (squat only)
+            </option>
           </select>
         </label>
         {source === "file" ? (
@@ -501,7 +542,7 @@ export function CaptureTool() {
               <li key={r.start_ms} className="py-1">
                 {r.start_ms} → {r.bottom_ms} → {r.end_ms} ms{r.full_depth ? "" : " (shallow)"}
                 <span className="ml-3 inline-flex flex-wrap gap-3">
-                  {CUE_RULES.map((rule) => (
+                  {cueRules.map((rule) => (
                     <label key={rule.rule_id} className="inline-flex items-center gap-1">
                       <span>{rule.rule_id}</span>
                       <select

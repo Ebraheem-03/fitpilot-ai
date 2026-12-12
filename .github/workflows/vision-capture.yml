@@ -1,0 +1,161 @@
+# Vision fixture capture in CI (FR-05, M4 S0, ADR-0012).
+# Downloads Pexels videos by id, runs /dev/capture headless in Chromium (the same page, worker and
+# model as live coaching) and pushes the derived landmark files plus small contact sheets to a
+# throwaway branch `fixtures/<exercise_id>-<run_id>`. Videos stay in the runner's temp folder and
+# are never committed. Run it from the Actions tab or:
+#   gh workflow run vision-capture.yml -f exercise_id=push_up -f video_ids=123,456
+name: Vision capture
+
+on:
+  workflow_dispatch:
+    inputs:
+      exercise_id:
+        description: Catalogue exercise the clips show
+        required: true
+        type: choice
+        options: [bodyweight_squat, dumbbell_biceps_curl, push_up]
+      video_ids:
+        description: Comma-separated Pexels video ids (at most 30)
+        required: true
+        type: string
+      models:
+        description: Pose models (lite is the runtime model; full is for comparison)
+        required: false
+        default: lite,full
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  capture:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    permissions:
+      # only to push the fixtures/<exercise_id>-<run_id> branch (never main; see the push step)
+      contents: write
+    env:
+      # Inputs reach scripts only through env, and the driver validates them before use.
+      EXERCISE_ID: ${{ inputs.exercise_id }}
+      VIDEO_IDS: ${{ inputs.video_ids }}
+      MODELS: ${{ inputs.models }}
+      NO_COLOR: "1"
+      # the driver runs apps/web/src/…/headless.ts directly (Node type stripping)
+      NODE_OPTIONS: --disable-warning=MODULE_TYPELESS_PACKAGE_JSON
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - name: Validate inputs
+        run: |
+          set -euo pipefail
+          work="$RUNNER_TEMP/vision-capture"
+          mkdir -p "$work/videos" "$work/out"
+          branch="$(node apps/web/scripts/vision-capture.mjs branch --exercise "$EXERCISE_ID" --run-id "$GITHUB_RUN_ID")"
+          echo "WORK=$work" >> "$GITHUB_ENV"
+          echo "BRANCH=$branch" >> "$GITHUB_ENV"
+          echo "Will push $branch"
+
+      - run: pnpm install --frozen-lockfile
+      # Playwright's Chromium decodes H.264, the codec Pexels serves (checked in the S0 spike).
+      - run: pnpm --filter @fitpilot/web exec playwright install --with-deps chromium
+
+      - name: Download videos (runner temp only)
+        env:
+          PEXELS_API_KEY: ${{ secrets.PEXELS_API_KEY }}
+        run: node apps/web/scripts/vision-capture.mjs fetch --exercise "$EXERCISE_ID" --ids "$VIDEO_IDS" --out "$WORK/videos"
+
+      - name: Start the web app (dev server, as for local capture)
+        working-directory: apps/web
+        env:
+          # The proxy needs these to start; capture never signs in or calls Supabase.
+          NEXT_PUBLIC_SUPABASE_URL: http://127.0.0.1:54321
+          NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: capture-only
+          NEXT_TELEMETRY_DISABLED: "1"
+        run: |
+          set -euo pipefail
+          node scripts/vendor-mediapipe.mjs
+          nohup pnpm exec next dev --port 3200 > "$WORK/next.log" 2>&1 &
+          for _ in $(seq 1 90); do
+            if curl -sf -o /dev/null --max-time 60 http://localhost:3200/dev/capture; then exit 0; fi
+            sleep 2
+          done
+          cat "$WORK/next.log"
+          exit 1
+
+      - name: Capture landmarks and contact sheets
+        run: >-
+          node apps/web/scripts/vision-capture.mjs capture --base http://localhost:3200
+          --exercise "$EXERCISE_ID" --clips "$WORK/videos/clips.json" --models "$MODELS"
+          --out "$WORK/out"
+
+      # Clips that already have committed fixtures (e.g. the M2 squat set) are compared with them,
+      # and the regression gate runs with the re-captures in place. Report only: never fails the job.
+      - name: Re-capture check
+        run: |
+          set -uo pipefail
+          ref="data/evaluation-fixtures/vision/$EXERCISE_ID"
+          new="$WORK/out/data/evaluation-fixtures/vision/$EXERCISE_ID"
+          echo "GATE=" >> "$GITHUB_ENV"
+          [ -d "$ref" ] || exit 0
+          node apps/web/scripts/vision-capture.mjs compare --reference "$ref" --candidate "$new" \
+            --markdown "$WORK/out/capture/comparison.md"
+          [ -s "$WORK/out/capture/comparison.md" ] || { rm -f "$WORK/out/capture/comparison.md"; exit 0; }
+          for f in "$new"/*.landmarks.json; do
+            [ -f "$ref/$(basename "$f")" ] && cp "$f" "$ref/"
+          done
+          gate=fail
+          pnpm --filter @fitpilot/exercise-rules test:vision > "$WORK/out/capture/gate.txt" 2>&1 && gate=pass
+          git checkout -- "$ref"
+          echo "GATE=$gate" >> "$GITHUB_ENV"
+          {
+            echo "## Re-capture check: test:vision $gate"
+            echo
+            cat "$WORK/out/capture/comparison.md"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Push the fixtures branch (never main, never video)
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          out="$WORK/out"
+          node apps/web/scripts/vision-capture.mjs readme --out "$out" --run-id "$GITHUB_RUN_ID" \
+            --run-url "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" \
+            --commit "$GITHUB_SHA" ${GATE:+--gate "$GATE"}
+          # Allow-list what may be pushed: landmark JSON, the manifest/report, JPEG sheets.
+          bad="$(find "$out" -type f ! -name '*.landmarks.json' ! -path "$out/capture/*" ! -name README.md)"
+          bad+="$(find "$out/capture" -type f ! -name '*.jpg' ! -name '*.json' ! -name '*.md' ! -name '*.txt')"
+          bad+="$(find "$out" -type f -size +5M)"
+          # by content too, so a renamed video can't slip through
+          command -v file > /dev/null
+          bad+="$(find "$out" -type f -exec file --mime-type -F '|' {} + \
+            | grep -Ev '\| *(image/jpeg|application/json|text/plain)$' || true)"
+          if [ -n "$bad" ]; then echo "refusing to push:"; echo "$bad"; exit 1; fi
+          case "$BRANCH" in fixtures/*) ;; *) echo "bad branch $BRANCH"; exit 1 ;; esac
+          cd "$out"
+          git init -q -b "$BRANCH"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -q -m "chore(vision): capture $EXERCISE_ID fixtures (run $GITHUB_RUN_ID)" \
+            -m "FR-05. Generated by .github/workflows/vision-capture.yml; throwaway branch, never merged (ADR-0012)."
+          auth="$(printf 'x-access-token:%s' "$GITHUB_TOKEN" | base64 -w0)"
+          echo "::add-mask::$auth"
+          git -c http.extraheader="AUTHORIZATION: basic $auth" push -q \
+            "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY.git" "HEAD:refs/heads/$BRANCH"
+          {
+            echo "## Pushed \`$BRANCH\`"
+            echo
+            find . -path ./.git -prune -o -type f -print | sort | sed 's/^/- /'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Delete the videos
+        if: always()
+        run: rm -rf "$RUNNER_TEMP/vision-capture/videos"
