@@ -490,6 +490,7 @@ export type GroceryItem = z.infer<typeof GroceryItem>;
 export type MealPlanView = z.infer<typeof MealPlanView>;
 export type MealPlanStatus = z.infer<typeof MealPlanStatus>;
 export type MealPlanIssueCode = z.infer<typeof MealPlanIssueCode>;
+export type MealPlanValidationIssue = z.infer<typeof MealPlanValidationIssue>;
 export type MealPlanResource = z.infer<typeof MealPlanResource>;
 export type NutritionScreening = z.infer<typeof NutritionScreening>;
 export type NutritionReferral = z.infer<typeof NutritionReferral>;

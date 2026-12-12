@@ -35,6 +35,9 @@ async function NextStep() {
       <Link href="/app/profile" className="mt-4 ml-4 inline-block font-medium underline">
         View your profile
       </Link>
+      <Link href="/app/nutrition" className="mt-4 ml-4 inline-block font-medium underline">
+        Plan your meals
+      </Link>
     </section>
   );
 }
