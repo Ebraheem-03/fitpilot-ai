@@ -1,6 +1,14 @@
 from fastapi import APIRouter
 
-from app.api.v1 import exercises, nutrition, profiles, training_plans, users, workout_sessions
+from app.api.v1 import (
+    exercises,
+    nutrition,
+    profiles,
+    progress,
+    training_plans,
+    users,
+    workout_sessions,
+)
 
 api_router = APIRouter()
 api_router.include_router(exercises.router, prefix="/exercises", tags=["exercises"])
@@ -15,7 +23,8 @@ api_router.include_router(training_plans.router, prefix="/training-plans", tags=
 api_router.include_router(
     workout_sessions.router, prefix="/workout-sessions", tags=["workout-sessions"]
 )
+api_router.include_router(progress.router, prefix="/progress", tags=["progress"])
 
 # Blueprint §7 — add routers here as milestones land:
-#   progress (FR-10, M4) · coach (FR-09, M4)
+#   coach (FR-09, M4)
 #   trainer / admin (FR-11, M5)
