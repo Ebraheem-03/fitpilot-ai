@@ -172,6 +172,23 @@ def list_owned(db: Session, user_id: uuid.UUID, limit: int) -> list[TrainingPlan
     )
 
 
+def list_changes_from(
+    db: Session, user_id: uuid.UUID, parent_id: uuid.UUID, source: PlanSource
+) -> list[TrainingPlanRecord]:
+    """Every change of `source` that was made from the version `parent_id`, any status."""
+    return list(
+        db.scalars(
+            select(TrainingPlanRecord)
+            .where(
+                TrainingPlanRecord.user_id == user_id,
+                TrainingPlanRecord.parent_plan_id == parent_id,
+                TrainingPlanRecord.source == source,
+            )
+            .order_by(TrainingPlanRecord.version.desc())
+        )
+    )
+
+
 def next_version(db: Session, user_id: uuid.UUID) -> int:
     current = db.scalar(
         select(func.max(TrainingPlanRecord.version)).where(TrainingPlanRecord.user_id == user_id)

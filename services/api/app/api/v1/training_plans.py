@@ -279,3 +279,8 @@ def get_plan(plan_id: uuid.UUID, user: CurrentUser, db: DbSession) -> TrainingPl
         return plans.to_out(plans.get_own(db, user, plan_id))
     except plans.PlanNotFound as e:
         raise _not_found() from e
+
+
+# Shared with the progress router (FR-10): its adjustment proposals fail the same ways.
+error = _error
+modification_error = _modification_error

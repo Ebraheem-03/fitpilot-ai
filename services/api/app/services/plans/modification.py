@@ -41,6 +41,7 @@ import uuid
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, replace
 from datetime import UTC, datetime, timedelta
+from typing import Any
 
 from sqlalchemy.orm import Session
 
@@ -77,6 +78,7 @@ __all__ = [
     "Proposed",
     "confirm_proposal",
     "decline_proposal",
+    "issues_for_edits",
     "issues_introduced",
     "propose_modification",
 ]
@@ -310,6 +312,30 @@ def issues_introduced(
     return [i for i in validate_plan(after, inputs, catalogue) if (i.code, i.message) not in known]
 
 
+def issues_for_edits(
+    db: Session,
+    user: User,
+    edits: Sequence[PlanEdit],
+    catalogue: Mapping[str, ExerciseContract] | None = None,
+) -> list[ValidationIssue]:
+    """What `propose_modification` would refuse `edits` for, without saving anything: the issues
+    of applying them to the member's active plan (empty: they would be accepted, barring a
+    pending proposal or the daily limit). Lets a rule offer only changes that can be accepted.
+
+    Raises PlanNotFound (no active plan), ProfileRequired.
+    """
+    base = repo.get_active(db, user.id)
+    if base is None:
+        raise PlanNotFound
+    current = plans.plan_of(base)
+    assert current is not None  # an active plan always parses
+    catalogue = catalogue or load_catalog()
+    changed, found = apply_edits(current, edits, catalogue)
+    if changed is None:
+        return found
+    return found + _introduced_issues(db, user.id, current, changed, catalogue)
+
+
 # --- propose ------------------------------------------------------------------------------------
 
 
@@ -324,6 +350,7 @@ def propose_modification(
     apply: bool = False,
     catalogue: Mapping[str, ExerciseContract] | None = None,
     max_per_day: int = 30,
+    metadata: Mapping[str, Any] | None = None,
 ) -> Proposed:
     """Validate `edits` against the member's ACTIVE plan and save the result as a new version.
 
@@ -334,6 +361,9 @@ def propose_modification(
 
     The same `idempotency_key` replays the stored version (`replayed=True`), whatever happened to
     it since; a key that made another kind of version raises `IdempotencyKeyReused`.
+
+    `metadata` is stored with the version (`generation_metadata`) for whoever made it to say what
+    it was based on, e.g. the sessions a rule cited (FR-10). Ids and counts only, never text.
 
     Raises PlanNotFound (no active plan), ProfileRequired, ProposalPending, ModificationLimitReached
     (only for new versions), PlanChangeRejected (issues; nothing saved).
@@ -357,7 +387,16 @@ def propose_modification(
 
     try:
         record = _propose(
-            db, user_id, edits, source, reason, idempotency_key, apply, catalogue, max_per_day
+            db,
+            user_id,
+            edits,
+            source,
+            reason,
+            idempotency_key,
+            apply,
+            catalogue,
+            max_per_day,
+            metadata or {},
         )
     except BaseException:
         db.rollback()  # also releases the member lock
@@ -400,6 +439,7 @@ def _propose(
     apply: bool,
     catalogue: Mapping[str, ExerciseContract] | None,
     max_per_day: int,
+    metadata: Mapping[str, Any],
 ) -> TrainingPlanRecord:
     base = repo.get_active(db, user_id)
     if base is None:
@@ -454,7 +494,7 @@ def _propose(
         model=NO_PROVIDER,
         rationale=base.rationale,
         day_focus=dict(base.day_focus),
-        generation_metadata={"parent_version": base.version},
+        generation_metadata={**metadata, "parent_version": base.version},
         validation_issues=[],
     )
 
