@@ -1,0 +1,18 @@
+{
+  "id": "yogurt_blueberries",
+  "name": "Natural yoghurt with blueberries",
+  "recipe_version": 1,
+  "meal_slots": ["snack", "breakfast"],
+  "prep_minutes": 2,
+  "ingredients": [
+    {
+      "ingredient_id": "yogurt_plain_whole",
+      "grams": 150
+    },
+    {
+      "ingredient_id": "blueberries",
+      "grams": 80
+    }
+  ],
+  "steps": ["Top the yoghurt with blueberries."]
+}

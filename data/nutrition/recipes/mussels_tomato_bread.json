@@ -1,0 +1,38 @@
+{
+  "id": "mussels_tomato_bread",
+  "name": "Mussels in tomato sauce with bread",
+  "recipe_version": 1,
+  "meal_slots": ["dinner"],
+  "prep_minutes": 25,
+  "ingredients": [
+    {
+      "ingredient_id": "mussels",
+      "grams": 200
+    },
+    {
+      "ingredient_id": "canned_tomatoes",
+      "grams": 150
+    },
+    {
+      "ingredient_id": "garlic",
+      "grams": 5
+    },
+    {
+      "ingredient_id": "olive_oil",
+      "grams": 8
+    },
+    {
+      "ingredient_id": "parsley",
+      "grams": 5
+    },
+    {
+      "ingredient_id": "whole_wheat_bread",
+      "grams": 64
+    }
+  ],
+  "steps": [
+    "Soften the garlic in the oil and add the tomatoes.",
+    "Add the cleaned mussels, cover and cook for 5 minutes; discard any that stay closed.",
+    "Scatter with parsley and serve with bread."
+  ]
+}

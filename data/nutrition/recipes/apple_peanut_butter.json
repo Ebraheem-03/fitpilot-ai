@@ -1,0 +1,18 @@
+{
+  "id": "apple_peanut_butter",
+  "name": "Apple with peanut butter",
+  "recipe_version": 1,
+  "meal_slots": ["snack"],
+  "prep_minutes": 2,
+  "ingredients": [
+    {
+      "ingredient_id": "apple",
+      "grams": 150
+    },
+    {
+      "ingredient_id": "peanut_butter",
+      "grams": 20
+    }
+  ],
+  "steps": ["Slice the apple and serve with the peanut butter."]
+}

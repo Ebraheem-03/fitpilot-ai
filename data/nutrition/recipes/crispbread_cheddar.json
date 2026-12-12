@@ -1,0 +1,22 @@
+{
+  "id": "crispbread_cheddar",
+  "name": "Rye crispbread with cheddar and cucumber",
+  "recipe_version": 1,
+  "meal_slots": ["snack"],
+  "prep_minutes": 3,
+  "ingredients": [
+    {
+      "ingredient_id": "rye_crispbread",
+      "grams": 30
+    },
+    {
+      "ingredient_id": "cheddar",
+      "grams": 20
+    },
+    {
+      "ingredient_id": "cucumber",
+      "grams": 50
+    }
+  ],
+  "steps": ["Top the crispbreads with sliced cheddar and cucumber."]
+}

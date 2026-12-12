@@ -1,0 +1,34 @@
+{
+  "id": "peanut_banana_porridge",
+  "name": "Banana and peanut butter porridge",
+  "recipe_version": 1,
+  "meal_slots": ["breakfast"],
+  "prep_minutes": 10,
+  "ingredients": [
+    {
+      "ingredient_id": "rolled_oats",
+      "grams": 60
+    },
+    {
+      "ingredient_id": "soy_drink",
+      "grams": 220
+    },
+    {
+      "ingredient_id": "banana",
+      "grams": 100
+    },
+    {
+      "ingredient_id": "peanut_butter",
+      "grams": 15
+    },
+    {
+      "ingredient_id": "ground_cinnamon",
+      "grams": 1
+    }
+  ],
+  "steps": [
+    "Simmer the oats in the soya drink for about 5 minutes, stirring.",
+    "Slice the banana on top.",
+    "Add the peanut butter and a pinch of cinnamon."
+  ]
+}

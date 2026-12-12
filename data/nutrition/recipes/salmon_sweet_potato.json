@@ -1,0 +1,34 @@
+{
+  "id": "salmon_sweet_potato",
+  "name": "Baked salmon with sweet potato and broccoli",
+  "recipe_version": 1,
+  "meal_slots": ["dinner"],
+  "prep_minutes": 30,
+  "ingredients": [
+    {
+      "ingredient_id": "salmon",
+      "grams": 130
+    },
+    {
+      "ingredient_id": "sweet_potato",
+      "grams": 200
+    },
+    {
+      "ingredient_id": "broccoli",
+      "grams": 120
+    },
+    {
+      "ingredient_id": "olive_oil",
+      "grams": 8
+    },
+    {
+      "ingredient_id": "lemon_juice",
+      "grams": 5
+    }
+  ],
+  "steps": [
+    "Roast the sweet potato wedges with the oil at 200 °C for 25 minutes.",
+    "Add the salmon for the last 12 to 15 minutes, until it flakes.",
+    "Steam the broccoli and serve with lemon juice."
+  ]
+}

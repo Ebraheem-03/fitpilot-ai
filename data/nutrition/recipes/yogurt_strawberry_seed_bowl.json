@@ -1,0 +1,29 @@
+{
+  "id": "yogurt_strawberry_seed_bowl",
+  "name": "Greek yoghurt with strawberries and pumpkin seeds",
+  "recipe_version": 1,
+  "meal_slots": ["breakfast", "snack"],
+  "prep_minutes": 5,
+  "ingredients": [
+    {
+      "ingredient_id": "greek_yogurt_nonfat",
+      "grams": 200
+    },
+    {
+      "ingredient_id": "strawberries",
+      "grams": 100
+    },
+    {
+      "ingredient_id": "pumpkin_seeds",
+      "grams": 15
+    },
+    {
+      "ingredient_id": "honey",
+      "grams": 10
+    }
+  ],
+  "steps": [
+    "Spoon the yoghurt into a bowl.",
+    "Top with sliced strawberries, pumpkin seeds and honey."
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "id": "salted_edamame",
+  "name": "Salted edamame",
+  "recipe_version": 1,
+  "meal_slots": ["snack"],
+  "prep_minutes": 5,
+  "ingredients": [
+    {
+      "ingredient_id": "edamame",
+      "grams": 120
+    },
+    {
+      "ingredient_id": "salt",
+      "grams": 0.5
+    }
+  ],
+  "steps": ["Cook the frozen edamame for 4 minutes, drain and sprinkle with salt."]
+}

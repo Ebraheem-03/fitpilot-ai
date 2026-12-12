@@ -1,0 +1,50 @@
+{
+  "id": "red_lentil_soup",
+  "name": "Red lentil and vegetable soup",
+  "recipe_version": 1,
+  "meal_slots": ["lunch", "dinner"],
+  "prep_minutes": 30,
+  "ingredients": [
+    {
+      "ingredient_id": "red_lentils_dry",
+      "grams": 70
+    },
+    {
+      "ingredient_id": "carrot",
+      "grams": 80
+    },
+    {
+      "ingredient_id": "onion",
+      "grams": 60
+    },
+    {
+      "ingredient_id": "celery",
+      "grams": 40
+    },
+    {
+      "ingredient_id": "canned_tomatoes",
+      "grams": 150
+    },
+    {
+      "ingredient_id": "garlic",
+      "grams": 5
+    },
+    {
+      "ingredient_id": "olive_oil",
+      "grams": 10
+    },
+    {
+      "ingredient_id": "ground_cumin",
+      "grams": 2
+    },
+    {
+      "ingredient_id": "salt",
+      "grams": 1
+    }
+  ],
+  "steps": [
+    "Soften the chopped onion, carrot, celery and garlic in the oil for 5 minutes.",
+    "Add the lentils, tomatoes, cumin and 400 ml water.",
+    "Simmer for 20 minutes until the lentils are soft, then season."
+  ]
+}

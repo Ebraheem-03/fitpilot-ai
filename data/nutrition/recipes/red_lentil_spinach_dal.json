@@ -1,0 +1,54 @@
+{
+  "id": "red_lentil_spinach_dal",
+  "name": "Red lentil and spinach dal with rice",
+  "recipe_version": 1,
+  "meal_slots": ["dinner"],
+  "prep_minutes": 30,
+  "ingredients": [
+    {
+      "ingredient_id": "red_lentils_dry",
+      "grams": 75
+    },
+    {
+      "ingredient_id": "spinach",
+      "grams": 80
+    },
+    {
+      "ingredient_id": "onion",
+      "grams": 60
+    },
+    {
+      "ingredient_id": "canned_tomatoes",
+      "grams": 120
+    },
+    {
+      "ingredient_id": "garlic",
+      "grams": 4
+    },
+    {
+      "ingredient_id": "fresh_ginger",
+      "grams": 3
+    },
+    {
+      "ingredient_id": "curry_powder",
+      "grams": 3
+    },
+    {
+      "ingredient_id": "coconut_milk",
+      "grams": 40
+    },
+    {
+      "ingredient_id": "rapeseed_oil",
+      "grams": 8
+    },
+    {
+      "ingredient_id": "white_rice_cooked",
+      "grams": 150
+    }
+  ],
+  "steps": [
+    "Soften the onion, garlic and ginger in the oil, then stir in the curry powder.",
+    "Add the lentils, tomatoes, coconut milk and 300 ml water and simmer for 20 minutes.",
+    "Stir in the spinach and serve with rice."
+  ]
+}

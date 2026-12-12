@@ -1,0 +1,2799 @@
+{
+  "table_version": 1,
+  "values_source": "USDA FoodData Central, transcribed; verify before hosting",
+  "source_url": "https://fdc.nal.usda.gov/",
+  "licence": "USDA FoodData Central data are in the public domain (CC0 1.0).",
+  "basis": "Per 100 g of the food as described by fdc_description: raw unless it says cooked, canned or dried. Values were transcribed, not downloaded (ADR-0013); the app shows them only as ranges.",
+  "ingredients": [
+    {
+      "id": "rolled_oats",
+      "name": "Rolled oats",
+      "fdc_id": 173904,
+      "fdc_description": "Cereals, oats, regular and quick, not fortified, dry",
+      "category": "grain",
+      "per_100g": {
+        "energy_kcal": 379,
+        "protein_g": 13.2,
+        "carbohydrate_g": 67.7,
+        "fat_g": 6.5,
+        "fibre_g": 10.1
+      },
+      "allergens": ["gluten"],
+      "diet_tags": ["vegan", "vegetarian", "pescatarian", "halal_compatible"],
+      "cost_tier": "low",
+      "unit": null
+    },
+    {
+      "id": "white_rice_cooked",
+      "name": "White rice, cooked",
+      "fdc_id": 168878,
+      "fdc_description": "Rice, white, long-grain, regular, enriched, cooked",
+      "category": "grain",
+      "per_100g": {
+        "energy_kcal": 130,
+        "protein_g": 2.7,
+        "carbohydrate_g": 28.2,
+        "fat_g": 0.3,
+        "fibre_g": 0.4
+      },
+      "allergens": [],
+      "diet_tags": ["vegan", "vegetarian", "pescatarian", "halal_compatible"],
+      "cost_tier": "low",
+      "unit": null
+    },
+    {
+      "id": "brown_rice_cooked",
+      "name": "Brown rice, cooked",
+      "fdc_id": 169704,
+      "fdc_description": "Rice, brown, long-grain, cooked",
+      "category": "grain",
+      "per_100g": {
+        "energy_kcal": 123,
+        "protein_g": 2.7,
+        "carbohydrate_g": 25.6,
+        "fat_g": 1.0,
+        "fibre_g": 1.6
+      },
+      "allergens": [],
+      "diet_tags": ["vegan", "vegetarian", "pescatarian", "halal_compatible"],
+      "cost_tier": "low",
+      "unit": null
+    },
+    {
+      "id": "whole_wheat_bread",
+      "name": "Wholemeal bread",
+      "fdc_id": 172688,
+      "fdc_description": "Bread, whole-wheat, commercially prepared",
+      "category": "grain",
+      "per_100g": {
+        "energy_kcal": 252,
+        "protein_g": 12.4,
+        "carbohydrate_g": 42.7,
+        "fat_g": 3.5,
+        "fibre_g": 6.0
+      },
+      "allergens": ["gluten"],
+      "diet_tags": ["vegetarian", "pescatarian", "halal_compatible"],
+      "cost_tier": "low",
+      "unit": {
+        "name": "slice",
+        "grams": 32
+      }
+    },
+    {
+      "id": "rye_bread",
+      "name": "Rye bread",
+      "fdc_id": 172684,
+      "fdc_description": "Bread, rye",
+      "category": "grain",
+      "per_100g": {
+        "energy_kcal": 259,
+        "protein_g": 8.5,
+        "carbohydrate_g": 48.3,
+        "fat_g": 3.3,
+        "fibre_g": 5.8
+      },
+      "allergens": ["gluten"],
+      "diet_tags": ["vegan", "vegetarian", "pescatarian", "halal_compatible"],
+      "cost_tier": "low",
+      "unit": {
+        "name": "slice",
+        "grams": 32
+      }
+    },
+    {
+      "id": "whole_wheat_pita",
+      "name": "Wholemeal pitta bread",
+      "fdc_id": 172818,
+      "fdc_description": "Bread, pita, whole-wheat",
+      "category": "grain",
+      "per_100g": {
+        "energy_kcal": 266,
+        "protein_g": 9.8,
+        "carbohydrate_g": 55.0,
+        "fat_g": 2.6,
+        "fibre_g": 7.4
+      },
+      "allergens": ["gluten"],
+      "diet_tags": ["vegan", "vegetarian", "pescatarian", "halal_compatible"],
+      "cost_tier": "low",
+      "unit": {
+        "name": "pitta",
+        "grams": 64
+      }
+    },
+    {
+      "id": "pasta_cooked",
+      "name": "Pasta, cooked",
+      "fdc_id": 168928,
+      "fdc_description": "Pasta, cooked, enriched, without added salt",
+      "category": "grain",
+      "per_100g": {
+        "energy_kcal": 158,
+        "protein_g": 5.8,
+        "carbohydrate_g": 30.9,
+        "fat_g": 0.9,
+        "fibre_g": 1.8
+      },
+      "allergens": ["gluten"],
+      "diet_tags": ["vegan", "vegetarian", "pescatarian", "halal_compatible"],
+      "cost_tier": "low",
+      "unit": null
+    },
+    {
+      "id": "whole_wheat_pasta_cooked",
+      "name": "Wholemeal pasta, cooked",
+      "fdc_id": 168910,
+      "fdc_description": "Spaghetti, whole-wheat, cooked",
+      "category": "grain",
+      "per_100g": {
+        "energy_kcal": 124,
+        "protein_g": 5.3,
+        "carbohydrate_g": 26.5,
+        "fat_g": 0.5,
+        "fibre_g": 4.5
+      },
+      "allergens": ["gluten"],
+      "diet_tags": ["vegan", "vegetarian", "pescatarian", "halal_compatible"],
+      "cost_tier": "low",
+      "unit": null
+    },
+    {
+      "id": "quinoa_cooked",
+      "name": "Quinoa, cooked",
+      "fdc_id": 168917,
+      "fdc_description": "Quinoa, cooked",
+      "category": "grain",
+      "per_100g": {
+        "energy_kcal": 120,
+        "protein_g": 4.4,
+        "carbohydrate_g": 21.3,
+        "fat_g": 1.9,
+        "fibre_g": 2.8
+      },
+      "allergens": [],
+      "diet_tags": ["vegan", "vegetarian", "pescatarian", "halal_compatible"],
+      "cost_tier": "moderate",
+      "unit": null
+    },
+    {
+      "id": "couscous_cooked",
+      "name": "Couscous, cooked",
+      "fdc_id": 169700,
+      "fdc_description": "Couscous, cooked",
+      "category": "grain",
+      "per_100g": {
+        "energy_kcal": 112,
+        "protein_g": 3.8,
+        "carbohydrate_g": 23.2,
+        "fat_g": 0.2,
+        "fibre_g": 1.4
+      },
+      "allergens": ["gluten"],
+      "diet_tags": ["vegan", "vegetarian", "pescatarian", "halal_compatible"],
+      "cost_tier": "low",
+      "unit": null
+    },
+    {
+      "id": "bulgur_cooked",
+      "name": "Bulgur wheat, cooked",
+      "fdc_id": 170286,
+      "fdc_description": "Bulgur, cooked",
+      "category": "grain",
+      "per_100g": {
+        "energy_kcal": 83,
+        "protein_g": 3.1,
+        "carbohydrate_g": 18.6,
+        "fat_g": 0.2,
+        "fibre_g": 4.5
+      },
+      "allergens": ["gluten"],
+      "diet_tags": ["vegan", "vegetarian", "pescatarian", "halal_compatible"],
+      "cost_tier": "low",
+      "unit": null
+    },
+    {
+      "id": "pearl_barley_cooked",
+      "name": "Pearl barley, cooked",
+      "fdc_id": 170284,
+      "fdc_description": "Barley, pearled, cooked",
+      "category": "grain",
+      "per_100g": {
+        "energy_kcal": 123,
+        "protein_g": 2.3,
+        "carbohydrate_g": 28.2,
+        "fat_g": 0.4,
+        "fibre_g": 3.8
+      },
+      "allergens": ["gluten"],
+      "diet_tags": ["vegan", "vegetarian", "pescatarian", "halal_compatible"],
+      "cost_tier": "low",
+      "unit": null
+    },
+    {
+      "id": "buckwheat_cooked",
+      "name": "Buckwheat groats, cooked",
+      "fdc_id": 170686,
+      "fdc_description": "Buckwheat groats, roasted, cooked",
+      "category": "grain",
+      "per_100g": {
+        "energy_kcal": 92,
+        "protein_g": 3.4,
+        "carbohydrate_g": 19.9,
+        "fat_g": 0.6,
+        "fibre_g": 2.7
+      },
+      "allergens": [],
+      "diet_tags": ["vegan", "vegetarian", "pescatarian", "halal_compatible"],
+      "cost_tier": "moderate",
+      "unit": null
+    },
+    {
+      "id": "millet_cooked",
+      "name": "Millet, cooked",
+      "fdc_id": 168871,
+      "fdc_description": "Millet, cooked",
+      "category": "grain",
+      "per_100g": {
+        "energy_kcal": 119,
+        "protein_g": 3.5,
+        "carbohydrate_g": 23.7,
+        "fat_g": 1.0,
+        "fibre_g": 1.3
+      },
+      "allergens": [],
+      "diet_tags": ["vegan", "vegetarian", "pescatarian", "halal_compatible"],
+      "cost_tier": "low",
+      "unit": null
+    },
+    {
+      "id": "corn_tortilla",
+      "name": "Corn tortilla",
+      "fdc_id": 168924,
+      "fdc_description": "Tortillas, ready-to-bake or -fry, corn",
+      "category": "grain",
+      "per_100g": {
+        "energy_kcal": 218,
+        "protein_g": 5.7,
+        "carbohydrate_g": 44.6,
+        "fat_g": 2.9,
+        "fibre_g": 6.3
+      },
+      "allergens": [],
+      "diet_tags": ["vegan", "vegetarian", "pescatarian", "halal_compatible"],
+      "cost_tier": "low",
+      "unit": {
+        "name": "tortilla",
+        "grams": 26
+      }
+    },
+    {
+      "id": "rice_noodles_cooked",
+      "name": "Rice noodles, cooked",
+      "fdc_id": 169741,
+      "fdc_description": "Noodles, chinese, rice, cooked",
+      "category": "grain",
+      "per_100g": {
+        "energy_kcal": 108,
+        "protein_g": 1.8,
+        "carbohydrate_g": 24.0,
+        "fat_g": 0.2,
+        "fibre_g": 1.0
+      },
+      "allergens": [],
+      "diet_tags": ["vegan", "vegetarian", "pescatarian", "halal_compatible"],
+      "cost_tier": "low",
+      "unit": null
+    },
+    {
+      "id": "rye_crispbread",
+      "name": "Rye crispbread",
+      "fdc_id": 172734,
+      "fdc_description": "Crackers, rye, wafers, plain",
+      "category": "grain",
+      "per_100g": {
+        "energy_kcal": 334,
+        "protein_g": 9.6,
+        "carbohydrate_g": 80.4,
+        "fat_g": 0.9,
+        "fibre_g": 22.9
+      },
+      "allergens": ["gluten"],
+      "diet_tags": ["vegan", "vegetarian", "pescatarian", "halal_compatible"],
+      "cost_tier": "low",
+      "unit": {
+        "name": "crispbread",
+        "grams": 10
+      }
+    },
+    {
+      "id": "popcorn_air_popped",
+      "name": "Popcorn, air-popped",
+      "fdc_id": 167959,
+      "fdc_description": "Snacks, popcorn, air-popped",
+      "category": "grain",
+      "per_100g": {
+        "energy_kcal": 387,
+        "protein_g": 12.9,
+        "carbohydrate_g": 77.8,
+        "fat_g": 4.5,
+        "fibre_g": 14.5
+      },
+      "allergens": [],
+      "diet_tags": ["vegan", "vegetarian", "pescatarian", "halal_compatible"],
+      "cost_tier": "low",
+      "unit": null
+    },
+    {
+      "id": "rice_cakes",
+      "name": "Rice cakes",
+      "fdc_id": 168967,
+      "fdc_description": "Snacks, rice cakes, brown rice, plain",
+      "category": "grain",
+      "per_100g": {
+        "energy_kcal": 387,
+        "protein_g": 8.2,
+        "carbohydrate_g": 81.5,
+        "fat_g": 2.8,
+        "fibre_g": 4.2
+      },
+      "allergens": [],
+      "diet_tags": ["vegan", "vegetarian", "pescatarian", "halal_compatible"],
+      "cost_tier": "low",
+      "unit": {
+        "name": "rice cake",
+        "grams": 9
+      }
+    },
+    {
+      "id": "lentils_cooked",
+      "name": "Lentils, cooked",
+      "fdc_id": 172421,
+      "fdc_description": "Lentils, mature seeds, cooked, boiled, without salt",
+      "category": "legume",
+      "per_100g": {
+        "energy_kcal": 116,
+        "protein_g": 9.0,
+        "carbohydrate_g": 20.1,
+        "fat_g": 0.4,
+        "fibre_g": 7.9
+      },
+      "allergens": [],
+      "diet_tags": ["vegan", "vegetarian", "pescatarian", "halal_compatible"],
+      "cost_tier": "low",
+      "unit": null
+    },
+    {
+      "id": "red_lentils_dry",
+      "name": "Red lentils, dry",
+      "fdc_id": 172420,
+      "fdc_description": "Lentils, raw",
+      "category": "legume",
+      "per_100g": {
+        "energy_kcal": 352,
+        "protein_g": 24.6,
+        "carbohydrate_g": 63.4,
+        "fat_g": 1.1,
+        "fibre_g": 10.7
+      },
+      "allergens": [],
+      "diet_tags": ["vegan", "vegetarian", "pescatarian", "halal_compatible"],
+      "cost_tier": "low",
+      "unit": null
+    },
+    {
+      "id": "chickpeas_cooked",
+      "name": "Chickpeas, cooked",
+      "fdc_id": 173757,
+      "fdc_description": "Chickpeas (garbanzo beans, bengal gram), mature seeds, cooked, boiled, without salt",
+      "category": "legume",
+      "per_100g": {
+        "energy_kcal": 164,
+        "protein_g": 8.9,
+        "carbohydrate_g": 27.4,
+        "fat_g": 2.6,
+        "fibre_g": 7.6
+      },
+      "allergens": [],
+      "diet_tags": ["vegan", "vegetarian", "pescatarian", "halal_compatible"],
+      "cost_tier": "low",
+      "unit": null
+    },
+    {
+      "id": "black_beans_cooked",
+      "name": "Black beans, cooked",
+      "fdc_id": 173735,
+      "fdc_description": "Beans, black, mature seeds, cooked, boiled, without salt",
+      "category": "legume",
+      "per_100g": {
+        "energy_kcal": 132,
+        "protein_g": 8.9,
+        "carbohydrate_g": 23.7,
+        "fat_g": 0.5,
+        "fibre_g": 8.7
+      },
+      "allergens": [],
+      "diet_tags": ["vegan", "vegetarian", "pescatarian", "halal_compatible"],
+      "cost_tier": "low",
+      "unit": null
+    },
+    {
+      "id": "kidney_beans_cooked",
+      "name": "Kidney beans, cooked",
+      "fdc_id": 173741,
+      "fdc_description": "Beans, kidney, all types, mature seeds, cooked, boiled, without salt",
+      "category": "legume",
+      "per_100g": {
+        "energy_kcal": 127,
+        "protein_g": 8.7,
+        "carbohydrate_g": 22.8,
+        "fat_g": 0.5,
+        "fibre_g": 6.4
+      },
+      "allergens": [],
+      "diet_tags": ["vegan", "vegetarian", "pescatarian", "halal_compatible"],
+      "cost_tier": "low",
+      "unit": null
+    },
+    {
+      "id": "white_beans_cooked",
+      "name": "White beans, cooked",
+      "fdc_id": 175203,
+      "fdc_description": "Beans, navy, mature seeds, cooked, boiled, without salt",
+      "category": "legume",
+      "per_100g": {
+        "energy_kcal": 140,
+        "protein_g": 8.2,
+        "carbohydrate_g": 26.1,
+        "fat_g": 0.6,
+        "fibre_g": 10.5
+      },
+      "allergens": [],
+      "diet_tags": ["vegan", "vegetarian", "pescatarian", "halal_compatible"],
+      "cost_tier": "low",
+      "unit": null
+    },
+    {
+      "id": "pinto_beans_cooked",
+      "name": "Pinto beans, cooked",
+      "fdc_id": 175200,
+      "fdc_description": "Beans, pinto, mature seeds, cooked, boiled, without salt",
+      "category": "legume",
+      "per_100g": {
+        "energy_kcal": 143,
+        "protein_g": 9.0,
+        "carbohydrate_g": 26.2,
+        "fat_g": 0.7,
+        "fibre_g": 9.0
+      },
+      "allergens": [],
+      "diet_tags": ["vegan", "vegetarian", "pescatarian", "halal_compatible"],
+      "cost_tier": "low",
+      "unit": null
+    },
+    {
+      "id": "split_peas_cooked",
+      "name": "Split peas, cooked",
+      "fdc_id": 172429,
+      "fdc_description": "Peas, split, mature seeds, cooked, boiled, without salt",
+      "category": "legume",
+      "per_100g": {
+        "energy_kcal": 118,
+        "protein_g": 8.3,
+        "carbohydrate_g": 21.1,
+        "fat_g": 0.4,
+        "fibre_g": 8.3
+      },
+      "allergens": [],
+      "diet_tags": ["vegan", "vegetarian", "pescatarian", "halal_compatible"],
+      "cost_tier": "low",
+      "unit": null
+    },
+    {
+      "id": "edamame",
+      "name": "Edamame",
+      "fdc_id": 168411,
+      "fdc_description": "Edamame, frozen, prepared",
+      "category": "legume",
+      "per_100g": {
+        "energy_kcal": 121,
+        "protein_g": 11.9,
+        "carbohydrate_g": 8.9,
+        "fat_g": 5.2,
+        "fibre_g": 5.2
+      },
+      "allergens": ["soy"],
+      "diet_tags": ["vegan", "vegetarian", "pescatarian", "halal_compatible"],
+      "cost_tier": "moderate",
+      "unit": null
+    },
+    {
+      "id": "hummus",
+      "name": "Hummus",
+      "fdc_id": 174289,
+      "fdc_description": "Hummus, commercial",
+      "category": "legume",
+      "per_100g": {
+        "energy_kcal": 166,
+        "protein_g": 7.9,
+        "carbohydrate_g": 14.3,
+        "fat_g": 9.6,
+        "fibre_g": 6.0
+      },
+      "allergens": ["sesame"],
+      "diet_tags": ["vegan", "vegetarian", "pescatarian", "halal_compatible"],
+      "cost_tier": "moderate",
+      "unit": null
+    },
+    {
+      "id": "peanut_butter",
+      "name": "Peanut butter, smooth",
+      "fdc_id": 172470,
+      "fdc_description": "Peanut butter, smooth style, without salt",
+      "category": "legume",
+      "per_100g": {
+        "energy_kcal": 588,
+        "protein_g": 25.1,
+        "carbohydrate_g": 20.0,
+        "fat_g": 50.4,
+        "fibre_g": 6.0
+      },
+      "allergens": ["peanuts"],
+      "diet_tags": ["vegan", "vegetarian", "pescatarian", "halal_compatible"],
+      "cost_tier": "low",
+      "unit": null
+    },
+    {
+      "id": "peanuts",
+      "name": "Peanuts",
+      "fdc_id": 172430,
+      "fdc_description": "Peanuts, all types, raw",
+      "category": "legume",
+      "per_100g": {
+        "energy_kcal": 567,
+        "protein_g": 25.8,
+        "carbohydrate_g": 16.1,
+        "fat_g": 49.2,
+        "fibre_g": 8.5
+      },
+      "allergens": ["peanuts"],
+      "diet_tags": ["vegan", "vegetarian", "pescatarian", "halal_compatible"],
+      "cost_tier": "low",
+      "unit": null
+    },
+    {
+      "id": "tofu_firm",
+      "name": "Firm tofu",
+      "fdc_id": 172475,
+      "fdc_description": "Tofu, raw, firm, prepared with calcium sulfate",
+      "category": "plant_protein",
+      "per_100g": {
+        "energy_kcal": 144,
+        "protein_g": 17.3,
+        "carbohydrate_g": 2.8,
+        "fat_g": 8.7,
+        "fibre_g": 2.3
+      },
+      "allergens": ["soy"],
+      "diet_tags": ["vegan", "vegetarian", "pescatarian", "halal_compatible"],
+      "cost_tier": "low",
+      "unit": null
+    },
+    {
+      "id": "tempeh",
+      "name": "Tempeh",
+      "fdc_id": 174272,
+      "fdc_description": "Tempeh",
+      "category": "plant_protein",
+      "per_100g": {
+        "energy_kcal": 192,
+        "protein_g": 20.3,
+        "carbohydrate_g": 7.6,
+        "fat_g": 10.8,
+        "fibre_g": 0.0
+      },
+      "allergens": ["soy"],
+      "diet_tags": ["vegan", "vegetarian", "pescatarian", "halal_compatible"],
+      "cost_tier": "moderate",
+      "unit": null
+    },
+    {
+      "id": "milk_whole",
+      "name": "Whole milk",
+      "fdc_id": 171265,
+      "fdc_description": "Milk, whole, 3.25% milkfat, with added vitamin D",
+      "category": "dairy",
+      "per_100g": {
+        "energy_kcal": 61,
+        "protein_g": 3.2,
+        "carbohydrate_g": 4.8,
+        "fat_g": 3.3,
+        "fibre_g": 0.0
+      },
+      "allergens": ["milk"],
+      "diet_tags": ["vegetarian", "pescatarian", "halal_compatible"],
+      "cost_tier": "low",
+      "unit": null
+    },
+    {
+      "id": "milk_semi_skimmed",
+      "name": "Semi-skimmed milk (2%)",
+      "fdc_id": 171267,
+      "fdc_description": "Milk, reduced fat, fluid, 2% milkfat, with added vitamin A and vitamin D",
+      "category": "dairy",
+      "per_100g": {
+        "energy_kcal": 50,
+        "protein_g": 3.3,
+        "carbohydrate_g": 4.8,
+        "fat_g": 2.0,
+        "fibre_g": 0.0
+      },
+      "allergens": ["milk"],
+      "diet_tags": ["vegetarian", "pescatarian", "halal_compatible"],
+      "cost_tier": "low",
+      "unit": null
+    },
+    {
+      "id": "milk_skimmed",
+      "name": "Skimmed milk",
+      "fdc_id": 171269,
+      "fdc_description": "Milk, nonfat, fluid, with added vitamin A and vitamin D (fat free or skim)",
+      "category": "dairy",
+      "per_100g": {
+        "energy_kcal": 34,
+        "protein_g": 3.4,
+        "carbohydrate_g": 5.0,
+        "fat_g": 0.1,
+        "fibre_g": 0.0
+      },
+      "allergens": ["milk"],
+      "diet_tags": ["vegetarian", "pescatarian", "halal_compatible"],
+      "cost_tier": "low",
+      "unit": null
+    },
+    {
+      "id": "greek_yogurt_nonfat",
+      "name": "Greek yoghurt, plain, fat-free",
+      "fdc_id": 170903,
+      "fdc_description": "Yogurt, Greek, plain, nonfat",
+      "category": "dairy",
+      "per_100g": {
+        "energy_kcal": 59,
+        "protein_g": 10.2,
+        "carbohydrate_g": 3.6,
+        "fat_g": 0.4,
+        "fibre_g": 0.0
+      },
+      "allergens": ["milk"],
+      "diet_tags": ["vegetarian", "pescatarian", "halal_compatible"],
+      "cost_tier": "moderate",
+      "unit": null
+    },
+    {
+      "id": "yogurt_plain_whole",
+      "name": "Natural yoghurt, whole milk",
+      "fdc_id": 171284,
+      "fdc_description": "Yogurt, plain, whole milk",
+      "category": "dairy",
+      "per_100g": {
+        "energy_kcal": 61,
+        "protein_g": 3.5,
+        "carbohydrate_g": 4.7,
+        "fat_g": 3.3,
+        "fibre_g": 0.0
+      },
+      "allergens": ["milk"],
+      "diet_tags": ["vegetarian", "pescatarian", "halal_compatible"],
+      "cost_tier": "low",
+      "unit": null
+    },
+    {
+      "id": "cottage_cheese",
+      "name": "Cottage cheese, low-fat",
+      "fdc_id": 173417,
+      "fdc_description": "Cheese, cottage, lowfat, 2% milkfat",
+      "category": "dairy",
+      "per_100g": {
+        "energy_kcal": 84,
+        "protein_g": 11.0,
+        "carbohydrate_g": 4.3,
+        "fat_g": 2.3,
+        "fibre_g": 0.0
+      },
+      "allergens": ["milk"],
+      "diet_tags": ["vegetarian", "pescatarian", "halal_compatible"],
+      "cost_tier": "low",
+      "unit": null
+    },
+    {
+      "id": "cheddar",
+      "name": "Cheddar cheese",
+      "fdc_id": 173414,
+      "fdc_description": "Cheese, cheddar",
+      "category": "dairy",
+      "per_100g": {
+        "energy_kcal": 403,
+        "protein_g": 24.9,
+        "carbohydrate_g": 1.3,
+        "fat_g": 33.1,
+        "fibre_g": 0.0
+      },
+      "allergens": ["milk"],
+      "diet_tags": ["vegetarian", "pescatarian", "halal_compatible"],
+      "cost_tier": "moderate",
+      "unit": null
+    },
+    {
+      "id": "mozzarella",
+      "name": "Mozzarella, part-skim",
+      "fdc_id": 170847,
+      "fdc_description": "Cheese, mozzarella, part skim milk",
+      "category": "dairy",
+      "per_100g": {
+        "energy_kcal": 254,
+        "protein_g": 24.3,
+        "carbohydrate_g": 2.8,
+        "fat_g": 15.9,
+        "fibre_g": 0.0
+      },
+      "allergens": ["milk"],
+      "diet_tags": ["vegetarian", "pescatarian", "halal_compatible"],
+      "cost_tier": "moderate",
+      "unit": null
+    },
+    {
+      "id": "feta",
+      "name": "Feta cheese",
+      "fdc_id": 173420,
+      "fdc_description": "Cheese, feta",
+      "category": "dairy",
+      "per_100g": {
+        "energy_kcal": 264,
+        "protein_g": 14.2,
+        "carbohydrate_g": 4.1,
+        "fat_g": 21.3,
+        "fibre_g": 0.0
+      },
+      "allergens": ["milk"],
+      "diet_tags": ["vegetarian", "pescatarian", "halal_compatible"],
+      "cost_tier": "moderate",
+      "unit": null
+    },
+    {
+      "id": "parmesan",
+      "name": "Parmesan (Parmigiano)",
+      "fdc_id": 170848,
+      "fdc_description": "Cheese, parmesan, hard",
+      "category": "dairy",
+      "per_100g": {
+        "energy_kcal": 392,
+        "protein_g": 35.8,
+        "carbohydrate_g": 3.2,
+        "fat_g": 25.8,
+        "fibre_g": 0.0
+      },
+      "allergens": ["milk"],
+      "diet_tags": [],
+      "cost_tier": "high",
+      "unit": null
+    },
+    {
+      "id": "ricotta",
+      "name": "Ricotta, part-skim",
+      "fdc_id": 170851,
+      "fdc_description": "Cheese, ricotta, part skim milk",
+      "category": "dairy",
+      "per_100g": {
+        "energy_kcal": 138,
+        "protein_g": 11.4,
+        "carbohydrate_g": 5.1,
+        "fat_g": 7.9,
+        "fibre_g": 0.0
+      },
+      "allergens": ["milk"],
+      "diet_tags": ["vegetarian", "pescatarian", "halal_compatible"],
+      "cost_tier": "moderate",
+      "unit": null
+    },
+    {
+      "id": "soy_drink",
+      "name": "Soya drink, unsweetened",
+      "fdc_id": 175215,
+      "fdc_description": "Soymilk, unsweetened, plain",
+      "category": "dairy_alternative",
+      "per_100g": {
+        "energy_kcal": 33,
+        "protein_g": 2.9,
+        "carbohydrate_g": 1.7,
+        "fat_g": 1.6,
+        "fibre_g": 0.4
+      },
+      "allergens": ["soy"],
+      "diet_tags": ["vegan", "vegetarian", "pescatarian", "halal_compatible"],
+      "cost_tier": "low",
+      "unit": null
+    },
+    {
+      "id": "almond_drink",
+      "name": "Almond drink, unsweetened",
+      "fdc_id": 174832,
+      "fdc_description": "Beverages, almond milk, unsweetened, shelf stable",
+      "category": "dairy_alternative",
+      "per_100g": {
+        "energy_kcal": 15,
+        "protein_g": 0.6,
+        "carbohydrate_g": 0.6,
+        "fat_g": 1.1,
+        "fibre_g": 0.2
+      },
+      "allergens": ["tree_nuts"],
+      "diet_tags": ["vegan", "vegetarian", "pescatarian", "halal_compatible"],
+      "cost_tier": "moderate",
+      "unit": null
+    },
+    {
+      "id": "coconut_milk",
+      "name": "Coconut milk, canned",
+      "fdc_id": 170173,
+      "fdc_description": "Nuts, coconut milk, canned (liquid expressed from grated meat and water)",
+      "category": "dairy_alternative",
+      "per_100g": {
+        "energy_kcal": 197,
+        "protein_g": 2.0,
+        "carbohydrate_g": 2.8,
+        "fat_g": 21.3,
+        "fibre_g": 0.0
+      },
+      "allergens": [],
+      "diet_tags": ["vegan", "vegetarian", "pescatarian", "halal_compatible"],
+      "cost_tier": "moderate",
+      "unit": null
+    },
+    {
+      "id": "egg",
+      "name": "Egg",
+      "fdc_id": 171287,
+      "fdc_description": "Egg, whole, raw, fresh",
+      "category": "egg",
+      "per_100g": {
+        "energy_kcal": 143,
+        "protein_g": 12.6,
+        "carbohydrate_g": 0.7,
+        "fat_g": 9.5,
+        "fibre_g": 0.0
+      },
+      "allergens": ["eggs"],
+      "diet_tags": ["vegetarian", "pescatarian", "halal_compatible"],
+      "cost_tier": "low",
+      "unit": {
+        "name": "egg",
+        "grams": 50
+      }
+    },
+    {
+      "id": "egg_white",
+      "name": "Egg white",
+      "fdc_id": 172183,
+      "fdc_description": "Egg, white, raw, fresh",
+      "category": "egg",
+      "per_100g": {
+        "energy_kcal": 52,
+        "protein_g": 10.9,
+        "carbohydrate_g": 0.7,
+        "fat_g": 0.2,
+        "fibre_g": 0.0
+      },
+      "allergens": ["eggs"],
+      "diet_tags": ["vegetarian", "pescatarian", "halal_compatible"],
+      "cost_tier": "low",
+      "unit": null
+    },
+    {
+      "id": "chicken_breast",
+      "name": "Chicken breast, raw",
+      "fdc_id": 171077,
+      "fdc_description": "Chicken, broilers or fryers, breast, meat only, raw",
+      "category": "poultry",
+      "per_100g": {
+        "energy_kcal": 120,
+        "protein_g": 22.5,
+        "carbohydrate_g": 0.0,
+        "fat_g": 2.6,
+        "fibre_g": 0.0
+      },
+      "allergens": [],
+      "diet_tags": ["halal_compatible"],
+      "cost_tier": "moderate",
+      "unit": null
+    },
+    {
+      "id": "chicken_thigh",
+      "name": "Chicken thigh, skinless, raw",
+      "fdc_id": 172385,
+      "fdc_description": "Chicken, broilers or fryers, thigh, meat only, raw",
+      "category": "poultry",
+      "per_100g": {
+        "energy_kcal": 121,
+        "protein_g": 19.7,
+        "carbohydrate_g": 0.0,
+        "fat_g": 4.1,
+        "fibre_g": 0.0
+      },
+      "allergens": [],
+      "diet_tags": ["halal_compatible"],
+      "cost_tier": "low",
+      "unit": null
+    },
+    {
+      "id": "turkey_breast",
+      "name": "Turkey breast, raw",
+      "fdc_id": 171479,
+      "fdc_description": "Turkey, whole, breast, meat only, raw",
+      "category": "poultry",
+      "per_100g": {
+        "energy_kcal": 114,
+        "protein_g": 23.7,
+        "carbohydrate_g": 0.1,
+        "fat_g": 1.5,
+        "fibre_g": 0.0
+      },
+      "allergens": [],
+      "diet_tags": ["halal_compatible"],
+      "cost_tier": "moderate",
+      "unit": null
+    },
+    {
+      "id": "turkey_mince",
+      "name": "Turkey mince, raw",
+      "fdc_id": 171506,
+      "fdc_description": "Turkey, ground, raw",
+      "category": "poultry",
+      "per_100g": {
+        "energy_kcal": 148,
+        "protein_g": 19.7,
+        "carbohydrate_g": 0.0,
+        "fat_g": 7.7,
+        "fibre_g": 0.0
+      },
+      "allergens": [],
+      "diet_tags": ["halal_compatible"],
+      "cost_tier": "moderate",
+      "unit": null
+    },
+    {
+      "id": "beef_mince_lean",
+      "name": "Lean beef mince (90 %), raw",
+      "fdc_id": 174032,
+      "fdc_description": "Beef, ground, 90% lean meat / 10% fat, raw",
+      "category": "meat",
+      "per_100g": {
+        "energy_kcal": 176,
+        "protein_g": 20.0,
+        "carbohydrate_g": 0.0,
+        "fat_g": 10.0,
+        "fibre_g": 0.0
+      },
+      "allergens": [],
+      "diet_tags": ["halal_compatible"],
+      "cost_tier": "moderate",
+      "unit": null
+    },
+    {
+      "id": "beef_sirloin",
+      "name": "Beef sirloin steak, raw",
+      "fdc_id": 168608,
+      "fdc_description": "Beef, top sirloin, steak, separable lean only, trimmed to 1/8\" fat, choice, raw",
+      "category": "meat",
+      "per_100g": {
+        "energy_kcal": 160,
+        "protein_g": 21.0,
+        "carbohydrate_g": 0.0,
+        "fat_g": 8.0,
+        "fibre_g": 0.0
+      },
+      "allergens": [],
+      "diet_tags": ["halal_compatible"],
+      "cost_tier": "high",
+      "unit": null
+    },
+    {
+      "id": "lamb_leg",
+      "name": "Lamb leg, lean, raw",
+      "fdc_id": 174346,
+      "fdc_description": "Lamb, domestic, leg, whole (shank and sirloin), separable lean only, trimmed to 1/4\" fat, choice, raw",
+      "category": "meat",
+      "per_100g": {
+        "energy_kcal": 134,
+        "protein_g": 20.6,
+        "carbohydrate_g": 0.0,
+        "fat_g": 5.3,
+        "fibre_g": 0.0
+      },
+      "allergens": [],
+      "diet_tags": ["halal_compatible"],
+      "cost_tier": "high",
+      "unit": null
+    },
+    {
+      "id": "pork_loin",
+      "name": "Pork loin, raw",
+      "fdc_id": 168250,
+      "fdc_description": "Pork, fresh, loin, center rib (chops or roasts), boneless, separable lean only, raw",
+      "category": "meat",
+      "per_100g": {
+        "energy_kcal": 143,
+        "protein_g": 21.4,
+        "carbohydrate_g": 0.0,
+        "fat_g": 5.7,
+        "fibre_g": 0.0
+      },
+      "allergens": [],
+      "diet_tags": [],
+      "cost_tier": "moderate",
+      "unit": null
+    },
+    {
+      "id": "ham",
+      "name": "Ham, sliced",
+      "fdc_id": 168287,
+      "fdc_description": "Ham, sliced, regular (approximately 11% fat)",
+      "category": "meat",
+      "per_100g": {
+        "energy_kcal": 163,
+        "protein_g": 16.6,
+        "carbohydrate_g": 3.8,
+        "fat_g": 8.6,
+        "fibre_g": 1.3
+      },
+      "allergens": [],
+      "diet_tags": [],
+      "cost_tier": "moderate",
+      "unit": {
+        "name": "slice",
+        "grams": 20
+      }
+    },
+    {
+      "id": "salmon",
+      "name": "Salmon fillet, raw",
+      "fdc_id": 175168,
+      "fdc_description": "Fish, salmon, Atlantic, farmed, raw",
+      "category": "fish_seafood",
+      "per_100g": {
+        "energy_kcal": 208,
+        "protein_g": 20.4,
+        "carbohydrate_g": 0.0,
+        "fat_g": 13.4,
+        "fibre_g": 0.0
+      },
+      "allergens": ["fish"],
+      "diet_tags": ["pescatarian", "halal_compatible"],
+      "cost_tier": "high",
+      "unit": null
+    },
+    {
+      "id": "cod",
+      "name": "Cod fillet, raw",
+      "fdc_id": 171955,
+      "fdc_description": "Fish, cod, Atlantic, raw",
+      "category": "fish_seafood",
+      "per_100g": {
+        "energy_kcal": 82,
+        "protein_g": 17.8,
+        "carbohydrate_g": 0.0,
+        "fat_g": 0.7,
+        "fibre_g": 0.0
+      },
+      "allergens": ["fish"],
+      "diet_tags": ["pescatarian", "halal_compatible"],
+      "cost_tier": "moderate",
+      "unit": null
+    },
+    {
+      "id": "tuna_canned_water",
+      "name": "Tuna, canned in water, drained",
+      "fdc_id": 175159,
+      "fdc_description": "Fish, tuna, light, canned in water, drained solids",
+      "category": "fish_seafood",
+      "per_100g": {
+        "energy_kcal": 116,
+        "protein_g": 25.5,
+        "carbohydrate_g": 0.0,
+        "fat_g": 0.8,
+        "fibre_g": 0.0
+      },
+      "allergens": ["fish"],
+      "diet_tags": ["pescatarian", "halal_compatible"],
+      "cost_tier": "low",
+      "unit": null
+    },
+    {
+      "id": "sardines_canned",
+      "name": "Sardines, canned in oil, drained",
+      "fdc_id": 175139,
+      "fdc_description": "Fish, sardine, Atlantic, canned in oil, drained solids with bone",
+      "category": "fish_seafood",
+      "per_100g": {
+        "energy_kcal": 208,
+        "protein_g": 24.6,
+        "carbohydrate_g": 0.0,
+        "fat_g": 11.5,
+        "fibre_g": 0.0
+      },
+      "allergens": ["fish"],
+      "diet_tags": ["pescatarian", "halal_compatible"],
+      "cost_tier": "low",
+      "unit": null
+    },
+    {
+      "id": "mackerel",
+      "name": "Mackerel fillet, raw",
+      "fdc_id": 175119,
+      "fdc_description": "Fish, mackerel, Atlantic, raw",
+      "category": "fish_seafood",
+      "per_100g": {
+        "energy_kcal": 205,
+        "protein_g": 18.6,
+        "carbohydrate_g": 0.0,
+        "fat_g": 13.9,
+        "fibre_g": 0.0
+      },
+      "allergens": ["fish"],
+      "diet_tags": ["pescatarian", "halal_compatible"],
+      "cost_tier": "moderate",
+      "unit": null
+    },
+    {
+      "id": "trout",
+      "name": "Trout fillet, raw",
+      "fdc_id": 175154,
+      "fdc_description": "Fish, trout, rainbow, farmed, raw",
+      "category": "fish_seafood",
+      "per_100g": {
+        "energy_kcal": 141,
+        "protein_g": 20.8,
+        "carbohydrate_g": 0.0,
+        "fat_g": 6.2,
+        "fibre_g": 0.0
+      },
+      "allergens": ["fish"],
+      "diet_tags": ["pescatarian", "halal_compatible"],
+      "cost_tier": "moderate",
+      "unit": null
+    },
+    {
+      "id": "shrimp",
+      "name": "Prawns, raw",
+      "fdc_id": 175179,
+      "fdc_description": "Crustaceans, shrimp, raw",
+      "category": "fish_seafood",
+      "per_100g": {
+        "energy_kcal": 85,
+        "protein_g": 20.1,
+        "carbohydrate_g": 0.0,
+        "fat_g": 0.5,
+        "fibre_g": 0.0
+      },
+      "allergens": ["crustaceans"],
+      "diet_tags": ["pescatarian"],
+      "cost_tier": "high",
+      "unit": null
+    },
+    {
+      "id": "mussels",
+      "name": "Mussels, raw",
+      "fdc_id": 174216,
+      "fdc_description": "Mollusks, mussel, blue, raw",
+      "category": "fish_seafood",
+      "per_100g": {
+        "energy_kcal": 86,
+        "protein_g": 11.9,
+        "carbohydrate_g": 3.7,
+        "fat_g": 2.2,
+        "fibre_g": 0.0
+      },
+      "allergens": ["molluscs"],
+      "diet_tags": ["pescatarian"],
+      "cost_tier": "moderate",
+      "unit": null
+    },
+    {
+      "id": "broccoli",
+      "name": "Broccoli",
+      "fdc_id": 170379,
+      "fdc_description": "Broccoli, raw",
+      "category": "vegetable",
+      "per_100g": {
+        "energy_kcal": 34,
+        "protein_g": 2.8,
+        "carbohydrate_g": 6.6,
+        "fat_g": 0.4,
+        "fibre_g": 2.6
+      },
+      "allergens": [],
+      "diet_tags": ["vegan", "vegetarian", "pescatarian", "halal_compatible"],
+      "cost_tier": "low",
+      "unit": null
+    },
+    {
+      "id": "spinach",
+      "name": "Spinach",
+      "fdc_id": 168462,
+      "fdc_description": "Spinach, raw",
+      "category": "vegetable",
+      "per_100g": {
+        "energy_kcal": 23,
+        "protein_g": 2.9,
+        "carbohydrate_g": 3.6,
+        "fat_g": 0.4,
+        "fibre_g": 2.2
+      },
+      "allergens": [],
+      "diet_tags": ["vegan", "vegetarian", "pescatarian", "halal_compatible"],
+      "cost_tier": "low",
+      "unit": null
+    },
+    {
+      "id": "kale",
+      "name": "Kale",
+      "fdc_id": 168421,
+      "fdc_description": "Kale, raw",
+      "category": "vegetable",
+      "per_100g": {
+        "energy_kcal": 49,
+        "protein_g": 4.3,
+        "carbohydrate_g": 8.8,
+        "fat_g": 0.9,
+        "fibre_g": 3.6
+      },
+      "allergens": [],
+      "diet_tags": ["vegan", "vegetarian", "pescatarian", "halal_compatible"],
+      "cost_tier": "moderate",
+      "unit": null
+    },
+    {
+      "id": "carrot",
+      "name": "Carrot",
+      "fdc_id": 170393,
+      "fdc_description": "Carrots, raw",
+      "category": "vegetable",
+      "per_100g": {
+        "energy_kcal": 41,
+        "protein_g": 0.9,
+        "carbohydrate_g": 9.6,
+        "fat_g": 0.2,
+        "fibre_g": 2.8
+      },
+      "allergens": [],
+      "diet_tags": ["vegan", "vegetarian", "pescatarian", "halal_compatible"],
+      "cost_tier": "low",
+      "unit": {
+        "name": "carrot",
+        "grams": 61
+      }
+    },
+    {
+      "id": "tomato",
+      "name": "Tomato",
+      "fdc_id": 170457,
+      "fdc_description": "Tomatoes, red, ripe, raw, year round average",
+      "category": "vegetable",
+      "per_100g": {
+        "energy_kcal": 18,
+        "protein_g": 0.9,
+        "carbohydrate_g": 3.9,
+        "fat_g": 0.2,
+        "fibre_g": 1.2
+      },
+      "allergens": [],
+      "diet_tags": ["vegan", "vegetarian", "pescatarian", "halal_compatible"],
+      "cost_tier": "low",
+      "unit": {
+        "name": "tomato",
+        "grams": 123
+      }
+    },
+    {
+      "id": "canned_tomatoes",
+      "name": "Chopped tomatoes, canned",
+      "fdc_id": 170051,
+      "fdc_description": "Tomatoes, red, ripe, canned, packed in tomato juice",
+      "category": "vegetable",
+      "per_100g": {
+        "energy_kcal": 16,
+        "protein_g": 0.8,
+        "carbohydrate_g": 3.5,
+        "fat_g": 0.3,
+        "fibre_g": 1.9
+      },
+      "allergens": [],
+      "diet_tags": ["vegan", "vegetarian", "pescatarian", "halal_compatible"],
+      "cost_tier": "low",
+      "unit": null
+    },
+    {
+      "id": "tomato_paste",
+      "name": "Tomato purée (paste)",
+      "fdc_id": 170459,
+      "fdc_description": "Tomato products, canned, paste, without salt added",
+      "category": "vegetable",
+      "per_100g": {
+        "energy_kcal": 82,
+        "protein_g": 4.3,
+        "carbohydrate_g": 18.9,
+        "fat_g": 0.5,
+        "fibre_g": 4.1
+      },
+      "allergens": [],
+      "diet_tags": ["vegan", "vegetarian", "pescatarian", "halal_compatible"],
+      "cost_tier": "low",
+      "unit": null
+    },
+    {
+      "id": "onion",
+      "name": "Onion",
+      "fdc_id": 170000,
+      "fdc_description": "Onions, raw",
+      "category": "vegetable",
+      "per_100g": {
+        "energy_kcal": 40,
+        "protein_g": 1.1,
+        "carbohydrate_g": 9.3,
+        "fat_g": 0.1,
+        "fibre_g": 1.7
+      },
+      "allergens": [],
+      "diet_tags": ["vegan", "vegetarian", "pescatarian", "halal_compatible"],
+      "cost_tier": "low",
+      "unit": {
+        "name": "onion",
+        "grams": 110
+      }
+    },
+    {
+      "id": "garlic",
+      "name": "Garlic",
+      "fdc_id": 169230,
+      "fdc_description": "Garlic, raw",
+      "category": "vegetable",
+      "per_100g": {
+        "energy_kcal": 149,
+        "protein_g": 6.4,
+        "carbohydrate_g": 33.1,
+        "fat_g": 0.5,
+        "fibre_g": 2.1
+      },
+      "allergens": [],
+      "diet_tags": ["vegan", "vegetarian", "pescatarian", "halal_compatible"],
+      "cost_tier": "low",
+      "unit": {
+        "name": "clove",
+        "grams": 3
+      }
+    },
+    {
+      "id": "red_pepper",
+      "name": "Red pepper",
+      "fdc_id": 170108,
+      "fdc_description": "Peppers, sweet, red, raw",
+      "category": "vegetable",
+      "per_100g": {
+        "energy_kcal": 31,
+        "protein_g": 1.0,
+        "carbohydrate_g": 6.0,
+        "fat_g": 0.3,
+        "fibre_g": 2.1
+      },
+      "allergens": [],
+      "diet_tags": ["vegan", "vegetarian", "pescatarian", "halal_compatible"],
+      "cost_tier": "low",
+      "unit": {
+        "name": "pepper",
+        "grams": 119
+      }
+    },
+    {
+      "id": "green_pepper",
+      "name": "Green pepper",
+      "fdc_id": 170427,
+      "fdc_description": "Peppers, sweet, green, raw",
+      "category": "vegetable",
+      "per_100g": {
+        "energy_kcal": 20,
+        "protein_g": 0.9,
+        "carbohydrate_g": 4.6,
+        "fat_g": 0.2,
+        "fibre_g": 1.7
+      },
+      "allergens": [],
+      "diet_tags": ["vegan", "vegetarian", "pescatarian", "halal_compatible"],
+      "cost_tier": "low",
+      "unit": {
+        "name": "pepper",
+        "grams": 119
+      }
+    },
+    {
+      "id": "cucumber",
+      "name": "Cucumber",
+      "fdc_id": 168409,
+      "fdc_description": "Cucumber, with peel, raw",
+      "category": "vegetable",
+      "per_100g": {
+        "energy_kcal": 15,
+        "protein_g": 0.7,
+        "carbohydrate_g": 3.6,
+        "fat_g": 0.1,
+        "fibre_g": 0.5
+      },
+      "allergens": [],
+      "diet_tags": ["vegan", "vegetarian", "pescatarian", "halal_compatible"],
+      "cost_tier": "low",
+      "unit": null
+    },
+    {
+      "id": "romaine",
+      "name": "Romaine lettuce",
+      "fdc_id": 169247,
+      "fdc_description": "Lettuce, cos or romaine, raw",
+      "category": "vegetable",
+      "per_100g": {
+        "energy_kcal": 17,
+        "protein_g": 1.2,
+        "carbohydrate_g": 3.3,
+        "fat_g": 0.3,
+        "fibre_g": 2.1
+      },
+      "allergens": [],
+      "diet_tags": ["vegan", "vegetarian", "pescatarian", "halal_compatible"],
+      "cost_tier": "low",
+      "unit": null
+    },
+    {
+      "id": "rocket",
+      "name": "Rocket (arugula)",
+      "fdc_id": 169387,
+      "fdc_description": "Arugula, raw",
+      "category": "vegetable",
+      "per_100g": {
+        "energy_kcal": 25,
+        "protein_g": 2.6,
+        "carbohydrate_g": 3.7,
+        "fat_g": 0.7,
+        "fibre_g": 1.6
+      },
+      "allergens": [],
+      "diet_tags": ["vegan", "vegetarian", "pescatarian", "halal_compatible"],
+      "cost_tier": "moderate",
+      "unit": null
+    },
+    {
+      "id": "mushrooms",
+      "name": "Mushrooms",
+      "fdc_id": 169251,
+      "fdc_description": "Mushrooms, white, raw",
+      "category": "vegetable",
+      "per_100g": {
+        "energy_kcal": 22,
+        "protein_g": 3.1,
+        "carbohydrate_g": 3.3,
+        "fat_g": 0.3,
+        "fibre_g": 1.0
+      },
+      "allergens": [],
+      "diet_tags": ["vegan", "vegetarian", "pescatarian", "halal_compatible"],
+      "cost_tier": "low",
+      "unit": null
+    },
+    {
+      "id": "courgette",
+      "name": "Courgette (zucchini)",
+      "fdc_id": 169291,
+      "fdc_description": "Squash, summer, zucchini, includes skin, raw",
+      "category": "vegetable",
+      "per_100g": {
+        "energy_kcal": 17,
+        "protein_g": 1.2,
+        "carbohydrate_g": 3.1,
+        "fat_g": 0.3,
+        "fibre_g": 1.0
+      },
+      "allergens": [],
+      "diet_tags": ["vegan", "vegetarian", "pescatarian", "halal_compatible"],
+      "cost_tier": "low",
+      "unit": null
+    },
+    {
+      "id": "cauliflower",
+      "name": "Cauliflower",
+      "fdc_id": 169986,
+      "fdc_description": "Cauliflower, raw",
+      "category": "vegetable",
+      "per_100g": {
+        "energy_kcal": 25,
+        "protein_g": 1.9,
+        "carbohydrate_g": 5.0,
+        "fat_g": 0.3,
+        "fibre_g": 2.0
+      },
+      "allergens": [],
+      "diet_tags": ["vegan", "vegetarian", "pescatarian", "halal_compatible"],
+      "cost_tier": "low",
+      "unit": null
+    },
+    {
+      "id": "white_cabbage",
+      "name": "White cabbage",
+      "fdc_id": 169975,
+      "fdc_description": "Cabbage, raw",
+      "category": "vegetable",
+      "per_100g": {
+        "energy_kcal": 25,
+        "protein_g": 1.3,
+        "carbohydrate_g": 5.8,
+        "fat_g": 0.1,
+        "fibre_g": 2.5
+      },
+      "allergens": [],
+      "diet_tags": ["vegan", "vegetarian", "pescatarian", "halal_compatible"],
+      "cost_tier": "low",
+      "unit": null
+    },
+    {
+      "id": "red_cabbage",
+      "name": "Red cabbage",
+      "fdc_id": 169977,
+      "fdc_description": "Cabbage, red, raw",
+      "category": "vegetable",
+      "per_100g": {
+        "energy_kcal": 31,
+        "protein_g": 1.4,
+        "carbohydrate_g": 7.4,
+        "fat_g": 0.2,
+        "fibre_g": 2.1
+      },
+      "allergens": [],
+      "diet_tags": ["vegan", "vegetarian", "pescatarian", "halal_compatible"],
+      "cost_tier": "low",
+      "unit": null
+    },
+    {
+      "id": "green_beans",
+      "name": "Green beans",
+      "fdc_id": 169961,
+      "fdc_description": "Beans, snap, green, raw",
+      "category": "vegetable",
+      "per_100g": {
+        "energy_kcal": 31,
+        "protein_g": 1.8,
+        "carbohydrate_g": 7.0,
+        "fat_g": 0.2,
+        "fibre_g": 2.7
+      },
+      "allergens": [],
+      "diet_tags": ["vegan", "vegetarian", "pescatarian", "halal_compatible"],
+      "cost_tier": "low",
+      "unit": null
+    },
+    {
+      "id": "peas_frozen",
+      "name": "Peas, frozen",
+      "fdc_id": 170420,
+      "fdc_description": "Peas, green, frozen, unprepared",
+      "category": "vegetable",
+      "per_100g": {
+        "energy_kcal": 77,
+        "protein_g": 5.2,
+        "carbohydrate_g": 13.6,
+        "fat_g": 0.4,
+        "fibre_g": 4.5
+      },
+      "allergens": [],
+      "diet_tags": ["vegan", "vegetarian", "pescatarian", "halal_compatible"],
+      "cost_tier": "low",
+      "unit": null
+    },
+    {
+      "id": "sweetcorn",
+      "name": "Sweetcorn",
+      "fdc_id": 169998,
+      "fdc_description": "Corn, sweet, yellow, raw",
+      "category": "vegetable",
+      "per_100g": {
+        "energy_kcal": 86,
+        "protein_g": 3.3,
+        "carbohydrate_g": 18.7,
+        "fat_g": 1.4,
+        "fibre_g": 2.0
+      },
+      "allergens": [],
+      "diet_tags": ["vegan", "vegetarian", "pescatarian", "halal_compatible"],
+      "cost_tier": "low",
+      "unit": null
+    },
+    {
+      "id": "potato",
+      "name": "Potato",
+      "fdc_id": 170026,
+      "fdc_description": "Potatoes, flesh and skin, raw",
+      "category": "vegetable",
+      "per_100g": {
+        "energy_kcal": 77,
+        "protein_g": 2.0,
+        "carbohydrate_g": 17.5,
+        "fat_g": 0.1,
+        "fibre_g": 2.1
+      },
+      "allergens": [],
+      "diet_tags": ["vegan", "vegetarian", "pescatarian", "halal_compatible"],
+      "cost_tier": "low",
+      "unit": {
+        "name": "potato",
+        "grams": 213
+      }
+    },
+    {
+      "id": "sweet_potato",
+      "name": "Sweet potato",
+      "fdc_id": 168482,
+      "fdc_description": "Sweet potato, raw, unprepared",
+      "category": "vegetable",
+      "per_100g": {
+        "energy_kcal": 86,
+        "protein_g": 1.6,
+        "carbohydrate_g": 20.1,
+        "fat_g": 0.1,
+        "fibre_g": 3.0
+      },
+      "allergens": [],
+      "diet_tags": ["vegan", "vegetarian", "pescatarian", "halal_compatible"],
+      "cost_tier": "low",
+      "unit": {
+        "name": "sweet potato",
+        "grams": 130
+      }
+    },
+    {
+      "id": "aubergine",
+      "name": "Aubergine (eggplant)",
+      "fdc_id": 169228,
+      "fdc_description": "Eggplant, raw",
+      "category": "vegetable",
+      "per_100g": {
+        "energy_kcal": 25,
+        "protein_g": 1.0,
+        "carbohydrate_g": 5.9,
+        "fat_g": 0.2,
+        "fibre_g": 3.0
+      },
+      "allergens": [],
+      "diet_tags": ["vegan", "vegetarian", "pescatarian", "halal_compatible"],
+      "cost_tier": "low",
+      "unit": null
+    },
+    {
+      "id": "celery",
+      "name": "Celery",
+      "fdc_id": 169988,
+      "fdc_description": "Celery, raw",
+      "category": "vegetable",
+      "per_100g": {
+        "energy_kcal": 16,
+        "protein_g": 0.7,
+        "carbohydrate_g": 3.0,
+        "fat_g": 0.2,
+        "fibre_g": 1.6
+      },
+      "allergens": ["celery"],
+      "diet_tags": ["vegan", "vegetarian", "pescatarian", "halal_compatible"],
+      "cost_tier": "low",
+      "unit": null
+    },
+    {
+      "id": "leek",
+      "name": "Leek",
+      "fdc_id": 169246,
+      "fdc_description": "Leeks, (bulb and lower leaf-portion), raw",
+      "category": "vegetable",
+      "per_100g": {
+        "energy_kcal": 61,
+        "protein_g": 1.5,
+        "carbohydrate_g": 14.2,
+        "fat_g": 0.3,
+        "fibre_g": 1.8
+      },
+      "allergens": [],
+      "diet_tags": ["vegan", "vegetarian", "pescatarian", "halal_compatible"],
+      "cost_tier": "low",
+      "unit": null
+    },
+    {
+      "id": "asparagus",
+      "name": "Asparagus",
+      "fdc_id": 168389,
+      "fdc_description": "Asparagus, raw",
+      "category": "vegetable",
+      "per_100g": {
+        "energy_kcal": 20,
+        "protein_g": 2.2,
+        "carbohydrate_g": 3.9,
+        "fat_g": 0.1,
+        "fibre_g": 2.1
+      },
+      "allergens": [],
+      "diet_tags": ["vegan", "vegetarian", "pescatarian", "halal_compatible"],
+      "cost_tier": "high",
+      "unit": null
+    },
+    {
+      "id": "brussels_sprouts",
+      "name": "Brussels sprouts",
+      "fdc_id": 170383,
+      "fdc_description": "Brussels sprouts, raw",
+      "category": "vegetable",
+      "per_100g": {
+        "energy_kcal": 43,
+        "protein_g": 3.4,
+        "carbohydrate_g": 9.0,
+        "fat_g": 0.3,
+        "fibre_g": 3.8
+      },
+      "allergens": [],
+      "diet_tags": ["vegan", "vegetarian", "pescatarian", "halal_compatible"],
+      "cost_tier": "low",
+      "unit": null
+    },
+    {
+      "id": "beetroot",
+      "name": "Beetroot",
+      "fdc_id": 169145,
+      "fdc_description": "Beets, raw",
+      "category": "vegetable",
+      "per_100g": {
+        "energy_kcal": 43,
+        "protein_g": 1.6,
+        "carbohydrate_g": 9.6,
+        "fat_g": 0.2,
+        "fibre_g": 2.8
+      },
+      "allergens": [],
+      "diet_tags": ["vegan", "vegetarian", "pescatarian", "halal_compatible"],
+      "cost_tier": "low",
+      "unit": null
+    },
+    {
+      "id": "butternut_squash",
+      "name": "Butternut squash",
+      "fdc_id": 169295,
+      "fdc_description": "Squash, winter, butternut, raw",
+      "category": "vegetable",
+      "per_100g": {
+        "energy_kcal": 45,
+        "protein_g": 1.0,
+        "carbohydrate_g": 11.7,
+        "fat_g": 0.1,
+        "fibre_g": 2.0
+      },
+      "allergens": [],
+      "diet_tags": ["vegan", "vegetarian", "pescatarian", "halal_compatible"],
+      "cost_tier": "low",
+      "unit": null
+    },
+    {
+      "id": "spring_onion",
+      "name": "Spring onion",
+      "fdc_id": 170005,
+      "fdc_description": "Onions, spring or scallions (includes tops and bulb), raw",
+      "category": "vegetable",
+      "per_100g": {
+        "energy_kcal": 32,
+        "protein_g": 1.8,
+        "carbohydrate_g": 7.3,
+        "fat_g": 0.2,
+        "fibre_g": 2.6
+      },
+      "allergens": [],
+      "diet_tags": ["vegan", "vegetarian", "pescatarian", "halal_compatible"],
+      "cost_tier": "low",
+      "unit": null
+    },
+    {
+      "id": "radish",
+      "name": "Radish",
+      "fdc_id": 169276,
+      "fdc_description": "Radishes, raw",
+      "category": "vegetable",
+      "per_100g": {
+        "energy_kcal": 16,
+        "protein_g": 0.7,
+        "carbohydrate_g": 3.4,
+        "fat_g": 0.1,
+        "fibre_g": 1.6
+      },
+      "allergens": [],
+      "diet_tags": ["vegan", "vegetarian", "pescatarian", "halal_compatible"],
+      "cost_tier": "low",
+      "unit": null
+    },
+    {
+      "id": "mixed_vegetables_frozen",
+      "name": "Mixed vegetables, frozen",
+      "fdc_id": 169400,
+      "fdc_description": "Vegetables, mixed, frozen, unprepared",
+      "category": "vegetable",
+      "per_100g": {
+        "energy_kcal": 72,
+        "protein_g": 3.3,
+        "carbohydrate_g": 13.5,
+        "fat_g": 0.5,
+        "fibre_g": 4.0
+      },
+      "allergens": [],
+      "diet_tags": ["vegan", "vegetarian", "pescatarian", "halal_compatible"],
+      "cost_tier": "low",
+      "unit": null
+    },
+    {
+      "id": "olives",
+      "name": "Black olives",
+      "fdc_id": 169094,
+      "fdc_description": "Olives, ripe, canned (small-extra large)",
+      "category": "vegetable",
+      "per_100g": {
+        "energy_kcal": 115,
+        "protein_g": 0.8,
+        "carbohydrate_g": 6.3,
+        "fat_g": 10.7,
+        "fibre_g": 3.2
+      },
+      "allergens": [],
+      "diet_tags": ["vegan", "vegetarian", "pescatarian", "halal_compatible"],
+      "cost_tier": "moderate",
+      "unit": null
+    },
+    {
+      "id": "parsley",
+      "name": "Parsley",
+      "fdc_id": 170416,
+      "fdc_description": "Parsley, fresh",
+      "category": "vegetable",
+      "per_100g": {
+        "energy_kcal": 36,
+        "protein_g": 3.0,
+        "carbohydrate_g": 6.3,
+        "fat_g": 0.8,
+        "fibre_g": 3.3
+      },
+      "allergens": [],
+      "diet_tags": ["vegan", "vegetarian", "pescatarian", "halal_compatible"],
+      "cost_tier": "low",
+      "unit": null
+    },
+    {
+      "id": "coriander_leaves",
+      "name": "Fresh coriander",
+      "fdc_id": 169997,
+      "fdc_description": "Coriander (cilantro) leaves, raw",
+      "category": "vegetable",
+      "per_100g": {
+        "energy_kcal": 23,
+        "protein_g": 2.1,
+        "carbohydrate_g": 3.7,
+        "fat_g": 0.5,
+        "fibre_g": 2.8
+      },
+      "allergens": [],
+      "diet_tags": ["vegan", "vegetarian", "pescatarian", "halal_compatible"],
+      "cost_tier": "low",
+      "unit": null
+    },
+    {
+      "id": "fresh_ginger",
+      "name": "Fresh ginger",
+      "fdc_id": 169231,
+      "fdc_description": "Ginger root, raw",
+      "category": "vegetable",
+      "per_100g": {
+        "energy_kcal": 80,
+        "protein_g": 1.8,
+        "carbohydrate_g": 17.8,
+        "fat_g": 0.8,
+        "fibre_g": 2.0
+      },
+      "allergens": [],
+      "diet_tags": ["vegan", "vegetarian", "pescatarian", "halal_compatible"],
+      "cost_tier": "low",
+      "unit": null
+    },
+    {
+      "id": "avocado",
+      "name": "Avocado",
+      "fdc_id": 171705,
+      "fdc_description": "Avocados, raw, all commercial varieties",
+      "category": "fruit",
+      "per_100g": {
+        "energy_kcal": 160,
+        "protein_g": 2.0,
+        "carbohydrate_g": 8.5,
+        "fat_g": 14.7,
+        "fibre_g": 6.7
+      },
+      "allergens": [],
+      "diet_tags": ["vegan", "vegetarian", "pescatarian", "halal_compatible"],
+      "cost_tier": "moderate",
+      "unit": {
+        "name": "avocado",
+        "grams": 136
+      }
+    },
+    {
+      "id": "banana",
+      "name": "Banana",
+      "fdc_id": 173944,
+      "fdc_description": "Bananas, raw",
+      "category": "fruit",
+      "per_100g": {
+        "energy_kcal": 89,
+        "protein_g": 1.1,
+        "carbohydrate_g": 22.8,
+        "fat_g": 0.3,
+        "fibre_g": 2.6
+      },
+      "allergens": [],
+      "diet_tags": ["vegan", "vegetarian", "pescatarian", "halal_compatible"],
+      "cost_tier": "low",
+      "unit": {
+        "name": "banana",
+        "grams": 118
+      }
+    },
+    {
+      "id": "apple",
+      "name": "Apple",
+      "fdc_id": 171688,
+      "fdc_description": "Apples, raw, with skin",
+      "category": "fruit",
+      "per_100g": {
+        "energy_kcal": 52,
+        "protein_g": 0.3,
+        "carbohydrate_g": 13.8,
+        "fat_g": 0.2,
+        "fibre_g": 2.4
+      },
+      "allergens": [],
+      "diet_tags": ["vegan", "vegetarian", "pescatarian", "halal_compatible"],
+      "cost_tier": "low",
+      "unit": {
+        "name": "apple",
+        "grams": 182
+      }
+    },
+    {
+      "id": "orange",
+      "name": "Orange",
+      "fdc_id": 169097,
+      "fdc_description": "Oranges, raw, all commercial varieties",
+      "category": "fruit",
+      "per_100g": {
+        "energy_kcal": 47,
+        "protein_g": 0.9,
+        "carbohydrate_g": 11.8,
+        "fat_g": 0.1,
+        "fibre_g": 2.4
+      },
+      "allergens": [],
+      "diet_tags": ["vegan", "vegetarian", "pescatarian", "halal_compatible"],
+      "cost_tier": "low",
+      "unit": {
+        "name": "orange",
+        "grams": 131
+      }
+    },
+    {
+      "id": "blueberries",
+      "name": "Blueberries",
+      "fdc_id": 171711,
+      "fdc_description": "Blueberries, raw",
+      "category": "fruit",
+      "per_100g": {
+        "energy_kcal": 57,
+        "protein_g": 0.7,
+        "carbohydrate_g": 14.5,
+        "fat_g": 0.3,
+        "fibre_g": 2.4
+      },
+      "allergens": [],
+      "diet_tags": ["vegan", "vegetarian", "pescatarian", "halal_compatible"],
+      "cost_tier": "moderate",
+      "unit": null
+    },
+    {
+      "id": "strawberries",
+      "name": "Strawberries",
+      "fdc_id": 167762,
+      "fdc_description": "Strawberries, raw",
+      "category": "fruit",
+      "per_100g": {
+        "energy_kcal": 32,
+        "protein_g": 0.7,
+        "carbohydrate_g": 7.7,
+        "fat_g": 0.3,
+        "fibre_g": 2.0
+      },
+      "allergens": [],
+      "diet_tags": ["vegan", "vegetarian", "pescatarian", "halal_compatible"],
+      "cost_tier": "moderate",
+      "unit": null
+    },
+    {
+      "id": "raspberries",
+      "name": "Raspberries",
+      "fdc_id": 167755,
+      "fdc_description": "Raspberries, raw",
+      "category": "fruit",
+      "per_100g": {
+        "energy_kcal": 52,
+        "protein_g": 1.2,
+        "carbohydrate_g": 11.9,
+        "fat_g": 0.7,
+        "fibre_g": 6.5
+      },
+      "allergens": [],
+      "diet_tags": ["vegan", "vegetarian", "pescatarian", "halal_compatible"],
+      "cost_tier": "high",
+      "unit": null
+    },
+    {
+      "id": "pear",
+      "name": "Pear",
+      "fdc_id": 169118,
+      "fdc_description": "Pears, raw",
+      "category": "fruit",
+      "per_100g": {
+        "energy_kcal": 57,
+        "protein_g": 0.4,
+        "carbohydrate_g": 15.2,
+        "fat_g": 0.1,
+        "fibre_g": 3.1
+      },
+      "allergens": [],
+      "diet_tags": ["vegan", "vegetarian", "pescatarian", "halal_compatible"],
+      "cost_tier": "low",
+      "unit": {
+        "name": "pear",
+        "grams": 178
+      }
+    },
+    {
+      "id": "mango",
+      "name": "Mango",
+      "fdc_id": 169910,
+      "fdc_description": "Mangos, raw",
+      "category": "fruit",
+      "per_100g": {
+        "energy_kcal": 60,
+        "protein_g": 0.8,
+        "carbohydrate_g": 15.0,
+        "fat_g": 0.4,
+        "fibre_g": 1.6
+      },
+      "allergens": [],
+      "diet_tags": ["vegan", "vegetarian", "pescatarian", "halal_compatible"],
+      "cost_tier": "moderate",
+      "unit": null
+    },
+    {
+      "id": "pineapple",
+      "name": "Pineapple",
+      "fdc_id": 169124,
+      "fdc_description": "Pineapple, raw, all varieties",
+      "category": "fruit",
+      "per_100g": {
+        "energy_kcal": 50,
+        "protein_g": 0.5,
+        "carbohydrate_g": 13.1,
+        "fat_g": 0.1,
+        "fibre_g": 1.4
+      },
+      "allergens": [],
+      "diet_tags": ["vegan", "vegetarian", "pescatarian", "halal_compatible"],
+      "cost_tier": "low",
+      "unit": null
+    },
+    {
+      "id": "kiwi",
+      "name": "Kiwi fruit",
+      "fdc_id": 168153,
+      "fdc_description": "Kiwifruit, green, raw",
+      "category": "fruit",
+      "per_100g": {
+        "energy_kcal": 61,
+        "protein_g": 1.1,
+        "carbohydrate_g": 14.7,
+        "fat_g": 0.5,
+        "fibre_g": 3.0
+      },
+      "allergens": [],
+      "diet_tags": ["vegan", "vegetarian", "pescatarian", "halal_compatible"],
+      "cost_tier": "low",
+      "unit": {
+        "name": "kiwi",
+        "grams": 69
+      }
+    },
+    {
+      "id": "grapes",
+      "name": "Grapes",
+      "fdc_id": 174683,
+      "fdc_description": "Grapes, red or green (European type, such as Thompson seedless), raw",
+      "category": "fruit",
+      "per_100g": {
+        "energy_kcal": 69,
+        "protein_g": 0.7,
+        "carbohydrate_g": 18.1,
+        "fat_g": 0.2,
+        "fibre_g": 0.9
+      },
+      "allergens": [],
+      "diet_tags": ["vegan", "vegetarian", "pescatarian", "halal_compatible"],
+      "cost_tier": "moderate",
+      "unit": null
+    },
+    {
+      "id": "watermelon",
+      "name": "Watermelon",
+      "fdc_id": 167765,
+      "fdc_description": "Watermelon, raw",
+      "category": "fruit",
+      "per_100g": {
+        "energy_kcal": 30,
+        "protein_g": 0.6,
+        "carbohydrate_g": 7.6,
+        "fat_g": 0.2,
+        "fibre_g": 0.4
+      },
+      "allergens": [],
+      "diet_tags": ["vegan", "vegetarian", "pescatarian", "halal_compatible"],
+      "cost_tier": "low",
+      "unit": null
+    },
+    {
+      "id": "peach",
+      "name": "Peach",
+      "fdc_id": 169928,
+      "fdc_description": "Peaches, yellow, raw",
+      "category": "fruit",
+      "per_100g": {
+        "energy_kcal": 39,
+        "protein_g": 0.9,
+        "carbohydrate_g": 9.5,
+        "fat_g": 0.3,
+        "fibre_g": 1.5
+      },
+      "allergens": [],
+      "diet_tags": ["vegan", "vegetarian", "pescatarian", "halal_compatible"],
+      "cost_tier": "low",
+      "unit": {
+        "name": "peach",
+        "grams": 150
+      }
+    },
+    {
+      "id": "lemon_juice",
+      "name": "Lemon juice",
+      "fdc_id": 167747,
+      "fdc_description": "Lemon juice, raw",
+      "category": "fruit",
+      "per_100g": {
+        "energy_kcal": 22,
+        "protein_g": 0.4,
+        "carbohydrate_g": 6.9,
+        "fat_g": 0.2,
+        "fibre_g": 0.3
+      },
+      "allergens": [],
+      "diet_tags": ["vegan", "vegetarian", "pescatarian", "halal_compatible"],
+      "cost_tier": "low",
+      "unit": null
+    },
+    {
+      "id": "raisins",
+      "name": "Raisins",
+      "fdc_id": 168165,
+      "fdc_description": "Raisins, seedless",
+      "category": "fruit",
+      "per_100g": {
+        "energy_kcal": 299,
+        "protein_g": 3.1,
+        "carbohydrate_g": 79.2,
+        "fat_g": 0.5,
+        "fibre_g": 3.7
+      },
+      "allergens": [],
+      "diet_tags": ["vegan", "vegetarian", "pescatarian", "halal_compatible"],
+      "cost_tier": "low",
+      "unit": null
+    },
+    {
+      "id": "dates",
+      "name": "Dates, Medjool",
+      "fdc_id": 168191,
+      "fdc_description": "Dates, medjool",
+      "category": "fruit",
+      "per_100g": {
+        "energy_kcal": 277,
+        "protein_g": 1.8,
+        "carbohydrate_g": 75.0,
+        "fat_g": 0.2,
+        "fibre_g": 6.7
+      },
+      "allergens": [],
+      "diet_tags": ["vegan", "vegetarian", "pescatarian", "halal_compatible"],
+      "cost_tier": "moderate",
+      "unit": {
+        "name": "date",
+        "grams": 24
+      }
+    },
+    {
+      "id": "dried_apricots",
+      "name": "Dried apricots",
+      "fdc_id": 173941,
+      "fdc_description": "Apricots, dried, sulfured, uncooked",
+      "category": "fruit",
+      "per_100g": {
+        "energy_kcal": 241,
+        "protein_g": 3.4,
+        "carbohydrate_g": 62.6,
+        "fat_g": 0.5,
+        "fibre_g": 7.3
+      },
+      "allergens": ["sulphites"],
+      "diet_tags": ["vegan", "vegetarian", "pescatarian", "halal_compatible"],
+      "cost_tier": "moderate",
+      "unit": null
+    },
+    {
+      "id": "frozen_strawberries",
+      "name": "Strawberries, frozen",
+      "fdc_id": 171723,
+      "fdc_description": "Strawberries, frozen, unsweetened",
+      "category": "fruit",
+      "per_100g": {
+        "energy_kcal": 35,
+        "protein_g": 0.4,
+        "carbohydrate_g": 9.1,
+        "fat_g": 0.1,
+        "fibre_g": 2.1
+      },
+      "allergens": [],
+      "diet_tags": ["vegan", "vegetarian", "pescatarian", "halal_compatible"],
+      "cost_tier": "low",
+      "unit": null
+    },
+    {
+      "id": "almonds",
+      "name": "Almonds",
+      "fdc_id": 170567,
+      "fdc_description": "Nuts, almonds",
+      "category": "nut_seed",
+      "per_100g": {
+        "energy_kcal": 579,
+        "protein_g": 21.2,
+        "carbohydrate_g": 21.6,
+        "fat_g": 49.9,
+        "fibre_g": 12.5
+      },
+      "allergens": ["tree_nuts"],
+      "diet_tags": ["vegan", "vegetarian", "pescatarian", "halal_compatible"],
+      "cost_tier": "high",
+      "unit": null
+    },
+    {
+      "id": "walnuts",
+      "name": "Walnuts",
+      "fdc_id": 170187,
+      "fdc_description": "Nuts, walnuts, english",
+      "category": "nut_seed",
+      "per_100g": {
+        "energy_kcal": 654,
+        "protein_g": 15.2,
+        "carbohydrate_g": 13.7,
+        "fat_g": 65.2,
+        "fibre_g": 6.7
+      },
+      "allergens": ["tree_nuts"],
+      "diet_tags": ["vegan", "vegetarian", "pescatarian", "halal_compatible"],
+      "cost_tier": "high",
+      "unit": null
+    },
+    {
+      "id": "cashews",
+      "name": "Cashew nuts",
+      "fdc_id": 170162,
+      "fdc_description": "Nuts, cashew nuts, raw",
+      "category": "nut_seed",
+      "per_100g": {
+        "energy_kcal": 553,
+        "protein_g": 18.2,
+        "carbohydrate_g": 30.2,
+        "fat_g": 43.9,
+        "fibre_g": 3.3
+      },
+      "allergens": ["tree_nuts"],
+      "diet_tags": ["vegan", "vegetarian", "pescatarian", "halal_compatible"],
+      "cost_tier": "high",
+      "unit": null
+    },
+    {
+      "id": "hazelnuts",
+      "name": "Hazelnuts",
+      "fdc_id": 170581,
+      "fdc_description": "Nuts, hazelnuts or filberts",
+      "category": "nut_seed",
+      "per_100g": {
+        "energy_kcal": 628,
+        "protein_g": 15.0,
+        "carbohydrate_g": 16.7,
+        "fat_g": 60.8,
+        "fibre_g": 9.7
+      },
+      "allergens": ["tree_nuts"],
+      "diet_tags": ["vegan", "vegetarian", "pescatarian", "halal_compatible"],
+      "cost_tier": "high",
+      "unit": null
+    },
+    {
+      "id": "almond_butter",
+      "name": "Almond butter",
+      "fdc_id": 168588,
+      "fdc_description": "Nuts, almond butter, plain, without salt added",
+      "category": "nut_seed",
+      "per_100g": {
+        "energy_kcal": 614,
+        "protein_g": 21.0,
+        "carbohydrate_g": 18.8,
+        "fat_g": 55.5,
+        "fibre_g": 10.3
+      },
+      "allergens": ["tree_nuts"],
+      "diet_tags": ["vegan", "vegetarian", "pescatarian", "halal_compatible"],
+      "cost_tier": "high",
+      "unit": null
+    },
+    {
+      "id": "sunflower_seeds",
+      "name": "Sunflower seeds",
+      "fdc_id": 170562,
+      "fdc_description": "Seeds, sunflower seed kernels, dried",
+      "category": "nut_seed",
+      "per_100g": {
+        "energy_kcal": 584,
+        "protein_g": 20.8,
+        "carbohydrate_g": 20.0,
+        "fat_g": 51.5,
+        "fibre_g": 8.6
+      },
+      "allergens": [],
+      "diet_tags": ["vegan", "vegetarian", "pescatarian", "halal_compatible"],
+      "cost_tier": "low",
+      "unit": null
+    },
+    {
+      "id": "pumpkin_seeds",
+      "name": "Pumpkin seeds",
+      "fdc_id": 170556,
+      "fdc_description": "Seeds, pumpkin and squash seed kernels, dried",
+      "category": "nut_seed",
+      "per_100g": {
+        "energy_kcal": 559,
+        "protein_g": 30.2,
+        "carbohydrate_g": 10.7,
+        "fat_g": 49.1,
+        "fibre_g": 6.0
+      },
+      "allergens": [],
+      "diet_tags": ["vegan", "vegetarian", "pescatarian", "halal_compatible"],
+      "cost_tier": "moderate",
+      "unit": null
+    },
+    {
+      "id": "chia_seeds",
+      "name": "Chia seeds",
+      "fdc_id": 170554,
+      "fdc_description": "Seeds, chia seeds, dried",
+      "category": "nut_seed",
+      "per_100g": {
+        "energy_kcal": 486,
+        "protein_g": 16.5,
+        "carbohydrate_g": 42.1,
+        "fat_g": 30.7,
+        "fibre_g": 34.4
+      },
+      "allergens": [],
+      "diet_tags": ["vegan", "vegetarian", "pescatarian", "halal_compatible"],
+      "cost_tier": "moderate",
+      "unit": null
+    },
+    {
+      "id": "flaxseed",
+      "name": "Linseed (flaxseed)",
+      "fdc_id": 169414,
+      "fdc_description": "Seeds, flaxseed",
+      "category": "nut_seed",
+      "per_100g": {
+        "energy_kcal": 534,
+        "protein_g": 18.3,
+        "carbohydrate_g": 28.9,
+        "fat_g": 42.2,
+        "fibre_g": 27.3
+      },
+      "allergens": [],
+      "diet_tags": ["vegan", "vegetarian", "pescatarian", "halal_compatible"],
+      "cost_tier": "low",
+      "unit": null
+    },
+    {
+      "id": "sesame_seeds",
+      "name": "Sesame seeds",
+      "fdc_id": 170150,
+      "fdc_description": "Seeds, sesame seeds, whole, dried",
+      "category": "nut_seed",
+      "per_100g": {
+        "energy_kcal": 573,
+        "protein_g": 17.7,
+        "carbohydrate_g": 23.5,
+        "fat_g": 49.7,
+        "fibre_g": 11.8
+      },
+      "allergens": ["sesame"],
+      "diet_tags": ["vegan", "vegetarian", "pescatarian", "halal_compatible"],
+      "cost_tier": "low",
+      "unit": null
+    },
+    {
+      "id": "tahini",
+      "name": "Tahini",
+      "fdc_id": 168604,
+      "fdc_description": "Seeds, sesame butter, tahini, from roasted and toasted kernels (most common type)",
+      "category": "nut_seed",
+      "per_100g": {
+        "energy_kcal": 595,
+        "protein_g": 17.0,
+        "carbohydrate_g": 21.2,
+        "fat_g": 53.8,
+        "fibre_g": 9.3
+      },
+      "allergens": ["sesame"],
+      "diet_tags": ["vegan", "vegetarian", "pescatarian", "halal_compatible"],
+      "cost_tier": "moderate",
+      "unit": null
+    },
+    {
+      "id": "olive_oil",
+      "name": "Olive oil",
+      "fdc_id": 171413,
+      "fdc_description": "Oil, olive, salad or cooking",
+      "category": "fat_oil",
+      "per_100g": {
+        "energy_kcal": 884,
+        "protein_g": 0.0,
+        "carbohydrate_g": 0.0,
+        "fat_g": 100.0,
+        "fibre_g": 0.0
+      },
+      "allergens": [],
+      "diet_tags": ["vegan", "vegetarian", "pescatarian", "halal_compatible"],
+      "cost_tier": "moderate",
+      "unit": null
+    },
+    {
+      "id": "rapeseed_oil",
+      "name": "Rapeseed (canola) oil",
+      "fdc_id": 172336,
+      "fdc_description": "Oil, canola",
+      "category": "fat_oil",
+      "per_100g": {
+        "energy_kcal": 884,
+        "protein_g": 0.0,
+        "carbohydrate_g": 0.0,
+        "fat_g": 100.0,
+        "fibre_g": 0.0
+      },
+      "allergens": [],
+      "diet_tags": ["vegan", "vegetarian", "pescatarian", "halal_compatible"],
+      "cost_tier": "low",
+      "unit": null
+    },
+    {
+      "id": "sunflower_oil",
+      "name": "Sunflower oil",
+      "fdc_id": 172342,
+      "fdc_description": "Oil, sunflower, linoleic, (approx. 65%)",
+      "category": "fat_oil",
+      "per_100g": {
+        "energy_kcal": 884,
+        "protein_g": 0.0,
+        "carbohydrate_g": 0.0,
+        "fat_g": 100.0,
+        "fibre_g": 0.0
+      },
+      "allergens": [],
+      "diet_tags": ["vegan", "vegetarian", "pescatarian", "halal_compatible"],
+      "cost_tier": "low",
+      "unit": null
+    },
+    {
+      "id": "butter",
+      "name": "Butter",
+      "fdc_id": 173410,
+      "fdc_description": "Butter, salted",
+      "category": "fat_oil",
+      "per_100g": {
+        "energy_kcal": 717,
+        "protein_g": 0.9,
+        "carbohydrate_g": 0.1,
+        "fat_g": 81.1,
+        "fibre_g": 0.0
+      },
+      "allergens": ["milk"],
+      "diet_tags": ["vegetarian", "pescatarian", "halal_compatible"],
+      "cost_tier": "moderate",
+      "unit": null
+    },
+    {
+      "id": "soy_sauce",
+      "name": "Soy sauce",
+      "fdc_id": 174278,
+      "fdc_description": "Soy sauce made from soy and wheat (shoyu)",
+      "category": "condiment",
+      "per_100g": {
+        "energy_kcal": 53,
+        "protein_g": 8.1,
+        "carbohydrate_g": 4.9,
+        "fat_g": 0.6,
+        "fibre_g": 0.8
+      },
+      "allergens": ["soy", "gluten"],
+      "diet_tags": ["vegan", "vegetarian", "pescatarian", "halal_compatible"],
+      "cost_tier": "low",
+      "unit": null
+    },
+    {
+      "id": "mustard",
+      "name": "Mustard",
+      "fdc_id": 172234,
+      "fdc_description": "Mustard, prepared, yellow",
+      "category": "condiment",
+      "per_100g": {
+        "energy_kcal": 60,
+        "protein_g": 3.7,
+        "carbohydrate_g": 5.8,
+        "fat_g": 3.3,
+        "fibre_g": 4.0
+      },
+      "allergens": ["mustard"],
+      "diet_tags": ["vegan", "vegetarian", "pescatarian", "halal_compatible"],
+      "cost_tier": "low",
+      "unit": null
+    },
+    {
+      "id": "cider_vinegar",
+      "name": "Cider vinegar",
+      "fdc_id": 173469,
+      "fdc_description": "Vinegar, cider",
+      "category": "condiment",
+      "per_100g": {
+        "energy_kcal": 21,
+        "protein_g": 0.0,
+        "carbohydrate_g": 0.9,
+        "fat_g": 0.0,
+        "fibre_g": 0.0
+      },
+      "allergens": [],
+      "diet_tags": ["vegan", "vegetarian", "pescatarian", "halal_compatible"],
+      "cost_tier": "low",
+      "unit": null
+    },
+    {
+      "id": "curry_powder",
+      "name": "Curry powder",
+      "fdc_id": 170924,
+      "fdc_description": "Spices, curry powder",
+      "category": "condiment",
+      "per_100g": {
+        "energy_kcal": 325,
+        "protein_g": 14.3,
+        "carbohydrate_g": 55.8,
+        "fat_g": 14.0,
+        "fibre_g": 53.2
+      },
+      "allergens": [],
+      "diet_tags": ["vegan", "vegetarian", "pescatarian", "halal_compatible"],
+      "cost_tier": "low",
+      "unit": null
+    },
+    {
+      "id": "ground_cumin",
+      "name": "Ground cumin",
+      "fdc_id": 170923,
+      "fdc_description": "Spices, cumin seed",
+      "category": "condiment",
+      "per_100g": {
+        "energy_kcal": 375,
+        "protein_g": 17.8,
+        "carbohydrate_g": 44.2,
+        "fat_g": 22.3,
+        "fibre_g": 10.5
+      },
+      "allergens": [],
+      "diet_tags": ["vegan", "vegetarian", "pescatarian", "halal_compatible"],
+      "cost_tier": "low",
+      "unit": null
+    },
+    {
+      "id": "paprika",
+      "name": "Paprika",
+      "fdc_id": 171329,
+      "fdc_description": "Spices, paprika",
+      "category": "condiment",
+      "per_100g": {
+        "energy_kcal": 282,
+        "protein_g": 14.1,
+        "carbohydrate_g": 54.0,
+        "fat_g": 12.9,
+        "fibre_g": 34.9
+      },
+      "allergens": [],
+      "diet_tags": ["vegan", "vegetarian", "pescatarian", "halal_compatible"],
+      "cost_tier": "low",
+      "unit": null
+    },
+    {
+      "id": "ground_cinnamon",
+      "name": "Ground cinnamon",
+      "fdc_id": 171320,
+      "fdc_description": "Spices, cinnamon, ground",
+      "category": "condiment",
+      "per_100g": {
+        "energy_kcal": 247,
+        "protein_g": 4.0,
+        "carbohydrate_g": 80.6,
+        "fat_g": 1.2,
+        "fibre_g": 53.1
+      },
+      "allergens": [],
+      "diet_tags": ["vegan", "vegetarian", "pescatarian", "halal_compatible"],
+      "cost_tier": "low",
+      "unit": null
+    },
+    {
+      "id": "black_pepper",
+      "name": "Black pepper",
+      "fdc_id": 170931,
+      "fdc_description": "Spices, pepper, black",
+      "category": "condiment",
+      "per_100g": {
+        "energy_kcal": 251,
+        "protein_g": 10.4,
+        "carbohydrate_g": 64.0,
+        "fat_g": 3.3,
+        "fibre_g": 25.3
+      },
+      "allergens": [],
+      "diet_tags": ["vegan", "vegetarian", "pescatarian", "halal_compatible"],
+      "cost_tier": "low",
+      "unit": null
+    },
+    {
+      "id": "dried_oregano",
+      "name": "Dried oregano",
+      "fdc_id": 171328,
+      "fdc_description": "Spices, oregano, dried",
+      "category": "condiment",
+      "per_100g": {
+        "energy_kcal": 265,
+        "protein_g": 9.0,
+        "carbohydrate_g": 68.9,
+        "fat_g": 4.3,
+        "fibre_g": 42.5
+      },
+      "allergens": [],
+      "diet_tags": ["vegan", "vegetarian", "pescatarian", "halal_compatible"],
+      "cost_tier": "low",
+      "unit": null
+    },
+    {
+      "id": "salt",
+      "name": "Salt",
+      "fdc_id": 173468,
+      "fdc_description": "Salt, table",
+      "category": "condiment",
+      "per_100g": {
+        "energy_kcal": 0,
+        "protein_g": 0.0,
+        "carbohydrate_g": 0.0,
+        "fat_g": 0.0,
+        "fibre_g": 0.0
+      },
+      "allergens": [],
+      "diet_tags": ["vegan", "vegetarian", "pescatarian", "halal_compatible"],
+      "cost_tier": "low",
+      "unit": null
+    },
+    {
+      "id": "honey",
+      "name": "Honey",
+      "fdc_id": 169640,
+      "fdc_description": "Honey",
+      "category": "sweetener",
+      "per_100g": {
+        "energy_kcal": 304,
+        "protein_g": 0.3,
+        "carbohydrate_g": 82.4,
+        "fat_g": 0.0,
+        "fibre_g": 0.2
+      },
+      "allergens": [],
+      "diet_tags": ["vegetarian", "pescatarian", "halal_compatible"],
+      "cost_tier": "moderate",
+      "unit": null
+    },
+    {
+      "id": "maple_syrup",
+      "name": "Maple syrup",
+      "fdc_id": 169661,
+      "fdc_description": "Syrups, maple",
+      "category": "sweetener",
+      "per_100g": {
+        "energy_kcal": 260,
+        "protein_g": 0.0,
+        "carbohydrate_g": 67.0,
+        "fat_g": 0.1,
+        "fibre_g": 0.0
+      },
+      "allergens": [],
+      "diet_tags": ["vegan", "vegetarian", "pescatarian", "halal_compatible"],
+      "cost_tier": "moderate",
+      "unit": null
+    },
+    {
+      "id": "dark_chocolate",
+      "name": "Dark chocolate (70–85 %)",
+      "fdc_id": 170273,
+      "fdc_description": "Chocolate, dark, 70-85% cacao solids",
+      "category": "sweetener",
+      "per_100g": {
+        "energy_kcal": 598,
+        "protein_g": 7.8,
+        "carbohydrate_g": 45.9,
+        "fat_g": 42.6,
+        "fibre_g": 10.9
+      },
+      "allergens": ["milk", "soy"],
+      "diet_tags": ["vegetarian", "pescatarian", "halal_compatible"],
+      "cost_tier": "moderate",
+      "unit": null
+    }
+  ]
+}

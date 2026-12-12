@@ -1,0 +1,54 @@
+{
+  "id": "chicken_veg_stir_fry",
+  "name": "Chicken and vegetable stir-fry with rice",
+  "recipe_version": 1,
+  "meal_slots": ["dinner"],
+  "prep_minutes": 25,
+  "ingredients": [
+    {
+      "ingredient_id": "chicken_thigh",
+      "grams": 140
+    },
+    {
+      "ingredient_id": "white_rice_cooked",
+      "grams": 180
+    },
+    {
+      "ingredient_id": "red_pepper",
+      "grams": 80
+    },
+    {
+      "ingredient_id": "broccoli",
+      "grams": 80
+    },
+    {
+      "ingredient_id": "carrot",
+      "grams": 60
+    },
+    {
+      "ingredient_id": "soy_sauce",
+      "grams": 15
+    },
+    {
+      "ingredient_id": "fresh_ginger",
+      "grams": 3
+    },
+    {
+      "ingredient_id": "garlic",
+      "grams": 4
+    },
+    {
+      "ingredient_id": "rapeseed_oil",
+      "grams": 10
+    },
+    {
+      "ingredient_id": "spring_onion",
+      "grams": 10
+    }
+  ],
+  "steps": [
+    "Stir-fry the sliced chicken in the oil for 6 to 8 minutes until cooked through.",
+    "Add the vegetables, ginger and garlic and cook for 4 minutes.",
+    "Add the soy sauce, top with spring onion and serve with rice."
+  ]
+}

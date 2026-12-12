@@ -1,0 +1,46 @@
+{
+  "id": "veggie_omelette_toast",
+  "name": "Vegetable omelette with wholemeal toast",
+  "recipe_version": 1,
+  "meal_slots": ["breakfast", "lunch"],
+  "prep_minutes": 15,
+  "ingredients": [
+    {
+      "ingredient_id": "egg",
+      "grams": 120
+    },
+    {
+      "ingredient_id": "spinach",
+      "grams": 40
+    },
+    {
+      "ingredient_id": "mushrooms",
+      "grams": 50
+    },
+    {
+      "ingredient_id": "tomato",
+      "grams": 60
+    },
+    {
+      "ingredient_id": "whole_wheat_bread",
+      "grams": 64
+    },
+    {
+      "ingredient_id": "olive_oil",
+      "grams": 5
+    },
+    {
+      "ingredient_id": "black_pepper",
+      "grams": 0.5
+    },
+    {
+      "ingredient_id": "salt",
+      "grams": 1
+    }
+  ],
+  "steps": [
+    "Fry the sliced mushrooms in the oil for 3 minutes, then wilt the spinach.",
+    "Beat the eggs with salt and pepper and pour over the vegetables.",
+    "Cook until set and serve with toast and sliced tomato."
+  ]
+}

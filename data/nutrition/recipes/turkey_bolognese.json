@@ -1,0 +1,46 @@
+{
+  "id": "turkey_bolognese",
+  "name": "Turkey bolognese with pasta",
+  "recipe_version": 1,
+  "meal_slots": ["dinner"],
+  "prep_minutes": 30,
+  "ingredients": [
+    {
+      "ingredient_id": "turkey_mince",
+      "grams": 120
+    },
+    {
+      "ingredient_id": "pasta_cooked",
+      "grams": 200
+    },
+    {
+      "ingredient_id": "canned_tomatoes",
+      "grams": 150
+    },
+    {
+      "ingredient_id": "onion",
+      "grams": 50
+    },
+    {
+      "ingredient_id": "carrot",
+      "grams": 50
+    },
+    {
+      "ingredient_id": "garlic",
+      "grams": 4
+    },
+    {
+      "ingredient_id": "olive_oil",
+      "grams": 8
+    },
+    {
+      "ingredient_id": "parmesan",
+      "grams": 10
+    }
+  ],
+  "steps": [
+    "Soften the onion, carrot and garlic in the oil, then brown the mince.",
+    "Add the tomatoes and simmer for 15 minutes.",
+    "Serve over the pasta with grated parmesan."
+  ]
+}

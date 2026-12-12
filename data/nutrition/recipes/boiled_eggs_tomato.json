@@ -1,0 +1,25 @@
+{
+  "id": "boiled_eggs_tomato",
+  "name": "Boiled eggs with tomato",
+  "recipe_version": 1,
+  "meal_slots": ["snack"],
+  "prep_minutes": 12,
+  "ingredients": [
+    {
+      "ingredient_id": "egg",
+      "grams": 100
+    },
+    {
+      "ingredient_id": "tomato",
+      "grams": 100
+    },
+    {
+      "ingredient_id": "salt",
+      "grams": 0.5
+    }
+  ],
+  "steps": [
+    "Boil the eggs for 8 to 10 minutes, cool and peel.",
+    "Serve with sliced tomato and a pinch of salt."
+  ]
+}

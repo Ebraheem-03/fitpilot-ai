@@ -1,0 +1,18 @@
+{
+  "id": "orange_dark_chocolate",
+  "name": "Orange with dark chocolate",
+  "recipe_version": 1,
+  "meal_slots": ["snack"],
+  "prep_minutes": 1,
+  "ingredients": [
+    {
+      "ingredient_id": "orange",
+      "grams": 130
+    },
+    {
+      "ingredient_id": "dark_chocolate",
+      "grams": 15
+    }
+  ],
+  "steps": ["Peel the orange and serve with the chocolate."]
+}
