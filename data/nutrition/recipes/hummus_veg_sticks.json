@@ -1,0 +1,22 @@
+{
+  "id": "hummus_veg_sticks",
+  "name": "Hummus with carrot and cucumber sticks",
+  "recipe_version": 1,
+  "meal_slots": ["snack"],
+  "prep_minutes": 5,
+  "ingredients": [
+    {
+      "ingredient_id": "hummus",
+      "grams": 60
+    },
+    {
+      "ingredient_id": "carrot",
+      "grams": 100
+    },
+    {
+      "ingredient_id": "cucumber",
+      "grams": 80
+    }
+  ],
+  "steps": ["Cut the carrot and cucumber into sticks and serve with the hummus."]
+}

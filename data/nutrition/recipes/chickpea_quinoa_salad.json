@@ -1,0 +1,50 @@
+{
+  "id": "chickpea_quinoa_salad",
+  "name": "Chickpea and quinoa salad",
+  "recipe_version": 1,
+  "meal_slots": ["lunch", "dinner"],
+  "prep_minutes": 15,
+  "ingredients": [
+    {
+      "ingredient_id": "quinoa_cooked",
+      "grams": 180
+    },
+    {
+      "ingredient_id": "chickpeas_cooked",
+      "grams": 120
+    },
+    {
+      "ingredient_id": "cucumber",
+      "grams": 80
+    },
+    {
+      "ingredient_id": "tomato",
+      "grams": 80
+    },
+    {
+      "ingredient_id": "red_pepper",
+      "grams": 50
+    },
+    {
+      "ingredient_id": "olive_oil",
+      "grams": 10
+    },
+    {
+      "ingredient_id": "lemon_juice",
+      "grams": 10
+    },
+    {
+      "ingredient_id": "parsley",
+      "grams": 5
+    },
+    {
+      "ingredient_id": "salt",
+      "grams": 1
+    }
+  ],
+  "steps": [
+    "Chop the cucumber, tomato, pepper and parsley.",
+    "Toss with the quinoa and chickpeas.",
+    "Dress with olive oil, lemon juice and salt."
+  ]
+}

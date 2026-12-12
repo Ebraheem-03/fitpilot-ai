@@ -43,6 +43,8 @@ class Settings(BaseSettings):
 
     # Security M2: plan generations a member may start per rolling 24 h (replays don't count).
     plan_generations_per_day: int = Field(default=5, ge=1)
+    # FR-08: meal plans a member may generate per rolling 24 h (replays and referrals don't count).
+    nutrition_plans_per_day: int = Field(default=5, ge=1)
 
     @model_validator(mode="after")
     def _fake_provider_only_in_dev(self) -> Self:

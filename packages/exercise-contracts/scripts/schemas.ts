@@ -4,6 +4,14 @@ import { z } from "zod";
 import {
   CUE_RULES,
   ExerciseContract,
+  IngredientTable,
+  MealPlan,
+  MealPlanResource,
+  NutritionGenerateRequest,
+  NutritionGenerateResult,
+  NutritionPreferences,
+  NutritionPreferencesResource,
+  Recipe,
   SessionEvent,
   SessionEventBatch,
   SessionSummary,
@@ -19,6 +27,16 @@ export const GENERATED: Record<string, unknown> = {
   // the LLM's output shape (FR-02) and the stored plan the API returns
   "training-plan.schema.json": z.toJSONSchema(TrainingPlan),
   "training-plan-resource.schema.json": z.toJSONSchema(TrainingPlanResource),
+  // FR-08 (ADR-0013): the approved data, what the member states, the LLM's output shape, the
+  // stored plan and the generate request/result
+  "ingredient-table.schema.json": z.toJSONSchema(IngredientTable),
+  "recipe.schema.json": z.toJSONSchema(Recipe),
+  "nutrition-preferences.schema.json": z.toJSONSchema(NutritionPreferences),
+  "nutrition-preferences-resource.schema.json": z.toJSONSchema(NutritionPreferencesResource),
+  "meal-plan.schema.json": z.toJSONSchema(MealPlan),
+  "meal-plan-resource.schema.json": z.toJSONSchema(MealPlanResource),
+  "nutrition-generate-request.schema.json": z.toJSONSchema(NutritionGenerateRequest),
+  "nutrition-generate-result.schema.json": z.toJSONSchema(NutritionGenerateResult),
   // rule_id -> { exercise_id, measurements }: the API rejects undeclared rules and keys with it
   "cue-rules.json": CUE_RULES,
 };

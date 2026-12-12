@@ -1,0 +1,22 @@
+{
+  "id": "nuts_and_raisins",
+  "name": "Almonds, walnuts and raisins",
+  "recipe_version": 1,
+  "meal_slots": ["snack"],
+  "prep_minutes": 1,
+  "ingredients": [
+    {
+      "ingredient_id": "almonds",
+      "grams": 15
+    },
+    {
+      "ingredient_id": "walnuts",
+      "grams": 10
+    },
+    {
+      "ingredient_id": "raisins",
+      "grams": 20
+    }
+  ],
+  "steps": ["Mix and portion."]
+}

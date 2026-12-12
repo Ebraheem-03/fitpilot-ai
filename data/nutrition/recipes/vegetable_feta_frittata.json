@@ -1,0 +1,38 @@
+{
+  "id": "vegetable_feta_frittata",
+  "name": "Potato, courgette and feta frittata",
+  "recipe_version": 1,
+  "meal_slots": ["lunch", "dinner"],
+  "prep_minutes": 30,
+  "ingredients": [
+    {
+      "ingredient_id": "egg",
+      "grams": 150
+    },
+    {
+      "ingredient_id": "potato",
+      "grams": 150
+    },
+    {
+      "ingredient_id": "courgette",
+      "grams": 80
+    },
+    {
+      "ingredient_id": "red_pepper",
+      "grams": 60
+    },
+    {
+      "ingredient_id": "feta",
+      "grams": 30
+    },
+    {
+      "ingredient_id": "olive_oil",
+      "grams": 8
+    }
+  ],
+  "steps": [
+    "Fry the thinly sliced potato in the oil for 10 minutes, then add the courgette and pepper.",
+    "Pour over the beaten eggs and crumble in the feta.",
+    "Cook gently until set, finishing under the grill."
+  ]
+}

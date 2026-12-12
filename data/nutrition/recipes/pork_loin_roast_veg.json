@@ -1,0 +1,33 @@
+{
+  "id": "pork_loin_roast_veg",
+  "name": "Roast pork loin with vegetables",
+  "recipe_version": 1,
+  "meal_slots": ["dinner"],
+  "prep_minutes": 40,
+  "ingredients": [
+    {
+      "ingredient_id": "pork_loin",
+      "grams": 140
+    },
+    {
+      "ingredient_id": "potato",
+      "grams": 200
+    },
+    {
+      "ingredient_id": "carrot",
+      "grams": 80
+    },
+    {
+      "ingredient_id": "brussels_sprouts",
+      "grams": 100
+    },
+    {
+      "ingredient_id": "olive_oil",
+      "grams": 10
+    }
+  ],
+  "steps": [
+    "Roast the potatoes, carrots and sprouts with the oil at 200 °C for 35 minutes.",
+    "Roast or pan-fry the pork until cooked through (71 °C inside), then rest it for 5 minutes."
+  ]
+}

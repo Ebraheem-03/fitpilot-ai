@@ -1,0 +1,211 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "table_version": {
+      "type": "integer",
+      "exclusiveMinimum": 0,
+      "maximum": 9007199254740991
+    },
+    "values_source": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200
+    },
+    "source_url": {
+      "type": "string",
+      "maxLength": 200,
+      "pattern": "^https:\\/\\/"
+    },
+    "licence": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200
+    },
+    "basis": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 400
+    },
+    "ingredients": {
+      "minItems": 1,
+      "maxItems": 500,
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "maxLength": 64,
+            "pattern": "^[a-z0-9_]+$"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80
+          },
+          "fdc_id": {
+            "type": "integer",
+            "exclusiveMinimum": 0,
+            "maximum": 9007199254740991
+          },
+          "fdc_description": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "category": {
+            "type": "string",
+            "enum": [
+              "grain",
+              "legume",
+              "plant_protein",
+              "dairy",
+              "dairy_alternative",
+              "egg",
+              "poultry",
+              "meat",
+              "fish_seafood",
+              "vegetable",
+              "fruit",
+              "nut_seed",
+              "fat_oil",
+              "condiment",
+              "sweetener"
+            ]
+          },
+          "per_100g": {
+            "type": "object",
+            "properties": {
+              "energy_kcal": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 900
+              },
+              "protein_g": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 100
+              },
+              "carbohydrate_g": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 100
+              },
+              "fat_g": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 100
+              },
+              "fibre_g": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 100
+              }
+            },
+            "required": [
+              "energy_kcal",
+              "protein_g",
+              "carbohydrate_g",
+              "fat_g",
+              "fibre_g"
+            ],
+            "additionalProperties": false
+          },
+          "allergens": {
+            "maxItems": 14,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "gluten",
+                "crustaceans",
+                "eggs",
+                "fish",
+                "peanuts",
+                "soy",
+                "milk",
+                "tree_nuts",
+                "celery",
+                "mustard",
+                "sesame",
+                "sulphites",
+                "lupin",
+                "molluscs"
+              ]
+            }
+          },
+          "diet_tags": {
+            "maxItems": 4,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "vegan",
+                "vegetarian",
+                "pescatarian",
+                "halal_compatible"
+              ]
+            }
+          },
+          "cost_tier": {
+            "type": "string",
+            "enum": [
+              "low",
+              "moderate",
+              "high"
+            ]
+          },
+          "unit": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 32
+                  },
+                  "grams": {
+                    "type": "number",
+                    "exclusiveMinimum": 0
+                  }
+                },
+                "required": [
+                  "name",
+                  "grams"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "fdc_id",
+          "fdc_description",
+          "category",
+          "per_100g",
+          "allergens",
+          "diet_tags",
+          "cost_tier",
+          "unit"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "table_version",
+    "values_source",
+    "source_url",
+    "licence",
+    "basis",
+    "ingredients"
+  ],
+  "additionalProperties": false
+}

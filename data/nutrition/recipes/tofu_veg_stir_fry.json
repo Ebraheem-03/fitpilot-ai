@@ -1,0 +1,50 @@
+{
+  "id": "tofu_veg_stir_fry",
+  "name": "Tofu and vegetable stir-fry with brown rice",
+  "recipe_version": 1,
+  "meal_slots": ["dinner"],
+  "prep_minutes": 25,
+  "ingredients": [
+    {
+      "ingredient_id": "tofu_firm",
+      "grams": 160
+    },
+    {
+      "ingredient_id": "brown_rice_cooked",
+      "grams": 180
+    },
+    {
+      "ingredient_id": "broccoli",
+      "grams": 80
+    },
+    {
+      "ingredient_id": "red_pepper",
+      "grams": 60
+    },
+    {
+      "ingredient_id": "mushrooms",
+      "grams": 60
+    },
+    {
+      "ingredient_id": "soy_sauce",
+      "grams": 12
+    },
+    {
+      "ingredient_id": "rapeseed_oil",
+      "grams": 8
+    },
+    {
+      "ingredient_id": "garlic",
+      "grams": 3
+    },
+    {
+      "ingredient_id": "fresh_ginger",
+      "grams": 3
+    }
+  ],
+  "steps": [
+    "Fry the cubed tofu in the oil until golden, then set aside.",
+    "Stir-fry the vegetables, garlic and ginger for 4 minutes.",
+    "Return the tofu, add the soy sauce and serve with rice."
+  ]
+}

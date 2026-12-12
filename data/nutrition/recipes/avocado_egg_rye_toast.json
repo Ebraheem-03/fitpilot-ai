@@ -1,0 +1,34 @@
+{
+  "id": "avocado_egg_rye_toast",
+  "name": "Avocado and egg on rye",
+  "recipe_version": 1,
+  "meal_slots": ["breakfast"],
+  "prep_minutes": 10,
+  "ingredients": [
+    {
+      "ingredient_id": "rye_bread",
+      "grams": 64
+    },
+    {
+      "ingredient_id": "avocado",
+      "grams": 70
+    },
+    {
+      "ingredient_id": "egg",
+      "grams": 100
+    },
+    {
+      "ingredient_id": "lemon_juice",
+      "grams": 5
+    },
+    {
+      "ingredient_id": "black_pepper",
+      "grams": 0.5
+    }
+  ],
+  "steps": [
+    "Boil or poach the eggs.",
+    "Mash the avocado with lemon juice and pepper.",
+    "Spread on toasted rye and top with the eggs."
+  ]
+}

@@ -1,0 +1,22 @@
+{
+  "id": "cottage_cheese_pineapple",
+  "name": "Cottage cheese with pineapple and linseed",
+  "recipe_version": 1,
+  "meal_slots": ["breakfast", "snack"],
+  "prep_minutes": 5,
+  "ingredients": [
+    {
+      "ingredient_id": "cottage_cheese",
+      "grams": 200
+    },
+    {
+      "ingredient_id": "pineapple",
+      "grams": 120
+    },
+    {
+      "ingredient_id": "flaxseed",
+      "grams": 10
+    }
+  ],
+  "steps": ["Spoon the cottage cheese into a bowl.", "Top with pineapple pieces and linseed."]
+}

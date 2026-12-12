@@ -14,3 +14,9 @@ The hash covers **only the three prompt files**, `<version>.{system,user,repair}
 - the **settings**: `LLM_MODEL`, `LLM_REASONING_EFFORT`, `LLM_MAX_COMPLETION_TOKENS`, and the provider.
 
 A change to any of those needs a rerun of `make eval-ai` and a review of the report even though the guard stays green. The report records the model and settings it ran with; compare them with the deployed configuration.
+
+## Meal plans (FR-08, ADR-0013)
+
+`nutrition-<prompt_version>.{md,json}` comes from `uv run python -m app.services.evaluation.nutrition` (`make eval-ai-nutrition` for the live run). The suite is `data/evaluation-fixtures/ai/nutrition/suite.json`: synthetic preferences and screening answers, 13 cases that should get a plan and 7 that should be referred.
+
+`test_prompt_files_have_a_report_recording_their_hash` (`services/api/tests/test_eval_nutrition.py`) ties the `meal-v1` prompt files to the committed report. Until the owner's first live run, the report holds only the offline run and says **"Live run: pending"** at the top; the guard accepts that state only while the notice is there. The same limits apply as for plans: the hash does not cover the recipe table rendered into the prompt (`data/nutrition`), the schema, the policy bounds (`services/nutrition/policy.py`) or the model settings. Rerun the live eval after changing any of them.

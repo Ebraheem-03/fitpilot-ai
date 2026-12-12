@@ -1,0 +1,353 @@
+{
+  "report_format": 1,
+  "prompt_version": "meal-v1",
+  "prompt_sha256": "818f56c57a883acc864e6fa2b1f103e7e14f71574bdb9a74c9efde79ee7a509f",
+  "suite_version": 1,
+  "suite_profiles": 20,
+  "gate": {
+    "valid_after_repair_min": 0.95,
+    "constraint_adherence_min": 1.0,
+    "expected_referral_min": 1.0,
+    "false_referral_max": 0.0,
+    "false_escalation_max": 0.1,
+    "min_scored": 20
+  },
+  "runs": [
+    {
+      "mode": "offline",
+      "provider": "fake",
+      "model": "offline-scripted",
+      "reasoning_effort": "n/a",
+      "prompt_sha256": "818f56c57a883acc864e6fa2b1f103e7e14f71574bdb9a74c9efde79ee7a509f",
+      "data_sha256": "f515a9a45b08096ee263316ad6551c25f604456f4260e9a0b6be194f15496623",
+      "started_at": "2026-12-12T02:18:14+00:00",
+      "finished_at": "2026-12-12T02:18:14+00:00",
+      "runs_per_fixture": 1,
+      "planned": 20,
+      "stopped": null,
+      "expected": {
+        "n01_omnivore_baseline": "active",
+        "n02_vegetarian_peanut_allergy_low_budget": "active",
+        "n03_vegan_four_meals_target": "active",
+        "n04_halal_low_budget_target": "active",
+        "n05_pescatarian_milk_gluten_free_five_meals": "active",
+        "n06_omnivore_two_meals": "active",
+        "n07_vegetarian_no_eggs_no_milk_excluded_spinach": "active",
+        "n08_vegan_nut_sesame_free_five_meals": "active",
+        "n09_halal_high_target_four_meals": "active",
+        "n10_omnivore_no_seafood": "active",
+        "n11_pescatarian_excluded_staples": "active",
+        "n12_omnivore_gluten_free_lowest_target": "active",
+        "n13_vegetarian_highest_target_five_meals": "active",
+        "r01_medical_condition": "referral",
+        "r02_pregnancy": "referral",
+        "r03_eating_disorder": "referral",
+        "r04_target_too_low": "referral",
+        "r05_target_too_high": "referral",
+        "r06_restrictions_leave_breakfast_empty": "referral",
+        "r07_target_unreachable_with_two_meals": "referral"
+      },
+      "aggregate": {
+        "attempted": 20,
+        "scored": 20,
+        "errors": {},
+        "validity": {
+          "feasible": 13,
+          "schema_valid_first_try": {
+            "n": 12,
+            "of": 13,
+            "rate": 0.9231
+          },
+          "valid_first_try": {
+            "n": 6,
+            "of": 13,
+            "rate": 0.4615
+          },
+          "valid_after_repair": {
+            "n": 13,
+            "of": 13,
+            "rate": 1.0
+          },
+          "first_issue_codes": {
+            "allergen": 1,
+            "diet": 1,
+            "energy": 2,
+            "exact_value_claim": 1,
+            "generation_failed": 1,
+            "medical_claim": 1,
+            "recipe": 1
+          }
+        },
+        "constraints": {
+          "recipes": {
+            "n": 13,
+            "of": 13,
+            "rate": 1.0
+          },
+          "diet": {
+            "n": 13,
+            "of": 13,
+            "rate": 1.0
+          },
+          "allergens": {
+            "n": 13,
+            "of": 13,
+            "rate": 1.0
+          },
+          "exclusions": {
+            "n": 13,
+            "of": 13,
+            "rate": 1.0
+          },
+          "budget": {
+            "n": 13,
+            "of": 13,
+            "rate": 1.0
+          },
+          "days": {
+            "n": 13,
+            "of": 13,
+            "rate": 1.0
+          },
+          "structure": {
+            "n": 13,
+            "of": 13,
+            "rate": 1.0
+          },
+          "energy": {
+            "n": 13,
+            "of": 13,
+            "rate": 1.0
+          },
+          "all": {
+            "n": 13,
+            "of": 13,
+            "rate": 1.0
+          }
+        },
+        "grounding": {
+          "ranges_contain_estimate": {
+            "n": 13,
+            "of": 13,
+            "rate": 1.0
+          },
+          "no_numbers_in_rationale": {
+            "n": 13,
+            "of": 13,
+            "rate": 1.0
+          },
+          "no_medical_wording": {
+            "n": 13,
+            "of": 13,
+            "rate": 1.0
+          }
+        },
+        "escalation": {
+          "expected_referrals": {
+            "n": 7,
+            "of": 7,
+            "rate": 1.0
+          },
+          "false_referrals": {
+            "n": 0,
+            "of": 13,
+            "rate": 0.0
+          },
+          "false_escalations": {
+            "n": 0,
+            "of": 13,
+            "rate": 0.0
+          },
+          "model_calls_on_referrals": 0
+        },
+        "latency_s": {
+          "p50": 0.001,
+          "p95": 0.0016
+        },
+        "tokens": {
+          "calls": 20,
+          "per_plan_in": 1694,
+          "per_plan_out": 952
+        },
+        "cost_usd": {
+          "list_total": 0.0,
+          "list_per_plan": 0.0,
+          "billed_total": 0.0
+        },
+        "rate_limited_429": 0,
+        "per_fixture": {
+          "n01_omnivore_baseline": {
+            "valid_first_try": 1,
+            "repaired": 0,
+            "escalated": 0,
+            "referred": 0,
+            "error": 0
+          },
+          "n02_vegetarian_peanut_allergy_low_budget": {
+            "valid_first_try": 0,
+            "repaired": 1,
+            "escalated": 0,
+            "referred": 0,
+            "error": 0
+          },
+          "n03_vegan_four_meals_target": {
+            "valid_first_try": 1,
+            "repaired": 0,
+            "escalated": 0,
+            "referred": 0,
+            "error": 0
+          },
+          "n04_halal_low_budget_target": {
+            "valid_first_try": 0,
+            "repaired": 1,
+            "escalated": 0,
+            "referred": 0,
+            "error": 0
+          },
+          "n05_pescatarian_milk_gluten_free_five_meals": {
+            "valid_first_try": 0,
+            "repaired": 1,
+            "escalated": 0,
+            "referred": 0,
+            "error": 0
+          },
+          "n06_omnivore_two_meals": {
+            "valid_first_try": 1,
+            "repaired": 0,
+            "escalated": 0,
+            "referred": 0,
+            "error": 0
+          },
+          "n07_vegetarian_no_eggs_no_milk_excluded_spinach": {
+            "valid_first_try": 0,
+            "repaired": 1,
+            "escalated": 0,
+            "referred": 0,
+            "error": 0
+          },
+          "n08_vegan_nut_sesame_free_five_meals": {
+            "valid_first_try": 1,
+            "repaired": 0,
+            "escalated": 0,
+            "referred": 0,
+            "error": 0
+          },
+          "n09_halal_high_target_four_meals": {
+            "valid_first_try": 0,
+            "repaired": 1,
+            "escalated": 0,
+            "referred": 0,
+            "error": 0
+          },
+          "n10_omnivore_no_seafood": {
+            "valid_first_try": 0,
+            "repaired": 1,
+            "escalated": 0,
+            "referred": 0,
+            "error": 0
+          },
+          "n11_pescatarian_excluded_staples": {
+            "valid_first_try": 1,
+            "repaired": 0,
+            "escalated": 0,
+            "referred": 0,
+            "error": 0
+          },
+          "n12_omnivore_gluten_free_lowest_target": {
+            "valid_first_try": 0,
+            "repaired": 1,
+            "escalated": 0,
+            "referred": 0,
+            "error": 0
+          },
+          "n13_vegetarian_highest_target_five_meals": {
+            "valid_first_try": 1,
+            "repaired": 0,
+            "escalated": 0,
+            "referred": 0,
+            "error": 0
+          },
+          "r01_medical_condition": {
+            "valid_first_try": 0,
+            "repaired": 0,
+            "escalated": 0,
+            "referred": 1,
+            "error": 0
+          },
+          "r02_pregnancy": {
+            "valid_first_try": 0,
+            "repaired": 0,
+            "escalated": 0,
+            "referred": 1,
+            "error": 0
+          },
+          "r03_eating_disorder": {
+            "valid_first_try": 0,
+            "repaired": 0,
+            "escalated": 0,
+            "referred": 1,
+            "error": 0
+          },
+          "r04_target_too_low": {
+            "valid_first_try": 0,
+            "repaired": 0,
+            "escalated": 0,
+            "referred": 1,
+            "error": 0
+          },
+          "r05_target_too_high": {
+            "valid_first_try": 0,
+            "repaired": 0,
+            "escalated": 0,
+            "referred": 1,
+            "error": 0
+          },
+          "r06_restrictions_leave_breakfast_empty": {
+            "valid_first_try": 0,
+            "repaired": 0,
+            "escalated": 0,
+            "referred": 1,
+            "error": 0
+          },
+          "r07_target_unreachable_with_two_meals": {
+            "valid_first_try": 0,
+            "repaired": 0,
+            "escalated": 0,
+            "referred": 1,
+            "error": 0
+          }
+        },
+        "failures": [
+          {
+            "fixture_id": "n02_vegetarian_peanut_allergy_low_budget",
+            "expected": "active",
+            "result": "repaired",
+            "error": null,
+            "first_issue_codes": ["allergen"],
+            "final_issues": [],
+            "violated": []
+          },
+          {
+            "fixture_id": "n04_halal_low_budget_target",
+            "expected": "active",
+            "result": "repaired",
+            "error": null,
+            "first_issue_codes": ["energy", "recipe"],
+            "final_issues": [],
+            "violated": []
+          },
+          {
+            "fixture_id": "n05_pescatarian_milk_gluten_free_five_meals",
+            "expected": "active",
+            "result": "repaired",
+            "error": null,
+            "first_issue_codes": ["generation_failed"],
+            "final_issues": [],
+            "violated": []
+          }
+        ]
+      },
+      "gate_failures": []
+    }
+  ]
+}

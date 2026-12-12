@@ -1,0 +1,37 @@
+{
+  "id": "hummus_veggie_pitta",
+  "name": "Hummus and vegetable pitta with feta",
+  "recipe_version": 1,
+  "meal_slots": ["lunch"],
+  "prep_minutes": 10,
+  "ingredients": [
+    {
+      "ingredient_id": "whole_wheat_pita",
+      "grams": 64
+    },
+    {
+      "ingredient_id": "hummus",
+      "grams": 60
+    },
+    {
+      "ingredient_id": "cucumber",
+      "grams": 60
+    },
+    {
+      "ingredient_id": "carrot",
+      "grams": 60
+    },
+    {
+      "ingredient_id": "spinach",
+      "grams": 30
+    },
+    {
+      "ingredient_id": "feta",
+      "grams": 30
+    }
+  ],
+  "steps": [
+    "Warm the pitta and spread it with hummus.",
+    "Fill with grated carrot, sliced cucumber, spinach and crumbled feta."
+  ]
+}

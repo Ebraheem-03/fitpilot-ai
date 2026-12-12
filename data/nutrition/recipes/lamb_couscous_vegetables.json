@@ -1,0 +1,42 @@
+{
+  "id": "lamb_couscous_vegetables",
+  "name": "Lamb with couscous and roast vegetables",
+  "recipe_version": 1,
+  "meal_slots": ["dinner"],
+  "prep_minutes": 35,
+  "ingredients": [
+    {
+      "ingredient_id": "lamb_leg",
+      "grams": 120
+    },
+    {
+      "ingredient_id": "couscous_cooked",
+      "grams": 180
+    },
+    {
+      "ingredient_id": "aubergine",
+      "grams": 100
+    },
+    {
+      "ingredient_id": "red_pepper",
+      "grams": 80
+    },
+    {
+      "ingredient_id": "courgette",
+      "grams": 80
+    },
+    {
+      "ingredient_id": "olive_oil",
+      "grams": 10
+    },
+    {
+      "ingredient_id": "ground_cumin",
+      "grams": 2
+    }
+  ],
+  "steps": [
+    "Roast the aubergine, pepper and courgette with half the oil and the cumin at 200 °C for 25 minutes.",
+    "Pan-fry the lamb in the rest of the oil until cooked as you like it, then slice.",
+    "Serve with the couscous."
+  ]
+}
