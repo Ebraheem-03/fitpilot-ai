@@ -162,6 +162,20 @@ The recorded fixtures come from 25 stock videos on [Pexels](https://www.pexels.c
 - No phone propped at hip height in an ordinary room.
 - No held-out set yet: thresholds were calibrated on these clips, so check new recordings against them before trusting them as general.
 
+### Capturing in CI (M4 S0, [ADR-0012](../../docs/decisions/0012-vision-fixture-capture-in-ci.md))
+
+Stock clips can be captured without a local machine. The **Vision capture** workflow downloads Pexels videos by id, runs `/dev/capture` headless in Chromium (same page, worker and model as above), and pushes the results to a throwaway branch `fixtures/<exercise_id>-<run_id>`. The branch holds the landmark files at their repo paths, `capture/manifest.json` (rendition, sha256, delegate, detection share per clip), and contact sheets with one frame per 150 ms (`capture/sheets/`, no skeleton). The videos never leave the runner.
+
+```sh
+gh workflow run vision-capture.yml -f exercise_id=push_up -f video_ids=123,456   # needs the PEXELS_API_KEY secret
+git fetch origin fixtures/push_up-<run_id>
+git checkout origin/fixtures/push_up-<run_id> -- data/evaluation-fixtures/vision/push_up/pexels_123.landmarks.json
+```
+
+- Label from the sheets exactly as above (by eye, never from traces or the analyzer), with `annotated_by: "claude-visual"` when Claude labels. Add the credit row to a Pexels table here. Then delete the branch: it's never merged.
+- If a clip already has a committed fixture, the run compares the two (`capture/comparison.md`) and runs `test:vision` with the re-capture in place (`capture/gate.txt`). It reports only.
+- What differs from the M2 Mac captures: Linux x64 and the CPU delegate (M2's headless captures were CPU too). Seeking a `<video>` isn't bit-reproducible, so two captures of one file differ slightly (spike: max |Δx,y| ≤ 0.04, mean ≤ 0.001, same rep counts). Compare captures with tolerances, never byte for byte. `apps/web/scripts/vision-capture.mjs file …` runs the same path on a local recording.
+
 ## ai/
 
 Versioned member profiles + requests + expected properties for the AI eval suite (blueprint §10). Synthetic people only — no real personal data.
