@@ -145,7 +145,7 @@ test("swap an exercise and accept it", async ({ page }) => {
 test("a pending change is private, keyboard operable and passes the accessibility scan", async ({
   browser,
 }) => {
-  const a = await browser.newPage();
+  const a = await (await browser.newContext()).newPage();
   await planWithOneVersion(a);
   const form = await openChangeForm(a);
   await form.getByLabel("Sets", { exact: true }).fill("2");
@@ -166,7 +166,7 @@ test("a pending change is private, keyboard operable and passes the accessibilit
   await expect(a).toHaveURL(/\/app\/plan\/[0-9a-f-]{36}$/);
   await expect(a.getByTestId("plan-status")).toContainText("Waiting for your decision");
   const url = a.url();
-  const b = await browser.newPage();
+  const b = await (await browser.newContext()).newPage();
   await signUp(b);
   await b.goto(url);
   await expect(b.getByText("This page could not be found.")).toBeVisible();
