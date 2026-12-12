@@ -43,6 +43,9 @@ class Settings(BaseSettings):
 
     # Security M2: plan generations a member may start per rolling 24 h (replays don't count).
     plan_generations_per_day: int = Field(default=5, ge=1)
+    # M4 S5: changes to a plan (member edits, proposals from rules or the assistant) per rolling
+    # 24 h. They cost no LLM call; this keeps the version history from being flooded.
+    plan_modifications_per_day: int = Field(default=30, ge=1)
     # FR-08: meal plans a member may generate per rolling 24 h (replays and referrals don't count).
     nutrition_plans_per_day: int = Field(default=5, ge=1)
 

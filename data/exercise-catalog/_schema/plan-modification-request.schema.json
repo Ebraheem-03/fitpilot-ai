@@ -1,0 +1,153 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "edits": {
+      "minItems": 1,
+      "maxItems": 8,
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "swap",
+              "adjust"
+            ]
+          },
+          "day_of_week": {
+            "type": "string",
+            "enum": [
+              "monday",
+              "tuesday",
+              "wednesday",
+              "thursday",
+              "friday",
+              "saturday",
+              "sunday"
+            ]
+          },
+          "exercise_id": {
+            "type": "string",
+            "maxLength": 64,
+            "pattern": "^[a-z0-9_]+$"
+          },
+          "new_exercise_id": {
+            "default": null,
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 64,
+                "pattern": "^[a-z0-9_]+$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "sets": {
+            "default": null,
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 6
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "reps": {
+            "default": null,
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 30
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "duration_s": {
+            "default": null,
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 10,
+                "maximum": 180
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "rest_s": {
+            "default": null,
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 15,
+                "maximum": 240
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "progression": {
+            "default": null,
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 200
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "kind",
+          "day_of_week",
+          "exercise_id",
+          "new_exercise_id",
+          "sets",
+          "reps",
+          "duration_s",
+          "rest_s",
+          "progression"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "reason": {
+      "default": null,
+      "anyOf": [
+        {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "apply": {
+      "default": false,
+      "type": "boolean"
+    }
+  },
+  "required": [
+    "edits",
+    "reason",
+    "apply"
+  ],
+  "additionalProperties": false
+}

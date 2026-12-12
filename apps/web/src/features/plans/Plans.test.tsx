@@ -2,7 +2,14 @@
 import type { TrainingPlanResource } from "@fitpilot/exercise-contracts";
 import { cleanup, render, screen, within } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
-import { ISSUE_EXPLANATIONS, errorMessage, prescriptionLabel } from "./labels";
+import {
+  CHANGE_ISSUE_EXPLANATIONS,
+  ISSUE_EXPLANATIONS,
+  changeErrorMessage,
+  describeChange,
+  errorMessage,
+  prescriptionLabel,
+} from "./labels";
 import { NeedsReviewNotice } from "./NeedsReviewNotice";
 import { PlanVersions } from "./PlanVersions";
 import { type ExerciseIndex, MANUAL_LABEL, PlanView, TRACKED_LABEL } from "./PlanView";
@@ -112,6 +119,24 @@ describe("PlanView", () => {
   });
 });
 
+describe("PlanView exerciseAction", () => {
+  it("puts the caller's control on every exercise and tells it the day", () => {
+    render(
+      <PlanView
+        plan={plan}
+        exercises={exercises}
+        exerciseAction={(planned, day) => (
+          <button>
+            Change {planned.exercise_id} on {day.day_of_week}
+          </button>
+        )}
+      />,
+    );
+    expect(screen.getAllByRole("button")).toHaveLength(3);
+    expect(screen.getByRole("button", { name: "Change glute_bridge on thursday" })).toBeTruthy();
+  });
+});
+
 describe("NeedsReviewNotice", () => {
   it("says a trainer must check it, explains each problem once in plain words, and shows no plan", () => {
     render(
@@ -143,6 +168,11 @@ describe("PlanVersions", () => {
     model: "fake",
     validation_issues: [],
     plan: null,
+    source: "generated",
+    reason: null,
+    parent_plan_id: null,
+    changes: [],
+    decided_at: null,
   } satisfies Partial<TrainingPlanResource>;
   it("lists versions newest first with status and a link to each", () => {
     render(
@@ -182,9 +212,110 @@ describe("PlanVersions", () => {
     expect(items[0]!.textContent).toContain("Waiting for a trainer");
     expect(items[2]!.textContent).toContain("Earlier version");
   });
+  it("says who made a changed version and what it changed, newest first", () => {
+    const squat = plan.days[0]!.exercises[0]!;
+    const changed = {
+      ...base,
+      id: "m",
+      version: 2,
+      status: "active",
+      created_at: "2026-10-29T10:00:00Z",
+      source: "member_modification",
+      reason: "Too easy",
+      parent_plan_id: "a",
+      changes: [
+        {
+          kind: "adjust",
+          day_of_week: "monday",
+          before: squat,
+          after: { ...squat, sets: 4 },
+        },
+      ],
+      decided_at: "2026-10-29T10:01:00Z",
+    } as TrainingPlanResource;
+    render(<PlanVersions plans={[changed]} exercises={exercises} />);
+    const item = screen.getByTestId("plan-version");
+    expect(item.getAttribute("data-plan-source")).toBe("member_modification");
+    expect(within(item).getByTestId("plan-version-source").textContent).toBe(
+      "Changed by you · 1 exercise changed",
+    );
+    expect(within(item).getByText("Why: Too easy")).toBeTruthy();
+    expect(within(item).getByTestId("change-summary").textContent).toBe(
+      "Monday: Bodyweight Squat: 3 × 10 reps → 4 × 10 reps",
+    );
+  });
+  it("labels proposals and their fates", () => {
+    const row = (id: string, status: string) =>
+      ({
+        ...base,
+        id,
+        version: 3,
+        status,
+        created_at: "2026-10-29T10:00:00Z",
+        source: "assistant",
+      }) as TrainingPlanResource;
+    render(
+      <PlanVersions plans={[row("a", "proposed"), row("b", "declined"), row("c", "expired")]} />,
+    );
+    const text = screen.getAllByTestId("plan-version").map((li) => li.textContent);
+    expect(text[0]).toContain("Waiting for your decision");
+    expect(text[0]).toContain("Suggested by the coach assistant");
+    expect(text[1]).toContain("Declined");
+    expect(text[2]).toContain("Out of date");
+  });
   it("renders nothing without versions", () => {
     const { container } = render(<PlanVersions plans={[]} />);
     expect(container.innerHTML).toBe("");
+  });
+});
+
+describe("change labels", () => {
+  const name = (id: string) => (id === "reverse_lunge" ? "Reverse Lunge" : "Bodyweight Squat");
+  const squat = plan.days[0]!.exercises[0]!;
+  it("describes a swap with the new prescription", () => {
+    expect(
+      describeChange(
+        {
+          kind: "swap",
+          day_of_week: "monday",
+          before: squat,
+          after: { ...squat, exercise_id: "reverse_lunge" },
+        },
+        name,
+      ),
+    ).toBe("Bodyweight Squat → Reverse Lunge (3 × 10 reps, rest 60 s)");
+  });
+  it("describes only what an adjustment changed", () => {
+    const change = (after: typeof squat) =>
+      describeChange({ kind: "adjust", day_of_week: "monday", before: squat, after }, name);
+    expect(change({ ...squat, rest_s: 45 })).toBe("Bodyweight Squat: rest 60 s → 45 s");
+    expect(change({ ...squat, reps: 12, rest_s: 45 })).toBe(
+      "Bodyweight Squat: 3 × 10 reps → 3 × 12 reps, rest 60 s → 45 s",
+    );
+  });
+  it("explains every issue code, as a generated draft and as a change", () => {
+    for (const code of Object.keys(ISSUE_EXPLANATIONS) as (keyof typeof ISSUE_EXPLANATIONS)[]) {
+      expect(ISSUE_EXPLANATIONS[code]).toBeTruthy();
+      expect(CHANGE_ISSUE_EXPLANATIONS[code]).toBeTruthy();
+    }
+    expect(CHANGE_ISSUE_EXPLANATIONS.equipment).toContain("equipment you did not say you have");
+  });
+  it("words every refusal and never suggests the plan changed", () => {
+    for (const code of [
+      "invalid",
+      "bad_input",
+      "proposal_pending",
+      "proposal_not_pending",
+      "plan_not_found",
+      "modification_limit_reached",
+      "profile_required",
+      "idempotency_key_reused",
+      "unknown",
+    ] as const) {
+      expect(changeErrorMessage(code, 120).title).not.toMatch(/is now your plan|was changed\./);
+    }
+    expect(changeErrorMessage("modification_limit_reached", 90).title).toContain("2 min");
+    expect(changeErrorMessage("profile_required", null).link?.href).toBe("/app/onboarding");
   });
 });
 

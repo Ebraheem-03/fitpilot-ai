@@ -1,5 +1,10 @@
 import "server-only";
-import { TrainingPlanResource } from "@fitpilot/exercise-contracts";
+import {
+  PlanValidationIssue,
+  TrainingPlanResource,
+  type PlanModificationRequest,
+} from "@fitpilot/exercise-contracts";
+import type { ChangeErrorCode, ChangeFailure } from "@/features/plans/change-state";
 import type { GenerateErrorCode } from "@/features/plans/generate-state";
 import { ApiError, apiFetch, json } from "@/lib/api";
 
@@ -65,4 +70,77 @@ export async function generatePlan(idempotencyKey: string): Promise<GenerateOutc
     code,
     retryAfterS: Number.isFinite(retry) && retry > 0 ? Math.ceil(retry) : null,
   };
+}
+
+// --- Controlled modification (FR-02, FR-10) -------------------------------------------------------
+
+/** Changes waiting for the member's decision (from themselves, a rule or the assistant). */
+export async function listProposals(): Promise<TrainingPlanResource[]> {
+  return PlanList.parse(await json<unknown>(await apiFetch("/training-plans/proposals")));
+}
+
+export type ChangeOutcome =
+  { ok: true; plan: TrainingPlanResource; replayed: boolean } | ({ ok: false } & ChangeFailure);
+
+const CHANGE_CODES: Record<string, Exclude<ChangeErrorCode, "unknown" | "bad_input">> = {
+  plan_change_invalid: "invalid",
+  proposal_pending: "proposal_pending",
+  proposal_not_pending: "proposal_not_pending",
+  plan_not_found: "plan_not_found",
+  modification_limit_reached: "modification_limit_reached",
+  profile_required: "profile_required",
+  idempotency_key_reused: "idempotency_key_reused",
+};
+
+/** A refusal the API explains, as data. Anything else is a bug or an outage: throw. */
+async function refusal(res: Response): Promise<ChangeOutcome> {
+  const body = (await res.json().catch(() => null)) as {
+    detail?: { code?: string; issues?: unknown };
+  } | null;
+  const code = CHANGE_CODES[body?.detail?.code ?? ""];
+  if (!code) throw new ApiError(res.status, body);
+  const issues = PlanValidationIssue.array().safeParse(body?.detail?.issues ?? []);
+  const retry = Number(res.headers.get("Retry-After"));
+  return {
+    ok: false,
+    code,
+    issues: issues.success ? issues.data : [],
+    retryAfterS: Number.isFinite(retry) && retry > 0 ? Math.ceil(retry) : null,
+  };
+}
+
+async function accepted(res: Response): Promise<ChangeOutcome> {
+  return {
+    ok: true,
+    plan: TrainingPlanResource.parse(await res.json()),
+    replayed: res.headers.get("Idempotent-Replayed") === "true",
+  };
+}
+
+/**
+ * Store a change to the active plan. The request is sent as given (`apply: false` from the UI: a
+ * proposal the member confirms next). Validation failures come back as data with the validator's
+ * issues; nothing is saved then.
+ */
+export async function modifyPlan(
+  idempotencyKey: string,
+  request: PlanModificationRequest,
+): Promise<ChangeOutcome> {
+  const res = await apiFetch("/training-plans/modifications", {
+    method: "POST",
+    headers: { "Idempotency-Key": idempotencyKey },
+    body: JSON.stringify(request),
+  });
+  return res.ok ? accepted(res) : refusal(res);
+}
+
+/** Accept or decline a pending proposal. Another member's plan is a 404 `plan_not_found`. */
+export async function decideProposal(
+  planId: string,
+  decision: "confirm" | "decline",
+): Promise<ChangeOutcome> {
+  if (!isPlanId(planId))
+    return { ok: false, code: "plan_not_found", issues: [], retryAfterS: null };
+  const res = await apiFetch(`/training-plans/${planId}/${decision}`, { method: "POST" });
+  return res.ok ? accepted(res) : refusal(res);
 }

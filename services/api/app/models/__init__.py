@@ -12,6 +12,7 @@ from app.models.nutrition import (
 from app.models.plan import (
     PlanGenerationClaim,
     PlannedExerciseRecord,
+    PlanSource,
     PlanStatus,
     TrainingPlanRecord,
     Weekday,
@@ -41,6 +42,7 @@ __all__ = [
     "MembershipStatus",
     "PerformanceRecord",
     "PlanGenerationClaim",
+    "PlanSource",
     "PlanStatus",
     "PlannedExerciseRecord",
     "SessionEventRow",

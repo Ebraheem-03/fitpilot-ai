@@ -3,6 +3,10 @@
 Error bodies are `{"detail": {"code": ..., "message": ...}}`; the code is what clients branch on:
 `profile_required` (409), `generation_in_progress` (409), `plan_limit_reached` (429 + Retry-After),
 `coach_busy` (503 + Retry-After), `ai_unavailable` (503), `plan_not_found` (404).
+
+Plan changes (M4 S5): `plan_change_invalid` (422, with `issues`), `proposal_pending` (409, with
+`proposal_id`), `proposal_not_pending` (409), `idempotency_key_reused` (409),
+`modification_limit_reached` (429 + Retry-After).
 """
 
 import math
@@ -13,9 +17,11 @@ from fastapi import APIRouter, Depends, Header, HTTPException, Query, Response, 
 
 from app.api.deps import CurrentUser, DbSession
 from app.core.config import Settings, get_settings
-from app.schemas.plan import TrainingPlanOut
+from app.models import PlanSource
+from app.schemas.plan import PlanModificationRequest, TrainingPlanOut
 from app.schemas.workout_session import IDEMPOTENCY_KEY_PATTERN
 from app.services.llm import LLMBusy, LLMClient, LLMUnavailable, get_llm_client
+from app.services.plans import modification
 from app.services.plans import service as plans
 
 router = APIRouter()
@@ -30,9 +36,15 @@ DEFAULT_BUSY_RETRY_S = 60
 IN_PROGRESS_RETRY_S = 5
 
 
-def _error(status_code: int, code: str, message: str, **headers: str) -> HTTPException:
+def _error(
+    status_code: int,
+    code: str,
+    message: str,
+    headers: dict[str, str] | None = None,
+    **extra: Any,
+) -> HTTPException:
     return HTTPException(
-        status_code, detail={"code": code, "message": message}, headers=headers or None
+        status_code, detail={"code": code, "message": message, **extra}, headers=headers
     )
 
 
@@ -84,14 +96,14 @@ def generate_plan(
             status.HTTP_409_CONFLICT,
             "generation_in_progress",
             "A plan is already being generated",
-            **{"Retry-After": str(IN_PROGRESS_RETRY_S)},
+            {"Retry-After": str(IN_PROGRESS_RETRY_S)},
         ) from e
     except plans.PlanLimitReached as e:
         raise _error(
             status.HTTP_429_TOO_MANY_REQUESTS,
             "plan_limit_reached",
             "You have reached today's limit for new plans. Try again later.",
-            **{"Retry-After": str(e.retry_after_s)},
+            {"Retry-After": str(e.retry_after_s)},
         ) from e
     except LLMBusy as e:
         retry = math.ceil(e.retry_after_s) if e.retry_after_s else DEFAULT_BUSY_RETRY_S
@@ -99,7 +111,7 @@ def generate_plan(
             status.HTTP_503_SERVICE_UNAVAILABLE,
             "coach_busy",
             "The coach is busy right now. Try again later.",
-            **{"Retry-After": str(retry)},
+            {"Retry-After": str(retry)},
         ) from e
     except LLMUnavailable as e:
         raise _error(
@@ -115,6 +127,131 @@ def generate_plan(
     elif out.status == "needs_review":
         response.status_code = status.HTTP_202_ACCEPTED
     return out
+
+
+@router.post(
+    "/modifications",
+    response_model=TrainingPlanOut,
+    status_code=status.HTTP_201_CREATED,
+    responses={
+        404: {"description": "plan_not_found: no active plan to change"},
+        409: {"description": "proposal_pending or idempotency_key_reused"},
+        422: {"description": "plan_change_invalid, with the validator's issues"},
+        429: {"description": "modification_limit_reached (with Retry-After)"},
+    },
+)
+def modify_plan(
+    body: PlanModificationRequest,
+    user: CurrentUser,
+    db: DbSession,
+    settings: Annotated[Settings, Depends(get_settings)],
+    response: Response,
+    idempotency_key: IdempotencyKeyHeader,
+) -> Any:
+    """The member changes their active plan: swap an exercise for a catalogue one their equipment
+    allows, or change its sets, reps / duration or rest. Edits apply in order.
+
+    The result is validated like a generated plan and saved as a NEW version (history is kept).
+    201 with `apply: true`: the version is `active` and the old one `superseded`. 201 with
+    `apply: false` (default): the version is `proposed`, a change waiting for `POST /{id}/confirm`
+    (or `/decline`); the member's plan is unchanged until then. 422 `plan_change_invalid`: nothing
+    was saved; `issues` say why. 200 `Idempotent-Replayed`: the key was used before.
+    """
+    try:
+        result = modification.propose_modification(
+            db,
+            user,
+            edits=body.edits,
+            source=PlanSource.member_modification,
+            reason=body.reason,
+            idempotency_key=idempotency_key,
+            apply=body.apply,
+            max_per_day=settings.plan_modifications_per_day,
+        )
+    except (plans.PlanNotFound, plans.ProfileRequired, modification.ModificationError) as e:
+        raise _modification_error(e) from e
+    if result.replayed:
+        response.status_code = status.HTTP_200_OK
+        response.headers["Idempotent-Replayed"] = "true"
+    return plans.to_out(result.plan)
+
+
+@router.get("/proposals", response_model=list[TrainingPlanOut])
+def list_proposals(user: CurrentUser, db: DbSession) -> list[TrainingPlanOut]:
+    """Changes waiting for the caller's decision (from themselves, a rule or the assistant)."""
+    return [plans.to_out(p) for p in plans.pending_proposals(db, user)]
+
+
+@router.post("/{plan_id}/confirm", response_model=TrainingPlanOut)
+def confirm_proposal(
+    plan_id: uuid.UUID, user: CurrentUser, db: DbSession, response: Response
+) -> Any:
+    """Accept a pending proposal: it becomes the active plan, the one it was based on is
+    superseded. It is validated again against the profile as it is now (422). A repeat is 200 with
+    `Idempotent-Replayed`; a declined or expired proposal is 409 `proposal_not_pending`."""
+    try:
+        result = modification.confirm_proposal(db, user, plan_id)
+    except (plans.PlanNotFound, plans.ProfileRequired, modification.ModificationError) as e:
+        raise _modification_error(e) from e
+    if result.replayed:
+        response.headers["Idempotent-Replayed"] = "true"
+    return plans.to_out(result.plan)
+
+
+@router.post("/{plan_id}/decline", response_model=TrainingPlanOut)
+def decline_proposal(
+    plan_id: uuid.UUID, user: CurrentUser, db: DbSession, response: Response
+) -> Any:
+    """Decline a pending proposal; the plan stays as it is and the proposal stays in the history."""
+    try:
+        result = modification.decline_proposal(db, user, plan_id)
+    except (plans.PlanNotFound, modification.ModificationError) as e:
+        raise _modification_error(e) from e
+    if result.replayed:
+        response.headers["Idempotent-Replayed"] = "true"
+    return plans.to_out(result.plan)
+
+
+def _modification_error(e: Exception) -> HTTPException:
+    if isinstance(e, plans.PlanNotFound):
+        return _not_found()
+    if isinstance(e, plans.ProfileRequired):
+        return _error(status.HTTP_409_CONFLICT, "profile_required", "Create your profile first")
+    if isinstance(e, modification.PlanChangeRejected):
+        return _error(
+            status.HTTP_422_UNPROCESSABLE_CONTENT,
+            "plan_change_invalid",
+            "That change would break a rule of your plan. Nothing was saved.",
+            issues=[i.model_dump() for i in e.issues],
+        )
+    if isinstance(e, modification.ProposalPending):
+        return _error(
+            status.HTTP_409_CONFLICT,
+            "proposal_pending",
+            "Decide on the pending change first.",
+            proposal_id=str(e.plan_id),
+        )
+    if isinstance(e, modification.ProposalNotPending):
+        return _error(
+            status.HTTP_409_CONFLICT,
+            "proposal_not_pending",
+            "That change is not waiting for a decision any more.",
+            status=e.status,
+        )
+    if isinstance(e, modification.IdempotencyKeyReused):
+        return _error(
+            status.HTTP_409_CONFLICT,
+            "idempotency_key_reused",
+            "That Idempotency-Key was already used for something else.",
+        )
+    if isinstance(e, modification.ModificationLimitReached):
+        return _error(
+            status.HTTP_429_TOO_MANY_REQUESTS,
+            "modification_limit_reached",
+            "You have reached today's limit for plan changes. Try again later.",
+            {"Retry-After": str(e.retry_after_s)},
+        )
+    raise e
 
 
 @router.get("/current", response_model=TrainingPlanOut)

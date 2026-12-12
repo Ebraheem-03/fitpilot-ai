@@ -1,27 +1,39 @@
 import type { Metadata } from "next";
 import { connection } from "next/server";
 import { Suspense } from "react";
+import { ChangeExercise, type SwapOption } from "@/features/plans/ChangeExercise";
 import { GenerateButton } from "@/features/plans/GenerateButton";
 import { NeedsReviewNotice } from "@/features/plans/NeedsReviewNotice";
+import { PendingProposals } from "@/features/plans/PendingProposals";
 import { PlanVersions } from "@/features/plans/PlanVersions";
 import { capitalise } from "@/features/plans/labels";
 import { PlanView } from "@/features/plans/PlanView";
 import { StartWorkoutButton } from "@/features/workouts/StartWorkoutButton";
 import { TodayWorkoutCard } from "@/features/workouts/TodayWorkoutCard";
-import { getCurrentPlan, listPlans } from "@/lib/api-plans";
-import { listExercises, listWorkoutSessions } from "@/lib/api";
+import { getCurrentPlan, listPlans, listProposals } from "@/lib/api-plans";
+import { getMyProfile, listExercises, listWorkoutSessions } from "@/lib/api";
 import { buildExerciseIndex } from "../_lib/exercise-index";
 
 export const metadata: Metadata = { title: "Your training plan · FitPilot AI" };
 
 async function PlanContent() {
   await connection();
-  const [current, versions, catalogue, recent] = await Promise.all([
+  const [current, versions, catalogue, recent, proposals, profile] = await Promise.all([
     getCurrentPlan(),
     listPlans(),
     listExercises(),
     listWorkoutSessions(50),
+    listProposals(),
+    getMyProfile(),
   ]);
+  const index = buildExerciseIndex(catalogue);
+  // The exercises the member may swap to: approved ones their equipment allows. A convenience;
+  // the API checks every change again.
+  const owned = new Set<string>(profile?.equipment ?? []);
+  const swapChoices = (dayExerciseIds: string[]): SwapOption[] =>
+    catalogue
+      .filter((e) => e.equipment.every((item) => owned.has(item)) && !dayExerciseIds.includes(e.id))
+      .map((e) => ({ id: e.id, name: e.name }));
   // A started, unfinished workout for a day of this plan is resumed rather than started again
   // (newest first, so the latest one wins).
   const resume: Record<number, string> = {};
@@ -35,6 +47,7 @@ async function PlanContent() {
   return (
     <>
       {review && <NeedsReviewNotice issues={review.validation_issues} />}
+      <PendingProposals proposals={proposals} exercises={index} />
       {current?.plan ? (
         <section aria-labelledby="current-heading" className="flex flex-col gap-4">
           <h2 id="current-heading" className="text-lg font-semibold">
@@ -54,7 +67,16 @@ async function PlanContent() {
           />
           <PlanView
             plan={current.plan}
-            exercises={buildExerciseIndex(catalogue)}
+            exercises={index}
+            exerciseAction={(planned, day) => (
+              <ChangeExercise
+                day={day.day_of_week}
+                planned={planned}
+                name={index.get(planned.exercise_id)?.name ?? planned.exercise_id}
+                swapOptions={swapChoices(day.exercises.map((e) => e.exercise_id))}
+                blocked={proposals.length > 0}
+              />
+            )}
             dayAction={(day, index) => (
               <StartWorkoutButton
                 planId={current.id}
@@ -74,7 +96,7 @@ async function PlanContent() {
         )
       )}
       <GenerateButton hasPlan={current !== null} />
-      <PlanVersions plans={versions} />
+      <PlanVersions plans={versions} exercises={index} />
     </>
   );
 }

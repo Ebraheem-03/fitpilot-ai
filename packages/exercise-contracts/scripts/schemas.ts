@@ -4,6 +4,7 @@ import { z } from "zod";
 import {
   CUE_RULES,
   ExerciseContract,
+  PlanModificationRequest,
   IngredientTable,
   MealPlan,
   MealPlanResource,
@@ -27,6 +28,8 @@ export const GENERATED: Record<string, unknown> = {
   // the LLM's output shape (FR-02) and the stored plan the API returns
   "training-plan.schema.json": z.toJSONSchema(TrainingPlan),
   "training-plan-resource.schema.json": z.toJSONSchema(TrainingPlanResource),
+  // the member's controlled-modification request (FR-02)
+  "plan-modification-request.schema.json": z.toJSONSchema(PlanModificationRequest),
   // FR-08 (ADR-0013): the approved data, what the member states, the LLM's output shape, the
   // stored plan and the generate request/result
   "ingredient-table.schema.json": z.toJSONSchema(IngredientTable),
