@@ -94,16 +94,26 @@ class LLMClient:
         custom_issue_codes: frozenset[str] = frozenset(),
         fixture_key: str | None = None,
         attempt: int = 1,
+        max_completion_tokens: int | None = None,
     ) -> StructuredResult[T]:
         """Ask for one `schema` object. `json_schema` overrides the wire schema derived from
         `schema` (e.g. to narrow an id field to a per-request enum); the reply is always parsed
-        with `schema` itself."""
+        with `schema` itself. `max_completion_tokens` can only lower the client's cap for this call
+        (a larger value is clamped to it); the budget guard reserves the cap actually sent. A cap
+        of 0 or less is a programming error (ValueError)."""
+        cap = (
+            self.max_completion_tokens
+            if max_completion_tokens is None
+            else min(max_completion_tokens, self.max_completion_tokens)
+        )
+        if cap <= 0:
+            raise ValueError("max_completion_tokens must be positive")
         request = CompletionRequest(
             model=self.model,
             messages=tuple(messages),
             json_schema=dict(json_schema) if json_schema else strict_json_schema(schema),
             schema_name=schema_name,
-            max_completion_tokens=self.max_completion_tokens,
+            max_completion_tokens=cap,
             reasoning_effort=self.reasoning_effort,
             fixture_key=fixture_key,
         )
@@ -112,7 +122,7 @@ class LLMClient:
         started = time.perf_counter()
         try:
             est_in = sum(len(m["content"]) for m in messages) // 3
-            self.budget.check(price, est_in, self.max_completion_tokens)
+            self.budget.check(price, est_in, cap)
         except LLMError as e:
             outcome: CallOutcome = "budget_refused" if isinstance(e, LLMUnavailable) else "busy"
             self._log(self._record(meta, outcome, started), reason=e.reason)

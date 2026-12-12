@@ -11,6 +11,7 @@ One folder per product area (blueprint §12). Each feature owns its components, 
 | plans            | FR-02               | M3        |
 | workouts         | FR-07               | M3        |
 | nutrition        | FR-08               | M4        |
+| coach            | FR-09               | M4        |
 | dashboard        | FR-10, FR-11        | M4–M5     |
 
 Rules: no feature imports another feature's internals — share via `src/lib` or a workspace package.

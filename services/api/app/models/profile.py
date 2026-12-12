@@ -36,6 +36,9 @@ class MemberProfile(Timestamps, Base):
 
     `tracking_data_consent_*` record the one-time agreement to save derived camera metrics
     (ADR-0011 §4). Both null means no consent (or withdrawn).
+
+    `chat_storage_consent_*` record the separate agreement to save coaching-assistant chats
+    (ADR-0014 §1). Neither consent implies the other.
     """
 
     __tablename__ = "member_profiles"
@@ -45,6 +48,10 @@ class MemberProfile(Timestamps, Base):
         CheckConstraint(
             "(tracking_data_consent_at IS NULL) = (tracking_data_consent_version IS NULL)",
             name="tracking_consent_both_or_neither",
+        ),
+        CheckConstraint(
+            "(chat_storage_consent_at IS NULL) = (chat_storage_consent_version IS NULL)",
+            name="chat_consent_both_or_neither",
         ),
     )
 
@@ -64,3 +71,7 @@ class MemberProfile(Timestamps, Base):
     )
     tracking_data_consent_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     tracking_data_consent_version: Mapped[int | None] = mapped_column(SmallInteger)
+    chat_storage_consent_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    chat_storage_consent_version: Mapped[int | None] = mapped_column(SmallInteger)
+    # when the member last deleted all saved chats: an answer in flight then is not saved
+    chat_history_cleared_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))

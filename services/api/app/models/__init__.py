@@ -1,6 +1,12 @@
 """SQLAlchemy models. Importing this package registers every table on `Base.metadata` (Alembic)."""
 
 from app.models.base import Base
+from app.models.coach import (
+    CoachConversationRecord,
+    CoachMessageRecord,
+    CoachOutcome,
+    CoachRole,
+)
 from app.models.gym import Gym, GymMembership, MembershipStatus
 from app.models.nutrition import (
     BudgetLevel,
@@ -30,6 +36,10 @@ from app.models.user import User, UserRole, UserStatus
 __all__ = [
     "Base",
     "BudgetLevel",
+    "CoachConversationRecord",
+    "CoachMessageRecord",
+    "CoachOutcome",
+    "CoachRole",
     "DietaryPattern",
     "ExperienceLevel",
     "Goal",

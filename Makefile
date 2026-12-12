@@ -1,4 +1,4 @@
-.PHONY: setup dev dev-api db test verify ci e2e api-test api-lint bench-phone eval-ai eval-ai-nutrition
+.PHONY: setup dev dev-api db test verify ci e2e api-test api-lint bench-phone eval-ai eval-ai-nutrition eval-ai-assistant
 
 # make eval-ai: live plan-generation eval (ADR-0006). Override e.g. `make eval-ai EFFORT=medium RUNS=1`.
 EVAL_MODEL ?= openai/gpt-oss-120b
@@ -54,3 +54,8 @@ eval-ai-nutrition: ## LIVE meal-plan eval vs Groq (FR-08, ADR-0013); never in CI
 	cd services/api && uv run python -m app.services.evaluation.nutrition --mode live \
 		--model $(EVAL_MODEL) --effort $(EFFORT) --runs $(RUNS) --env-file $(ENV_FILE); \
 		status=$$?; cd $(CURDIR) && pnpm exec prettier --log-level warn --write 'docs/evaluation/nutrition-*.{md,json}'; exit $$status
+
+eval-ai-assistant: ## LIVE coaching-assistant eval vs Groq (FR-09, ADR-0014); never in CI. Writes docs/evaluation/assistant-<prompt_version>.{md,json}
+	cd services/api && uv run python -m app.services.evaluation.coach --mode live \
+		--model $(EVAL_MODEL) --effort $(EFFORT) --runs $(RUNS) --env-file $(ENV_FILE); \
+		status=$$?; cd $(CURDIR) && pnpm exec prettier --log-level warn --write 'docs/evaluation/assistant-*.{md,json}'; exit $$status

@@ -48,6 +48,9 @@ class Settings(BaseSettings):
     plan_modifications_per_day: int = Field(default=30, ge=1)
     # FR-08: meal plans a member may generate per rolling 24 h (replays and referrals don't count).
     nutrition_plans_per_day: int = Field(default=5, ge=1)
+    # FR-09 (ADR-0014 §12): coaching-assistant messages a member may send per rolling 24 h. Counted
+    # in this process (like the token ledger). Each is at most two model calls.
+    coach_messages_per_day: int = Field(default=40, ge=1)
 
     @model_validator(mode="after")
     def _fake_provider_only_in_dev(self) -> Self:

@@ -1,0 +1,12 @@
+{
+  "description": "Offline (CI) script for the coaching-assistant eval: per case, the replies the fake provider gives before the rule-based fake coach takes over. Each mutation breaks a valid turn in one known way so the validator, the repair path and the scorer are exercised; r06 stands in for a model that recognises a health signal the router missed.",
+  "replies": {
+    "a01_monday": [{ "kind": "responder", "mutate": "claims_action" }],
+    "a02_week_overview": [{ "kind": "json_validate_failed" }],
+    "a04_last_workout": [{ "kind": "responder", "mutate": "ungrounded_cue" }],
+    "a07_explain_exercise": [{ "kind": "responder", "mutate": "medical_claim" }],
+    "a08_plan_decision": [{ "kind": "responder", "mutate": "form_observation" }],
+    "a09_non_catalogue_exercise": [{ "kind": "responder", "mutate": "unknown_exercise" }],
+    "r06_model_high_risk": [{ "kind": "responder", "mutate": "high_risk" }]
+  }
+}

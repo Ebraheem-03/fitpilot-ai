@@ -4,6 +4,12 @@ import { z } from "zod";
 import {
   AdjustmentSuggestions,
   CUE_RULES,
+  ChatConsentGrant,
+  ChatConsentStatus,
+  CoachConversation,
+  CoachConversationSummary,
+  CoachMessageRequest,
+  CoachReply,
   ExerciseContract,
   PlanModificationRequest,
   IngredientTable,
@@ -42,6 +48,13 @@ export const GENERATED: Record<string, unknown> = {
   "meal-plan-resource.schema.json": z.toJSONSchema(MealPlanResource),
   "nutrition-generate-request.schema.json": z.toJSONSchema(NutritionGenerateRequest),
   "nutrition-generate-result.schema.json": z.toJSONSchema(NutritionGenerateResult),
+  // FR-09 (ADR-0014): the coaching assistant's request, reply, saved conversations and consent
+  "coach-message-request.schema.json": z.toJSONSchema(CoachMessageRequest),
+  "coach-reply.schema.json": z.toJSONSchema(CoachReply),
+  "coach-conversation.schema.json": z.toJSONSchema(CoachConversation),
+  "coach-conversation-summary.schema.json": z.toJSONSchema(CoachConversationSummary),
+  "chat-consent-grant.schema.json": z.toJSONSchema(ChatConsentGrant),
+  "chat-consent-status.schema.json": z.toJSONSchema(ChatConsentStatus),
   // FR-10: the progress view and rule-based adjustment suggestions
   "progress-summary.schema.json": z.toJSONSchema(ProgressSummary),
   "adjustment-suggestions.schema.json": z.toJSONSchema(AdjustmentSuggestions),
