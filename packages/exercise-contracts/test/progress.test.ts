@@ -88,7 +88,7 @@ describe("ProgressSummary (FR-10)", () => {
 
   it("rejects a malformed cue rule id", () => {
     const bad = summary();
-    bad.exercises[0]!.cue_counts = { "Not A Rule": 1 };
+    bad.exercises[0]!.cue_counts = { "Not A Rule": 1 } as never;
     expect(ProgressSummary.safeParse(bad).success).toBe(false);
   });
 });

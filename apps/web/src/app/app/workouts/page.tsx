@@ -47,7 +47,10 @@ export default function WorkoutsPage({ searchParams }: PageProps<"/app/workouts"
       <div>
         <h1 className="text-2xl font-semibold tracking-tight">Your workouts</h1>
         <p className="mt-1 text-muted">
-          Every workout you started, newest first. Open one to see what was saved.
+          Every workout you started, newest first. Open one to see what was saved.{" "}
+          <Link href="/app/progress" className="font-medium underline">
+            See your progress
+          </Link>
         </p>
       </div>
       <Suspense fallback={<p className="text-muted">Loading…</p>}>
