@@ -288,6 +288,8 @@ def send_message(
             log_event(logger, "coach.rejected", logging.WARNING, reason="daily_limit")
             raise CoachLimitReached(retry)
         ctx = load_context(db, user_id, profile, conversation, now)
+        # a plain id: the row may be deleted by the member while the model is answering
+        conversation_id = conversation.id if conversation is not None else None
     finally:
         db.rollback()  # nothing written; no transaction or connection held past here
 
@@ -315,7 +317,7 @@ def send_message(
     routed = draft.result == "routed_before_model" or draft.reply.outcome == "routed"
     if not routed and consent_active(profiles.get(db, user_id)):
         try:
-            reply = _store(db, user_id, conversation, request.message, idempotency_key, draft)
+            reply = _store(db, user_id, conversation_id, request.message, idempotency_key, draft)
         except IntegrityError:
             db.rollback()
             twin = repo.exchange_by_key(db, user_id, idempotency_key)
@@ -335,14 +337,14 @@ def send_message(
 def _store(
     db: Session,
     user_id: uuid.UUID,
-    conversation: CoachConversationRecord | None,
+    conversation_id: uuid.UUID | None,
     content: str,
     key: str,
     draft: CoachDraft,
 ) -> CoachReply:
     profile = profiles.get(db, user_id)
     assert profile is not None and profile.chat_storage_consent_version is not None
-    live = None if conversation is None else repo.get_conversation(db, user_id, conversation.id)
+    live = None if conversation_id is None else repo.get_conversation(db, user_id, conversation_id)
     if live is None:  # new, or deleted by the member while the model was answering
         live = repo.add_conversation(db, user_id, profile.chat_storage_consent_version)
     else:

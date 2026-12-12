@@ -31,6 +31,7 @@ from app.models import (
     WorkoutSession,
 )
 from app.schemas.plan import PlanEdit
+from app.services.coaching import fake_coach
 from app.services.coaching import service as coach
 from app.services.coaching.compose import ProposalMade, ProposalRefused
 from app.services.coaching.limits import (
@@ -40,7 +41,7 @@ from app.services.coaching.limits import (
     get_replay_cache,
 )
 from app.services.coaching.retention import purge_expired_messages
-from app.services.llm import FakeReply
+from app.services.llm import CompletionRequest, FakeReply, ProviderResponse
 from tests.auth_helpers import SUPABASE_URL, bearer
 from tests.coach_helpers import NOTE, proposal_turn, summary
 from tests.db.plan_helpers import PLANS, generate, llm, member, sub_of
@@ -264,6 +265,23 @@ def test_member_can_delete_one_conversation_or_all(api: TestClient, db: Session)
     assert api.delete(CONVERSATIONS, headers=h).status_code == 204
     assert api.get(CONVERSATIONS, headers=h).json() == []
     assert chat_rows(db, sub) == (0, 0)
+
+
+def test_a_conversation_deleted_during_the_answer_starts_a_new_one(
+    api: TestClient, db: Session
+) -> None:
+    sub, h = with_plan(api, consented=True)
+    with coach_llm():
+        cid = ask(api, h).json()["conversation_id"]
+
+    def delete_then_answer(request: CompletionRequest) -> ProviderResponse:
+        db.execute(text("DELETE FROM coach_conversations WHERE id = :c"), {"c": cid})
+        return fake_coach.respond(request)
+
+    with llm(responder=delete_then_answer):
+        r = ask(api, h, "And Friday?", conversation_id=cid).json()
+    assert r["stored"] is True and r["conversation_id"] != cid
+    assert chat_rows(db, sub) == (1, 2)
 
 
 def test_withdrawing_consent_stops_storing_but_keeps_saved_chats(
