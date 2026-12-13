@@ -1,0 +1,1031 @@
+{
+  "_about": "Download addresses for Pexels clips used by the vision-capture workflow when no PEXELS_API_KEY is set (new Pexels API keys were paused in Dec 2026). Read from each clip's public page on 2026-12-13 (same fields as GET /videos/videos/:id, one rendition: the smallest mp4 with a short side >= 360 px, or the rendition of an existing fixture). Metadata only: no video is stored in the repo.",
+  "videos": [
+    {
+      "id": 8520078,
+      "exercise_id": "push_up",
+      "url": "https://www.pexels.com/video/a-fit-man-doing-push-ups-8520078/",
+      "duration": 7,
+      "user": {
+        "name": "KoolShooters"
+      },
+      "video_files": [
+        {
+          "quality": "sd",
+          "file_type": "video/mp4",
+          "width": 960,
+          "height": 394,
+          "fps": 25,
+          "link": "https://videos.pexels.com/video-files/8520078/8520078-sd_960_394_25fps.mp4"
+        }
+      ]
+    },
+    {
+      "id": 6455340,
+      "exercise_id": "push_up",
+      "url": "https://www.pexels.com/video/a-man-doing-push-ups-6455340/",
+      "duration": 10,
+      "user": {
+        "name": "Julia Larson"
+      },
+      "video_files": [
+        {
+          "quality": "sd",
+          "file_type": "video/mp4",
+          "width": 360,
+          "height": 640,
+          "fps": 23.98,
+          "link": "https://videos.pexels.com/video-files/6455340/6455340-sd_360_640_24fps.mp4"
+        }
+      ]
+    },
+    {
+      "id": 6388865,
+      "exercise_id": "push_up",
+      "url": "https://www.pexels.com/video/man-doing-incline-push-ups-6388865/",
+      "duration": 32,
+      "user": {
+        "name": "Tima Miroshnichenko"
+      },
+      "video_files": [
+        {
+          "quality": "sd",
+          "file_type": "video/mp4",
+          "width": 640,
+          "height": 360,
+          "fps": 25,
+          "link": "https://videos.pexels.com/video-files/6388865/6388865-sd_640_360_25fps.mp4"
+        }
+      ]
+    },
+    {
+      "id": 4367576,
+      "exercise_id": "push_up",
+      "url": "https://www.pexels.com/video/a-man-doing-push-ups-4367576/",
+      "duration": 31,
+      "user": {
+        "name": "Pavel Danilyuk"
+      },
+      "video_files": [
+        {
+          "quality": "sd",
+          "file_type": "video/mp4",
+          "width": 640,
+          "height": 360,
+          "fps": 29.97,
+          "link": "https://videos.pexels.com/video-files/4367576/4367576-sd_640_360_30fps.mp4"
+        }
+      ]
+    },
+    {
+      "id": 4964650,
+      "exercise_id": "push_up",
+      "url": "https://www.pexels.com/video/man-doing-push-ups-4964650/",
+      "duration": 21,
+      "user": {
+        "name": "olia danilevich"
+      },
+      "video_files": [
+        {
+          "quality": "sd",
+          "file_type": "video/mp4",
+          "width": 640,
+          "height": 360,
+          "fps": 25,
+          "link": "https://videos.pexels.com/video-files/4964650/4964650-sd_640_360_25fps.mp4"
+        }
+      ]
+    },
+    {
+      "id": 4964649,
+      "exercise_id": "push_up",
+      "url": "https://www.pexels.com/video/man-doing-push-ups-4964649/",
+      "duration": 16,
+      "user": {
+        "name": "olia danilevich"
+      },
+      "video_files": [
+        {
+          "quality": "sd",
+          "file_type": "video/mp4",
+          "width": 640,
+          "height": 360,
+          "fps": 25,
+          "link": "https://videos.pexels.com/video-files/4964649/4964649-sd_640_360_25fps.mp4"
+        }
+      ]
+    },
+    {
+      "id": 6389834,
+      "exercise_id": "push_up",
+      "url": "https://www.pexels.com/video/man-doing-push-ups-6389834/",
+      "duration": 13,
+      "user": {
+        "name": "Tima Miroshnichenko"
+      },
+      "video_files": [
+        {
+          "quality": "sd",
+          "file_type": "video/mp4",
+          "width": 640,
+          "height": 360,
+          "fps": 25,
+          "link": "https://videos.pexels.com/video-files/6389834/6389834-sd_640_360_25fps.mp4"
+        }
+      ]
+    },
+    {
+      "id": 8544666,
+      "exercise_id": "push_up",
+      "url": "https://www.pexels.com/video/a-man-doing-push-ups-on-a-boardwalk-8544666/",
+      "duration": 7,
+      "user": {
+        "name": "KoolShooters"
+      },
+      "video_files": [
+        {
+          "quality": "sd",
+          "file_type": "video/mp4",
+          "width": 640,
+          "height": 360,
+          "fps": 25,
+          "link": "https://videos.pexels.com/video-files/8544666/8544666-sd_640_360_25fps.mp4"
+        }
+      ]
+    },
+    {
+      "id": 10280888,
+      "exercise_id": "push_up",
+      "url": "https://www.pexels.com/video/man-doing-push-ups-10280888/",
+      "duration": 22,
+      "user": {
+        "name": "Markofit Production"
+      },
+      "video_files": [
+        {
+          "quality": "sd",
+          "file_type": "video/mp4",
+          "width": 640,
+          "height": 360,
+          "fps": 25,
+          "link": "https://videos.pexels.com/video-files/10280888/10280888-sd_640_360_25fps.mp4"
+        }
+      ]
+    },
+    {
+      "id": 6893306,
+      "exercise_id": "push_up",
+      "url": "https://www.pexels.com/video/elderly-man-doing-push-ups-6893306/",
+      "duration": 12,
+      "user": {
+        "name": "Kampus Production"
+      },
+      "video_files": [
+        {
+          "quality": "sd",
+          "file_type": "video/mp4",
+          "width": 640,
+          "height": 360,
+          "fps": 25,
+          "link": "https://videos.pexels.com/video-files/6893306/6893306-sd_640_360_25fps.mp4"
+        }
+      ]
+    },
+    {
+      "id": 4804787,
+      "exercise_id": "push_up",
+      "url": "https://www.pexels.com/video/man-doing-push-ups-4804787/",
+      "duration": 11,
+      "user": {
+        "name": "Ketut Subiyanto"
+      },
+      "video_files": [
+        {
+          "quality": "sd",
+          "file_type": "video/mp4",
+          "width": 640,
+          "height": 360,
+          "fps": 25,
+          "link": "https://videos.pexels.com/video-files/4804787/4804787-sd_640_360_25fps.mp4"
+        }
+      ]
+    },
+    {
+      "id": 6970183,
+      "exercise_id": "push_up",
+      "url": "https://www.pexels.com/video/man-doing-push-ups-6970183/",
+      "duration": 9,
+      "user": {
+        "name": "Mikhail Nilov"
+      },
+      "video_files": [
+        {
+          "quality": "sd",
+          "file_type": "video/mp4",
+          "width": 640,
+          "height": 360,
+          "fps": 30,
+          "link": "https://videos.pexels.com/video-files/6970183/6970183-sd_640_360_30fps.mp4"
+        }
+      ]
+    },
+    {
+      "id": 4742634,
+      "exercise_id": "push_up",
+      "url": "https://www.pexels.com/video/man-push-up-using-a-kettlebell-4742634/",
+      "duration": 13,
+      "user": {
+        "name": "Ketut Subiyanto"
+      },
+      "video_files": [
+        {
+          "quality": "sd",
+          "file_type": "video/mp4",
+          "width": 640,
+          "height": 360,
+          "fps": 25,
+          "link": "https://videos.pexels.com/video-files/4742634/4742634-sd_640_360_25fps.mp4"
+        }
+      ]
+    },
+    {
+      "id": 4964651,
+      "exercise_id": "push_up",
+      "url": "https://www.pexels.com/video/man-doing-push-ups-4964651/",
+      "duration": 14,
+      "user": {
+        "name": "olia danilevich"
+      },
+      "video_files": [
+        {
+          "quality": "sd",
+          "file_type": "video/mp4",
+          "width": 640,
+          "height": 360,
+          "fps": 25,
+          "link": "https://videos.pexels.com/video-files/4964651/4964651-sd_640_360_25fps.mp4"
+        }
+      ]
+    },
+    {
+      "id": 4742663,
+      "exercise_id": "push_up",
+      "url": "https://www.pexels.com/video/man-doing-a-push-up-at-the-gym-4742663/",
+      "duration": 16,
+      "user": {
+        "name": "Ketut Subiyanto"
+      },
+      "video_files": [
+        {
+          "quality": "sd",
+          "file_type": "video/mp4",
+          "width": 640,
+          "height": 360,
+          "fps": 25,
+          "link": "https://videos.pexels.com/video-files/4742663/4742663-sd_640_360_25fps.mp4"
+        }
+      ]
+    },
+    {
+      "id": 38381343,
+      "exercise_id": "push_up",
+      "url": "https://www.pexels.com/video/outdoor-fitness-training-with-barbell-push-ups-38381343/",
+      "duration": 26,
+      "user": {
+        "name": "Marc Espejo"
+      },
+      "video_files": [
+        {
+          "quality": null,
+          "file_type": "video/mp4",
+          "width": 640,
+          "height": 360,
+          "fps": 59.94,
+          "link": "https://videos.pexels.com/video-files/38381343/16299239_640_360_60fps.mp4"
+        }
+      ]
+    },
+    {
+      "id": 6388869,
+      "exercise_id": "push_up",
+      "url": "https://www.pexels.com/video/a-man-and-a-woman-doing-push-ups-in-the-gym-6388869/",
+      "duration": 27,
+      "user": {
+        "name": "Tima Miroshnichenko"
+      },
+      "video_files": [
+        {
+          "quality": "sd",
+          "file_type": "video/mp4",
+          "width": 360,
+          "height": 640,
+          "fps": 25,
+          "link": "https://videos.pexels.com/video-files/6388869/6388869-sd_360_640_25fps.mp4"
+        }
+      ]
+    },
+    {
+      "id": 4754030,
+      "exercise_id": "push_up",
+      "url": "https://www.pexels.com/video/a-woman-doing-push-ups-on-a-boxing-ring-4754030/",
+      "duration": 12,
+      "user": {
+        "name": "cottonbro studio"
+      },
+      "video_files": [
+        {
+          "quality": "sd",
+          "file_type": "video/mp4",
+          "width": 960,
+          "height": 506,
+          "fps": 25,
+          "link": "https://videos.pexels.com/video-files/4754030/4754030-sd_960_506_25fps.mp4"
+        }
+      ]
+    },
+    {
+      "id": 31035742,
+      "exercise_id": "push_up",
+      "url": "https://www.pexels.com/video/woman-performing-push-ups-in-modern-gym-31035742/",
+      "duration": 7,
+      "user": {
+        "name": "Aliaksei Masiukevich"
+      },
+      "video_files": [
+        {
+          "quality": null,
+          "file_type": "video/mp4",
+          "width": 640,
+          "height": 360,
+          "fps": 25,
+          "link": "https://videos.pexels.com/video-files/31035742/13265264_640_360_25fps.mp4"
+        }
+      ]
+    },
+    {
+      "id": 8456661,
+      "exercise_id": "push_up",
+      "url": "https://www.pexels.com/video/athlete-doing-push-ups-outdoors-8456661/",
+      "duration": 14,
+      "user": {
+        "name": "Mikhail Nilov"
+      },
+      "video_files": [
+        {
+          "quality": "sd",
+          "file_type": "video/mp4",
+          "width": 640,
+          "height": 360,
+          "fps": 25,
+          "link": "https://videos.pexels.com/video-files/8456661/8456661-sd_640_360_25fps.mp4"
+        }
+      ]
+    },
+    {
+      "id": 4754032,
+      "exercise_id": "push_up",
+      "url": "https://www.pexels.com/video/a-woman-doing-push-ups-in-a-gym-4754032/",
+      "duration": 43,
+      "user": {
+        "name": "cottonbro studio"
+      },
+      "video_files": [
+        {
+          "quality": "sd",
+          "file_type": "video/mp4",
+          "width": 960,
+          "height": 506,
+          "fps": 25,
+          "link": "https://videos.pexels.com/video-files/4754032/4754032-sd_960_506_25fps.mp4"
+        }
+      ]
+    },
+    {
+      "id": 5310934,
+      "exercise_id": "push_up",
+      "url": "https://www.pexels.com/video/woman-doing-push-ups-on-the-rail-5310934/",
+      "duration": 35,
+      "user": {
+        "name": "cottonbro studio"
+      },
+      "video_files": [
+        {
+          "quality": "sd",
+          "file_type": "video/mp4",
+          "width": 640,
+          "height": 360,
+          "fps": 25,
+          "link": "https://videos.pexels.com/video-files/5310934/5310934-sd_640_360_25fps.mp4"
+        }
+      ]
+    },
+    {
+      "id": 4754031,
+      "exercise_id": "push_up",
+      "url": "https://www.pexels.com/video/a-woman-doing-push-ups-in-a-gym-4754031/",
+      "duration": 19,
+      "user": {
+        "name": "cottonbro studio"
+      },
+      "video_files": [
+        {
+          "quality": "sd",
+          "file_type": "video/mp4",
+          "width": 506,
+          "height": 960,
+          "fps": 25,
+          "link": "https://videos.pexels.com/video-files/4754031/4754031-sd_506_960_25fps.mp4"
+        }
+      ]
+    },
+    {
+      "id": 6970137,
+      "exercise_id": "push_up",
+      "url": "https://www.pexels.com/video/elderly-man-doing-push-ups-6970137/",
+      "duration": 9,
+      "user": {
+        "name": "Mikhail Nilov"
+      },
+      "video_files": [
+        {
+          "quality": "sd",
+          "file_type": "video/mp4",
+          "width": 640,
+          "height": 360,
+          "fps": 30,
+          "link": "https://videos.pexels.com/video-files/6970137/6970137-sd_640_360_30fps.mp4"
+        }
+      ]
+    },
+    {
+      "id": 8402110,
+      "exercise_id": "push_up",
+      "url": "https://www.pexels.com/video/a-man-doing-push-ups-in-an-urban-area-8402110/",
+      "duration": 13,
+      "user": {
+        "name": "RDNE Stock project"
+      },
+      "video_files": [
+        {
+          "quality": "sd",
+          "file_type": "video/mp4",
+          "width": 360,
+          "height": 640,
+          "fps": 30,
+          "link": "https://videos.pexels.com/video-files/8402110/8402110-sd_360_640_30fps.mp4"
+        }
+      ]
+    },
+    {
+      "id": 37281098,
+      "exercise_id": "push_up",
+      "url": "https://www.pexels.com/video/young-athlete-performing-push-ups-in-gym-37281098/",
+      "duration": 18,
+      "user": {
+        "name": "Dishant Babariya"
+      },
+      "video_files": [
+        {
+          "quality": null,
+          "file_type": "video/mp4",
+          "width": 360,
+          "height": 640,
+          "fps": 25,
+          "link": "https://videos.pexels.com/video-files/37281098/15793586_360_640_25fps.mp4"
+        }
+      ]
+    },
+    {
+      "id": 10483840,
+      "exercise_id": "push_up",
+      "url": "https://www.pexels.com/video/a-man-doing-push-ups-while-wearing-white-tank-top-10483840/",
+      "duration": 26,
+      "user": {
+        "name": "Ron Lach"
+      },
+      "video_files": [
+        {
+          "quality": "sd",
+          "file_type": "video/mp4",
+          "width": 506,
+          "height": 960,
+          "fps": 25,
+          "link": "https://videos.pexels.com/video-files/10483840/10483840-sd_506_960_25fps.mp4"
+        }
+      ]
+    },
+    {
+      "id": 4944662,
+      "exercise_id": "push_up",
+      "url": "https://www.pexels.com/video/couple-doing-a-push-up-4944662/",
+      "duration": 23,
+      "user": {
+        "name": "Anastasia Shuraeva"
+      },
+      "video_files": [
+        {
+          "quality": "sd",
+          "file_type": "video/mp4",
+          "width": 960,
+          "height": 506,
+          "fps": 24,
+          "link": "https://videos.pexels.com/video-files/4944662/4944662-sd_960_506_24fps.mp4"
+        }
+      ]
+    },
+    {
+      "id": 3125982,
+      "exercise_id": "push_up",
+      "url": "https://www.pexels.com/video/a-woman-doing-push-up-exercise-on-the-floor-3125982/",
+      "duration": 12,
+      "user": {
+        "name": "Pressmaster"
+      },
+      "video_files": [
+        {
+          "quality": "sd",
+          "file_type": "video/mp4",
+          "width": 640,
+          "height": 360,
+          "fps": 25,
+          "link": "https://videos.pexels.com/video-files/3125982/3125982-sd_640_360_25fps.mp4"
+        }
+      ]
+    },
+    {
+      "id": 6893304,
+      "exercise_id": "push_up",
+      "url": "https://www.pexels.com/video/elderly-man-doing-push-ups-6893304/",
+      "duration": 9,
+      "user": {
+        "name": "Kampus Production"
+      },
+      "video_files": [
+        {
+          "quality": "sd",
+          "file_type": "video/mp4",
+          "width": 640,
+          "height": 360,
+          "fps": 25,
+          "link": "https://videos.pexels.com/video-files/6893304/6893304-sd_640_360_25fps.mp4"
+        }
+      ]
+    },
+    {
+      "id": 35075300,
+      "exercise_id": "dumbbell_biceps_curl",
+      "url": "https://www.pexels.com/video/intense-gym-workout-with-dumbbells-35075300/",
+      "duration": 43,
+      "user": {
+        "name": "Instituto Alpha Fitness"
+      },
+      "video_files": [
+        {
+          "quality": null,
+          "file_type": "video/mp4",
+          "width": 360,
+          "height": 640,
+          "fps": 60,
+          "link": "https://videos.pexels.com/video-files/35075300/14858240_360_640_60fps.mp4"
+        }
+      ]
+    },
+    {
+      "id": 6980346,
+      "exercise_id": "dumbbell_biceps_curl",
+      "url": "https://www.pexels.com/video/video-of-a-man-lifting-dumbbells-6980346/",
+      "duration": 13,
+      "user": {
+        "name": "Monstera Production"
+      },
+      "video_files": [
+        {
+          "quality": "sd",
+          "file_type": "video/mp4",
+          "width": 960,
+          "height": 506,
+          "fps": 30,
+          "link": "https://videos.pexels.com/video-files/6980346/6980346-sd_960_506_30fps.mp4"
+        }
+      ]
+    },
+    {
+      "id": 36519964,
+      "exercise_id": "dumbbell_biceps_curl",
+      "url": "https://www.pexels.com/video/young-man-performing-bicep-curl-in-gym-36519964/",
+      "duration": 38,
+      "user": {
+        "name": "NoomaN YolchU"
+      },
+      "video_files": [
+        {
+          "quality": null,
+          "file_type": "video/mp4",
+          "width": 640,
+          "height": 360,
+          "fps": 30,
+          "link": "https://videos.pexels.com/video-files/36519964/15485459_640_360_30fps.mp4"
+        }
+      ]
+    },
+    {
+      "id": 5319430,
+      "exercise_id": "dumbbell_biceps_curl",
+      "url": "https://www.pexels.com/video/a-man-working-out-using-dumbbell-5319430/",
+      "duration": 20,
+      "user": {
+        "name": "Tima Miroshnichenko"
+      },
+      "video_files": [
+        {
+          "quality": "sd",
+          "file_type": "video/mp4",
+          "width": 640,
+          "height": 360,
+          "fps": 25,
+          "link": "https://videos.pexels.com/video-files/5319430/5319430-sd_640_360_25fps.mp4"
+        }
+      ]
+    },
+    {
+      "id": 7187424,
+      "exercise_id": "dumbbell_biceps_curl",
+      "url": "https://www.pexels.com/video/a-man-lifting-dumbbells-7187424/",
+      "duration": 7,
+      "user": {
+        "name": "RDNE Stock project"
+      },
+      "video_files": [
+        {
+          "quality": "sd",
+          "file_type": "video/mp4",
+          "width": 640,
+          "height": 360,
+          "fps": 24,
+          "link": "https://videos.pexels.com/video-files/7187424/7187424-sd_640_360_24fps.mp4"
+        }
+      ]
+    },
+    {
+      "id": 6547797,
+      "exercise_id": "dumbbell_biceps_curl",
+      "url": "https://www.pexels.com/video/man-lifting-dumbbells-in-front-of-the-mirror-6547797/",
+      "duration": 10,
+      "user": {
+        "name": "Andres Ayrton"
+      },
+      "video_files": [
+        {
+          "quality": "sd",
+          "file_type": "video/mp4",
+          "width": 360,
+          "height": 640,
+          "fps": 23.98,
+          "link": "https://videos.pexels.com/video-files/6547797/6547797-sd_360_640_24fps.mp4"
+        }
+      ]
+    },
+    {
+      "id": 35181463,
+      "exercise_id": "dumbbell_biceps_curl",
+      "url": "https://www.pexels.com/video/man-performing-bicep-curls-in-gym-35181463/",
+      "duration": 38,
+      "user": {
+        "name": "Instituto Alpha Fitness"
+      },
+      "video_files": [
+        {
+          "quality": null,
+          "file_type": "video/mp4",
+          "width": 640,
+          "height": 360,
+          "fps": 60,
+          "link": "https://videos.pexels.com/video-files/35181463/14904456_640_360_60fps.mp4"
+        }
+      ]
+    },
+    {
+      "id": 34957899,
+      "exercise_id": "dumbbell_biceps_curl",
+      "url": "https://www.pexels.com/video/man-performing-dumbbell-curls-in-gym-34957899/",
+      "duration": 50,
+      "user": {
+        "name": "Instituto Alpha Fitness"
+      },
+      "video_files": [
+        {
+          "quality": null,
+          "file_type": "video/mp4",
+          "width": 360,
+          "height": 640,
+          "fps": 60,
+          "link": "https://videos.pexels.com/video-files/34957899/14808354_360_640_60fps.mp4"
+        }
+      ]
+    },
+    {
+      "id": 4367577,
+      "exercise_id": "dumbbell_biceps_curl",
+      "url": "https://www.pexels.com/video/a-man-doing-biceps-curls-4367577/",
+      "duration": 15,
+      "user": {
+        "name": "Pavel Danilyuk"
+      },
+      "video_files": [
+        {
+          "quality": "sd",
+          "file_type": "video/mp4",
+          "width": 640,
+          "height": 360,
+          "fps": 29.97,
+          "link": "https://videos.pexels.com/video-files/4367577/4367577-sd_640_360_30fps.mp4"
+        }
+      ]
+    },
+    {
+      "id": 5837657,
+      "exercise_id": "dumbbell_biceps_curl",
+      "url": "https://www.pexels.com/video/man-using-dumbbells-5837657/",
+      "duration": 17,
+      "user": {
+        "name": "RDNE Stock project"
+      },
+      "video_files": [
+        {
+          "quality": "sd",
+          "file_type": "video/mp4",
+          "width": 640,
+          "height": 360,
+          "fps": 23.98,
+          "link": "https://videos.pexels.com/video-files/5837657/5837657-sd_640_360_24fps.mp4"
+        }
+      ]
+    },
+    {
+      "id": 4108254,
+      "exercise_id": "dumbbell_biceps_curl",
+      "url": "https://www.pexels.com/video/a-man-doing-exercise-for-biceps-4108254/",
+      "duration": 24,
+      "user": {
+        "name": "Cliff Booth"
+      },
+      "video_files": [
+        {
+          "quality": "sd",
+          "file_type": "video/mp4",
+          "width": 640,
+          "height": 360,
+          "fps": 25,
+          "link": "https://videos.pexels.com/video-files/4108254/4108254-sd_640_360_25fps.mp4"
+        }
+      ]
+    },
+    {
+      "id": 37281095,
+      "exercise_id": "dumbbell_biceps_curl",
+      "url": "https://www.pexels.com/video/bodybuilding-workout-with-bicep-curl-routine-37281095/",
+      "duration": 78,
+      "user": {
+        "name": "Dishant Babariya"
+      },
+      "video_files": [
+        {
+          "quality": null,
+          "file_type": "video/mp4",
+          "width": 360,
+          "height": 640,
+          "fps": 25,
+          "link": "https://videos.pexels.com/video-files/37281095/15793580_360_640_25fps.mp4"
+        }
+      ]
+    },
+    {
+      "id": 6455077,
+      "exercise_id": "dumbbell_biceps_curl",
+      "url": "https://www.pexels.com/video/a-man-doing-bicep-curls-6455077/",
+      "duration": 10,
+      "user": {
+        "name": "Julia Larson"
+      },
+      "video_files": [
+        {
+          "quality": "sd",
+          "file_type": "video/mp4",
+          "width": 360,
+          "height": 640,
+          "fps": 23.98,
+          "link": "https://videos.pexels.com/video-files/6455077/6455077-sd_360_640_24fps.mp4"
+        }
+      ]
+    },
+    {
+      "id": 15528204,
+      "exercise_id": "dumbbell_biceps_curl",
+      "url": "https://www.pexels.com/video/a-man-doing-biceps-exercises-with-dumbbells-at-the-gym-15528204/",
+      "duration": 25,
+      "user": {
+        "name": "Markofit Production"
+      },
+      "video_files": [
+        {
+          "quality": "sd",
+          "file_type": "video/mp4",
+          "width": 640,
+          "height": 360,
+          "fps": 25,
+          "link": "https://videos.pexels.com/video-files/15528204/15528204-sd_640_360_25fps.mp4"
+        }
+      ]
+    },
+    {
+      "id": 6547801,
+      "exercise_id": "dumbbell_biceps_curl",
+      "url": "https://www.pexels.com/video/a-man-doing-dumbbell-curls-6547801/",
+      "duration": 10,
+      "user": {
+        "name": "Andres Ayrton"
+      },
+      "video_files": [
+        {
+          "quality": "sd",
+          "file_type": "video/mp4",
+          "width": 360,
+          "height": 640,
+          "fps": 23.98,
+          "link": "https://videos.pexels.com/video-files/6547801/6547801-sd_360_640_24fps.mp4"
+        }
+      ]
+    },
+    {
+      "id": 4159116,
+      "exercise_id": "dumbbell_biceps_curl",
+      "url": "https://www.pexels.com/video/a-man-doing-dumbbell-curls-4159116/",
+      "duration": 2,
+      "user": {
+        "name": "Michelangelo Buonarroti"
+      },
+      "video_files": [
+        {
+          "quality": "sd",
+          "file_type": "video/mp4",
+          "width": 360,
+          "height": 640,
+          "fps": 24,
+          "link": "https://videos.pexels.com/video-files/4159116/4159116-sd_360_640_24fps.mp4"
+        }
+      ]
+    },
+    {
+      "id": 6389045,
+      "exercise_id": "dumbbell_biceps_curl",
+      "url": "https://www.pexels.com/video/woman-doing-alternating-bicep-curls-6389045/",
+      "duration": 18,
+      "user": {
+        "name": "Tima Miroshnichenko"
+      },
+      "video_files": [
+        {
+          "quality": "sd",
+          "file_type": "video/mp4",
+          "width": 640,
+          "height": 360,
+          "fps": 25,
+          "link": "https://videos.pexels.com/video-files/6389045/6389045-sd_640_360_25fps.mp4"
+        }
+      ]
+    },
+    {
+      "id": 4159059,
+      "exercise_id": "dumbbell_biceps_curl",
+      "url": "https://www.pexels.com/video/a-man-doing-dumbbell-curls-4159059/",
+      "duration": 3,
+      "user": {
+        "name": "Michelangelo Buonarroti"
+      },
+      "video_files": [
+        {
+          "quality": "sd",
+          "file_type": "video/mp4",
+          "width": 360,
+          "height": 640,
+          "fps": 24,
+          "link": "https://videos.pexels.com/video-files/4159059/4159059-sd_360_640_24fps.mp4"
+        }
+      ]
+    },
+    {
+      "id": 6286162,
+      "exercise_id": "dumbbell_biceps_curl",
+      "url": "https://www.pexels.com/video/woman-doing-bicep-curls-6286162/",
+      "duration": 15,
+      "user": {
+        "name": "Gustavo Fring"
+      },
+      "video_files": [
+        {
+          "quality": "sd",
+          "file_type": "video/mp4",
+          "width": 640,
+          "height": 360,
+          "fps": 29.97,
+          "link": "https://videos.pexels.com/video-files/6286162/6286162-sd_640_360_30fps.mp4"
+        }
+      ]
+    },
+    {
+      "id": 41237531,
+      "exercise_id": "dumbbell_biceps_curl",
+      "url": "https://www.pexels.com/video/female-gym-workout-with-curling-weights-41237531/",
+      "duration": 19,
+      "user": {
+        "name": "Oksana Kyzyma"
+      },
+      "video_files": [
+        {
+          "quality": null,
+          "file_type": "video/mp4",
+          "width": 360,
+          "height": 640,
+          "fps": 30,
+          "link": "https://videos.pexels.com/video-files/41237531/17669101_360_640_30fps.mp4"
+        }
+      ]
+    },
+    {
+      "id": 4367638,
+      "exercise_id": "dumbbell_biceps_curl",
+      "url": "https://www.pexels.com/video/a-man-doing-cable-biceps-curls-4367638/",
+      "duration": 18,
+      "user": {
+        "name": "Pavel Danilyuk"
+      },
+      "video_files": [
+        {
+          "quality": "sd",
+          "file_type": "video/mp4",
+          "width": 640,
+          "height": 360,
+          "fps": 29.97,
+          "link": "https://videos.pexels.com/video-files/4367638/4367638-sd_640_360_30fps.mp4"
+        }
+      ]
+    },
+    {
+      "id": 4065452,
+      "exercise_id": "bodyweight_squat",
+      "url": "https://www.pexels.com/video/a-man-doing-stretching-near-the-lake-4065452/",
+      "duration": 20,
+      "user": {
+        "name": "Pavel Danilyuk"
+      },
+      "video_files": [
+        {
+          "quality": "sd",
+          "file_type": "video/mp4",
+          "width": 640,
+          "height": 360,
+          "fps": 29.97,
+          "link": "https://videos.pexels.com/video-files/4065452/4065452-sd_640_360_30fps.mp4"
+        }
+      ]
+    },
+    {
+      "id": 5025965,
+      "exercise_id": "bodyweight_squat",
+      "url": "https://www.pexels.com/video/woman-doing-a-squat-exercise-5025965/",
+      "duration": 16,
+      "user": {
+        "name": "olia danilevich"
+      },
+      "video_files": [
+        {
+          "quality": "sd",
+          "file_type": "video/mp4",
+          "width": 360,
+          "height": 640,
+          "fps": 25,
+          "link": "https://videos.pexels.com/video-files/5025965/5025965-sd_360_640_25fps.mp4"
+        }
+      ]
+    },
+    {
+      "id": 7426039,
+      "exercise_id": "bodyweight_squat",
+      "url": "https://www.pexels.com/video/man-doing-exercise-7426039/",
+      "duration": 10,
+      "user": {
+        "name": "Kindel Media"
+      },
+      "video_files": [
+        {
+          "quality": "sd",
+          "file_type": "video/mp4",
+          "width": 640,
+          "height": 360,
+          "fps": 30,
+          "link": "https://videos.pexels.com/video-files/7426039/7426039-sd_640_360_30fps.mp4"
+        }
+      ]
+    }
+  ]
+}

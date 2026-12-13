@@ -32,12 +32,14 @@ import {
   parseExerciseId,
   parseModels,
   parseVideoIds,
+  pexelsSourceFor,
   pickPexelsFile,
   planContactSheets,
 } from "../src/features/live-coaching/capture/headless.ts";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const FIXTURES = resolve(here, "../../../data/evaluation-fixtures/vision");
+const PEXELS_SOURCES = resolve(here, "../../../data/evaluation-fixtures/pexels-sources.json");
 const MAX_VIDEO_BYTES = 150 * 1024 * 1024;
 
 const [command, ...rest] = process.argv.slice(2);
@@ -78,24 +80,31 @@ const sha256 = (buf) => createHash("sha256").update(buf).digest("hex");
 const log = (...m) => console.log(`[vision-capture]`, ...m);
 
 // ---------------------------------------------------------------------------------------------
-// fetch: Pexels API → mp4 files (never inside the repo) + clips.json
+// fetch: Pexels API (or the committed sources file) → mp4 files (never inside the repo) + clips.json
 // ---------------------------------------------------------------------------------------------
 async function fetchPexels() {
   const exercise = parseExerciseId(need("exercise"));
   const ids = parseVideoIds(need("ids"));
   const out = resolve(need("out"));
   const key = process.env.PEXELS_API_KEY;
-  if (!key) throw new Error("PEXELS_API_KEY is not set (repository secret, see ADR-0012)");
+  // Without a key, ids are looked up in the committed sources file (ADR-0012 amendment).
+  const sources = key ? null : readFileSync(PEXELS_SOURCES, "utf8");
+  if (!key) log("PEXELS_API_KEY not set: using data/evaluation-fixtures/pexels-sources.json");
   mkdirSync(out, { recursive: true });
   const clips = [];
   for (const id of ids) {
-    const res = await fetch(`https://api.pexels.com/videos/videos/${id}`, {
-      headers: { Authorization: key },
-      signal: AbortSignal.timeout(30_000),
-    });
-    if (!res.ok) throw new Error(`Pexels API: video ${id} → HTTP ${res.status}`);
-    const video = await res.json();
-    if (String(video.id) !== id) throw new Error(`Pexels API answered video ${video.id} for ${id}`);
+    let video;
+    if (key) {
+      const res = await fetch(`https://api.pexels.com/videos/videos/${id}`, {
+        headers: { Authorization: key },
+        signal: AbortSignal.timeout(30_000),
+      });
+      if (!res.ok) throw new Error(`Pexels API: video ${id} → HTTP ${res.status}`);
+      video = await res.json();
+    } else {
+      video = pexelsSourceFor(sources, exercise, id);
+    }
+    if (String(video.id) !== id) throw new Error(`Pexels answered video ${video.id} for ${id}`);
     // a re-capture of a committed clip downloads the same rendition, so the comparison is fair
     const existing = join(FIXTURES, exercise, `${clipIdFor(id, "lite")}.landmarks.json`);
     const prefer = existsSync(existing)

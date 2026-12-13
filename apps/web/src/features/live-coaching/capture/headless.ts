@@ -82,6 +82,45 @@ export interface PexelsVideo {
   }[];
 }
 
+/**
+ * A Pexels video recorded in `data/evaluation-fixtures/pexels-sources.json`, for runs without a
+ * PEXELS_API_KEY (ADR-0012 amendment, Dec 2026: new Pexels API keys were paused). Entries hold the
+ * same fields as the API answer, read from each clip's public page. The id must be listed under
+ * the exercise being captured; file links are still checked by `pickPexelsFile`.
+ */
+export function pexelsSourceFor(json: string, exerciseId: string, videoId: string): PexelsVideo {
+  const exercise = parseExerciseId(exerciseId);
+  const id = parseVideoIds(videoId)[0];
+  const doc = JSON.parse(json) as { videos?: unknown };
+  if (!Array.isArray(doc.videos)) throw new Error("pexels sources: expected a `videos` array");
+  const found = doc.videos.find(
+    (v): v is Record<string, unknown> =>
+      typeof v === "object" && v !== null && String((v as { id?: unknown }).id) === id,
+  );
+  if (!found) throw new Error(`video ${id} is not in the Pexels sources file`);
+  if (found.exercise_id !== exercise) {
+    throw new Error(`video ${id} is recorded for ${String(found.exercise_id)}, not ${exercise}`);
+  }
+  if (typeof found.id !== "number" || !Array.isArray(found.video_files)) {
+    throw new Error(`video ${id}: malformed entry in the Pexels sources file`);
+  }
+  const user = found.user as { name?: unknown } | undefined;
+  return {
+    id: found.id,
+    url: typeof found.url === "string" ? found.url : undefined,
+    duration: typeof found.duration === "number" ? found.duration : undefined,
+    user: typeof user?.name === "string" ? { name: user.name } : undefined,
+    video_files: found.video_files.map((f: Record<string, unknown>) => ({
+      quality: typeof f.quality === "string" ? f.quality : null,
+      file_type: typeof f.file_type === "string" ? f.file_type : null,
+      width: typeof f.width === "number" ? f.width : null,
+      height: typeof f.height === "number" ? f.height : null,
+      fps: typeof f.fps === "number" ? f.fps : null,
+      link: typeof f.link === "string" ? f.link : "",
+    })),
+  };
+}
+
 export interface PickedFile {
   link: string;
   width: number;

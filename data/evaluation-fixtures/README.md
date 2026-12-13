@@ -166,8 +166,10 @@ The recorded fixtures come from 25 stock videos on [Pexels](https://www.pexels.c
 
 Stock clips can be captured without a local machine. The **Vision capture** workflow downloads Pexels videos by id, runs `/dev/capture` headless in Chromium (same page, worker and model as above), and pushes the results to a throwaway branch `fixtures/<exercise_id>-<run_id>`. The branch holds the landmark files at their repo paths, `capture/manifest.json` (rendition, sha256, delegate, detection share per clip), and contact sheets with one frame per 150 ms (`capture/sheets/`, no skeleton). The videos never leave the runner.
 
+Without a `PEXELS_API_KEY` secret (Pexels paused new keys in December 2026), the workflow downloads only clips listed in [`pexels-sources.json`](pexels-sources.json): one public `videos.pexels.com` address per clip, plus the page URL and creator, read from the clip's Pexels page. Add a clip by adding its entry there first.
+
 ```sh
-gh workflow run vision-capture.yml -f exercise_id=push_up -f video_ids=123,456   # needs the PEXELS_API_KEY secret
+gh workflow run vision-capture.yml -f exercise_id=push_up -f video_ids=123,456   # ids listed in pexels-sources.json, or a PEXELS_API_KEY secret
 git fetch origin fixtures/push_up-<run_id>
 git checkout origin/fixtures/push_up-<run_id> -- data/evaluation-fixtures/vision/push_up/pexels_123.landmarks.json
 ```
