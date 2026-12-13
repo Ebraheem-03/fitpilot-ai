@@ -1,4 +1,4 @@
-import { readdirSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { LandmarkFixture } from "@fitpilot/exercise-contracts";
 import { describe, expect, it } from "vitest";
@@ -13,6 +13,7 @@ import {
   parseExerciseId,
   parseModels,
   parseVideoIds,
+  pexelsSourceFor,
   pickPexelsFile,
   planContactSheets,
   type PexelsVideo,
@@ -309,5 +310,70 @@ describe("compareFixtures", () => {
     const a = fixture([raw(0)]);
     const b = { ...a, landmark_names: a.landmark_names.slice(1) };
     expect(() => compareFixtures(a, b)).toThrow(/landmark/);
+  });
+});
+
+describe("pexelsSourceFor", () => {
+  const sources = (videos: unknown[]) => JSON.stringify({ videos });
+  const entry = (extra: Record<string, unknown> = {}) => ({
+    id: 4367576,
+    exercise_id: "push_up",
+    url: "https://www.pexels.com/video/a-man-doing-push-ups-4367576/",
+    duration: 31,
+    user: { name: "Pavel Danilyuk" },
+    video_files: [
+      {
+        quality: "sd",
+        file_type: "video/mp4",
+        width: 640,
+        height: 360,
+        fps: 29.97,
+        link: "https://videos.pexels.com/video-files/4367576/4367576-sd_640_360_30fps.mp4",
+      },
+    ],
+    ...extra,
+  });
+
+  it("returns the recorded video for an id of the right exercise", () => {
+    const video = pexelsSourceFor(sources([entry()]), "push_up", "4367576");
+    expect(video.id).toBe(4367576);
+    expect(pickPexelsFile(video).width).toBe(640);
+  });
+
+  it("refuses an id that is not recorded", () => {
+    expect(() => pexelsSourceFor(sources([entry()]), "push_up", "1")).toThrow(/not in/);
+  });
+
+  it("refuses a video recorded for another exercise", () => {
+    expect(() => pexelsSourceFor(sources([entry()]), "bodyweight_squat", "4367576")).toThrow(
+      /push_up/,
+    );
+  });
+
+  it("refuses a file link off the Pexels video host", () => {
+    const bad = entry({
+      video_files: [{ ...entry().video_files[0], link: "https://example.com/x.mp4" }],
+    });
+    expect(() => pickPexelsFile(pexelsSourceFor(sources([bad]), "push_up", "4367576"))).toThrow(
+      /usable/,
+    );
+  });
+
+  it("refuses a malformed file", () => {
+    expect(() => pexelsSourceFor("{}", "push_up", "4367576")).toThrow(/videos/);
+    expect(() => pexelsSourceFor(sources([{ id: "x" }]), "push_up", "1")).toThrow();
+  });
+
+  it("covers every clip id in the committed sources file", () => {
+    const raw = readFileSync(
+      join(import.meta.dirname, "../../../../../../data/evaluation-fixtures/pexels-sources.json"),
+      "utf8",
+    );
+    const { videos } = JSON.parse(raw) as { videos: { id: number; exercise_id: string }[] };
+    expect(videos.length).toBeGreaterThan(0);
+    for (const v of videos) {
+      const video = pexelsSourceFor(raw, v.exercise_id, String(v.id));
+      expect(() => pickPexelsFile(video)).not.toThrow();
+    }
   });
 });
