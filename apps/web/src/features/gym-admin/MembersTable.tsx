@@ -60,7 +60,9 @@ export function MembersTable({
           role="region"
           aria-label="Members table (scrolls sideways on small screens)"
           tabIndex={0}
-          className="overflow-x-auto rounded-xl border border-border"
+          // relative: the containing block of the sr-only "Actions" header, so it scrolls with
+          // the table instead of widening the page on a phone
+          className="relative overflow-x-auto rounded-xl border border-border"
         >
           <table className="w-full text-left text-sm" data-testid="gym-members">
             <thead className="bg-surface text-muted">

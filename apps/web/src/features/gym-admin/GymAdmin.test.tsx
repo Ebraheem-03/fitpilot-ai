@@ -102,6 +102,15 @@ describe("MembersTable", () => {
   const manage = async (name: string) =>
     userEvent.click(within(row(name)).getByRole("button", { name: `Manage ${name}` }));
 
+  it("keeps the visually hidden Actions header inside the sideways-scrolling region", () => {
+    render(ui());
+    // `sr-only` is position:absolute; without a positioned scroll region it escapes the region
+    // and the whole page scrolls sideways on a phone (found by gym-operations.spec.ts at 390 px)
+    const region = screen.getByRole("region", { name: /^Members table/ });
+    expect(region.className.split(" ")).toContain("relative");
+    expect(region.querySelector(".sr-only")?.textContent).toBe("Actions");
+  });
+
   it("lists name, role, status, trainer, workouts and last workout; axe-clean when open", async () => {
     const { container } = render(ui());
     expect(Array.from(row("Sam").querySelectorAll("td")).map((td) => td.textContent)).toEqual([
