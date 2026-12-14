@@ -1,0 +1,16 @@
+{
+  "format_version": 1,
+  "clip_id": "pexels_6293130",
+  "exercise_id": "dumbbell_biceps_curl",
+  "camera_view": "front",
+  "facing": "camera",
+  "supported": false,
+  "conditions": {
+    "lighting": "normal",
+    "clothing": "fitted",
+    "notes": "picks weights up, then push-in to a close-up; hands leave the bottom edge"
+  },
+  "reps": [],
+  "untrackable_ranges_ms": [],
+  "annotated_by": "claude-visual"
+}

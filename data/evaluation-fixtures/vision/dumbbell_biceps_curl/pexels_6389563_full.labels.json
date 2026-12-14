@@ -1,0 +1,82 @@
+{
+  "format_version": 1,
+  "clip_id": "pexels_6389563_full",
+  "exercise_id": "dumbbell_biceps_curl",
+  "camera_view": "front",
+  "facing": "camera",
+  "supported": true,
+  "conditions": {
+    "lighting": "backlit",
+    "clothing": "fitted",
+    "notes": "Pexels 6389563: push-in then static, knees up, hazy, alternating with holds; opens at the top"
+  },
+  "reps": [
+    {
+      "start_ms": 0,
+      "bottom_ms": 150,
+      "end_ms": 900,
+      "full_depth": true
+    },
+    {
+      "start_ms": 2100,
+      "bottom_ms": 2850,
+      "end_ms": 3900,
+      "full_depth": true
+    },
+    {
+      "start_ms": 5100,
+      "bottom_ms": 6000,
+      "end_ms": 7050,
+      "full_depth": true
+    },
+    {
+      "start_ms": 8400,
+      "bottom_ms": 9450,
+      "end_ms": 10650,
+      "full_depth": true
+    },
+    {
+      "start_ms": 11550,
+      "bottom_ms": 12600,
+      "end_ms": 13650,
+      "full_depth": true
+    },
+    {
+      "start_ms": 15150,
+      "bottom_ms": 16050,
+      "end_ms": 17250,
+      "full_depth": true
+    },
+    {
+      "start_ms": 18000,
+      "bottom_ms": 18975,
+      "end_ms": 20250,
+      "full_depth": true
+    },
+    {
+      "start_ms": 21450,
+      "bottom_ms": 22425,
+      "end_ms": 23550,
+      "full_depth": true
+    },
+    {
+      "start_ms": 24750,
+      "bottom_ms": 25875,
+      "end_ms": 27150,
+      "full_depth": true
+    }
+  ],
+  "untrackable_ranges_ms": [],
+  "annotated_by": "claude-visual",
+  "cue_labels": {
+    "rules": [
+      {
+        "rule_id": "curl.range.partial",
+        "method": "from_rep_labels",
+        "expected_reps": [],
+        "not_expected_reps": [0, 1, 2, 3, 4, 5, 6, 7, 8],
+        "notes": "From the by-eye full_depth rep labels (contact sheets, M4 S1): every labelled rep reached the top and returned to a straight arm, so none warrants 'bring the weight higher'."
+      }
+    ]
+  }
+}

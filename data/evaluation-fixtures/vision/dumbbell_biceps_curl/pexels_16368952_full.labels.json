@@ -1,0 +1,15 @@
+{
+  "format_version": 1,
+  "clip_id": "pexels_16368952_full",
+  "exercise_id": "dumbbell_biceps_curl",
+  "camera_view": "three_quarter",
+  "supported": false,
+  "conditions": {
+    "lighting": "normal",
+    "clothing": "fitted",
+    "notes": "high drifting camera, side to three-quarter; bend-over at the end"
+  },
+  "reps": [],
+  "untrackable_ranges_ms": [],
+  "annotated_by": "claude-visual"
+}

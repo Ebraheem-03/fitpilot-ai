@@ -1,0 +1,58 @@
+{
+  "format_version": 1,
+  "clip_id": "pexels_6388424_full",
+  "exercise_id": "dumbbell_biceps_curl",
+  "camera_view": "front",
+  "facing": "camera",
+  "supported": true,
+  "conditions": {
+    "lighting": "backlit",
+    "clothing": "fitted",
+    "notes": "Pexels 6388424: whole body, small in frame, hazy, alternating with holds"
+  },
+  "reps": [
+    {
+      "start_ms": 3600,
+      "bottom_ms": 4200,
+      "end_ms": 5250,
+      "full_depth": true
+    },
+    {
+      "start_ms": 6300,
+      "bottom_ms": 7275,
+      "end_ms": 8400,
+      "full_depth": true
+    },
+    {
+      "start_ms": 9600,
+      "bottom_ms": 10500,
+      "end_ms": 11550,
+      "full_depth": true
+    },
+    {
+      "start_ms": 12600,
+      "bottom_ms": 13575,
+      "end_ms": 14700,
+      "full_depth": true
+    },
+    {
+      "start_ms": 15900,
+      "bottom_ms": 16800,
+      "end_ms": 17850,
+      "full_depth": true
+    }
+  ],
+  "untrackable_ranges_ms": [],
+  "annotated_by": "claude-visual",
+  "cue_labels": {
+    "rules": [
+      {
+        "rule_id": "curl.range.partial",
+        "method": "from_rep_labels",
+        "expected_reps": [],
+        "not_expected_reps": [0, 1, 2, 3, 4],
+        "notes": "From the by-eye full_depth rep labels (contact sheets, M4 S1): every labelled rep reached the top and returned to a straight arm, so none warrants 'bring the weight higher'."
+      }
+    ]
+  }
+}

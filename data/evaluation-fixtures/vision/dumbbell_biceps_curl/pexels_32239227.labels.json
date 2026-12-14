@@ -1,0 +1,15 @@
+{
+  "format_version": 1,
+  "clip_id": "pexels_32239227",
+  "exercise_id": "dumbbell_biceps_curl",
+  "camera_view": "three_quarter",
+  "supported": false,
+  "conditions": {
+    "lighting": "dim",
+    "clothing": "fitted",
+    "notes": "lateral raise (not a curl), hips up"
+  },
+  "reps": [],
+  "untrackable_ranges_ms": [],
+  "annotated_by": "claude-visual"
+}

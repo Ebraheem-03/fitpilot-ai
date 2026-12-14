@@ -1,0 +1,19 @@
+{
+  "format_version": 1,
+  "clip_id": "pexels_6326722",
+  "exercise_id": "dumbbell_biceps_curl",
+  "camera_view": "side",
+  "facing": "right",
+  "supported": false,
+  "conditions": {
+    "lighting": "normal",
+    "clothing": "fitted",
+    "notes": "waist up; hands leave the bottom edge at the bottom of reps"
+  },
+  "reps": [],
+  "untrackable_ranges_ms": [
+    [3750, 5250],
+    [7800, 9300]
+  ],
+  "annotated_by": "claude-visual"
+}

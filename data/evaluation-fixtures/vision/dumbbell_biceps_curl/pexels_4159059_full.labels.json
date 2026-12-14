@@ -1,0 +1,34 @@
+{
+  "format_version": 1,
+  "clip_id": "pexels_4159059_full",
+  "exercise_id": "dumbbell_biceps_curl",
+  "camera_view": "side",
+  "facing": "right",
+  "supported": true,
+  "conditions": {
+    "lighting": "normal",
+    "clothing": "fitted",
+    "notes": "Pexels 4159059: home, whole body, both arms together, one rep"
+  },
+  "reps": [
+    {
+      "start_ms": 450,
+      "bottom_ms": 1200,
+      "end_ms": 2250,
+      "full_depth": true
+    }
+  ],
+  "untrackable_ranges_ms": [],
+  "annotated_by": "claude-visual",
+  "cue_labels": {
+    "rules": [
+      {
+        "rule_id": "curl.range.partial",
+        "method": "from_rep_labels",
+        "expected_reps": [],
+        "not_expected_reps": [0],
+        "notes": "From the by-eye full_depth rep labels (contact sheets, M4 S1): every labelled rep reached the top and returned to a straight arm, so none warrants 'bring the weight higher'."
+      }
+    ]
+  }
+}

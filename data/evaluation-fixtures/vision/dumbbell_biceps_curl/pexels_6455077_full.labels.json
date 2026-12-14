@@ -1,0 +1,15 @@
+{
+  "format_version": 1,
+  "clip_id": "pexels_6455077_full",
+  "exercise_id": "dumbbell_biceps_curl",
+  "camera_view": "three_quarter",
+  "supported": false,
+  "conditions": {
+    "lighting": "normal",
+    "clothing": "fitted",
+    "notes": "camera orbits side to three-quarter, legs cut"
+  },
+  "reps": [],
+  "untrackable_ranges_ms": [],
+  "annotated_by": "claude-visual"
+}
