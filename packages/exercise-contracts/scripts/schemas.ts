@@ -11,10 +11,13 @@ import {
   CoachConversationSummary,
   CoachMessageRequest,
   CoachReply,
+  EscalationResolveRequest,
   EscalationView,
   ExerciseContract,
   GymJoinRequest,
   GymMembershipView,
+  MemberEscalationRequest,
+  MemberEscalationView,
   PlanModificationRequest,
   IngredientTable,
   MealPlan,
@@ -31,6 +34,10 @@ import {
   SystemHealth,
   TrainingPlan,
   TrainerAssignmentView,
+  TrainerEscalationRequest,
+  TrainerMemberDetail,
+  TrainerMemberSummary,
+  TrainerPlanModificationRequest,
   TrainingPlanResource,
 } from "../src";
 import * as gymAdmin from "../src/gym-admin";
@@ -86,6 +93,14 @@ export const GENERATED: Record<string, unknown> = {
   "trainer-assignment.schema.json": z.toJSONSchema(TrainerAssignmentView),
   "audit-event.schema.json": z.toJSONSchema(AuditEventView),
   "escalation.schema.json": z.toJSONSchema(EscalationView),
+  // M5 S3 trainer API and S4 escalations (FR-11, FR-06, FR-10)
+  "trainer-member-summary.schema.json": z.toJSONSchema(TrainerMemberSummary),
+  "trainer-member-detail.schema.json": z.toJSONSchema(TrainerMemberDetail),
+  "trainer-plan-modification-request.schema.json": z.toJSONSchema(TrainerPlanModificationRequest),
+  "member-escalation-request.schema.json": z.toJSONSchema(MemberEscalationRequest),
+  "trainer-escalation-request.schema.json": z.toJSONSchema(TrainerEscalationRequest),
+  "escalation-resolve-request.schema.json": z.toJSONSchema(EscalationResolveRequest),
+  "member-escalation.schema.json": z.toJSONSchema(MemberEscalationView),
   // rule_id -> { exercise_id, measurements }: the API rejects undeclared rules and keys with it
   "cue-rules.json": CUE_RULES,
 };

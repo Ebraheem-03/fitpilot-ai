@@ -1,5 +1,17 @@
 import { describe, expect, it } from "vitest";
-import { AuditEventView, EscalationView, GymJoinRequest, GymMembershipView } from "../src";
+import {
+  AuditEventView,
+  EscalationResolveRequest,
+  EscalationView,
+  GymJoinRequest,
+  GymMembershipView,
+  MemberEscalationRequest,
+  MemberEscalationView,
+  TrainerEscalationRequest,
+  TrainerMemberDetail,
+  TrainerMemberSummary,
+  TrainerPlanModificationRequest,
+} from "../src";
 
 const ID = "11111111-1111-4111-8111-111111111111";
 const AT = "2026-12-14T10:00:00+00:00";
@@ -92,6 +104,91 @@ describe("escalation", () => {
     expect(EscalationView.safeParse({ ...escalation, note: "x".repeat(281) }).success).toBe(false);
     expect(EscalationView.safeParse({ ...escalation, reason_code: "Knee pain" }).success).toBe(
       false,
+    );
+  });
+});
+
+describe("trainer and escalation requests", () => {
+  const edit = { kind: "adjust", day_of_week: "monday", exercise_id: "bodyweight_squat", sets: 4 };
+
+  it("needs a reason for a trainer plan change", () => {
+    expect(
+      TrainerPlanModificationRequest.safeParse({ edits: [edit], reason: " Ease in " }).data?.reason,
+    ).toBe("Ease in");
+    for (const reason of [undefined, "", "   ", "x".repeat(201)]) {
+      expect(TrainerPlanModificationRequest.safeParse({ edits: [edit], reason }).success).toBe(
+        false,
+      );
+    }
+    expect(TrainerPlanModificationRequest.safeParse({ edits: [], reason: "x" }).success).toBe(
+      false,
+    );
+  });
+
+  it("takes only fixed reason and resolution codes and short notes", () => {
+    expect(MemberEscalationRequest.parse({ reason_code: "plan_too_hard" })).toEqual({
+      reason_code: "plan_too_hard",
+      note: null,
+      gym_id: null,
+    });
+    for (const bad of [
+      { reason_code: "my knee hurts" },
+      { reason_code: "other", note: "x".repeat(281) },
+      { reason_code: "other", note: "  " },
+    ]) {
+      expect(MemberEscalationRequest.safeParse(bad).success).toBe(false);
+    }
+    expect(EscalationResolveRequest.safeParse({ resolution_code: "advice_given" }).success).toBe(
+      true,
+    );
+    expect(EscalationResolveRequest.safeParse({ resolution_code: "fixed" }).success).toBe(false);
+    expect(
+      TrainerEscalationRequest.safeParse({ member_id: ID, reason_code: "technique_question" })
+        .success,
+    ).toBe(true);
+  });
+
+  it("shows the member no notes, only codes and the safety flag", () => {
+    const view = {
+      id: ID,
+      gym_id: ID,
+      source: "member_request",
+      reason_code: "pain_or_discomfort",
+      status: "open",
+      created_at: AT,
+      resolution_code: null,
+      resolved_at: null,
+      safety_notice: true,
+    };
+    expect(MemberEscalationView.safeParse(view).success).toBe(true);
+    expect(MemberEscalationView.safeParse({ ...view, note: "x" }).success).toBe(false);
+  });
+});
+
+describe("trainer member views", () => {
+  const row = {
+    member_id: ID,
+    gym_id: ID,
+    display_name: "Sam",
+    membership_status: "active",
+    assigned_at: AT,
+    last_completed_at: null,
+    sessions_last_30_days: 0,
+    open_escalations: 0,
+    plan_status: "none",
+  };
+
+  it("accepts a member without workouts or a plan", () => {
+    expect(TrainerMemberSummary.safeParse(row).success).toBe(true);
+  });
+
+  it("has no room for nutrition, chats or consent records", () => {
+    for (const extra of [{ allergies: [] }, { nutrition: {} }, { chat_consent: true }]) {
+      expect(TrainerMemberSummary.safeParse({ ...row, ...extra }).success).toBe(false);
+    }
+    const keys = Object.keys(TrainerMemberDetail.shape);
+    expect(keys.sort()).toEqual(
+      ["current_plan", "member", "plan_versions", "progress", "recent_sessions"].sort(),
     );
   });
 });
