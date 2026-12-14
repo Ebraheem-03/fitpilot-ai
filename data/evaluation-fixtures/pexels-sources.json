@@ -1862,6 +1862,348 @@
           "link": "https://videos.pexels.com/video-files/32239227/13749240_640_360_24fps.mp4"
         }
       ]
+    },
+    {
+      "id": 6293121,
+      "exercise_id": "dumbbell_biceps_curl",
+      "url": "https://www.pexels.com/video/a-man-working-out-6293121/",
+      "duration": 33,
+      "user": {
+        "name": "cottonbro studio"
+      },
+      "video_files": [
+        {
+          "quality": "sd",
+          "file_type": "video/mp4",
+          "width": 506,
+          "height": 960,
+          "fps": 25,
+          "link": "https://videos.pexels.com/video-files/6293121/6293121-sd_506_960_25fps.mp4"
+        }
+      ]
+    },
+    {
+      "id": 6547799,
+      "exercise_id": "dumbbell_biceps_curl",
+      "url": "https://www.pexels.com/video/man-training-in-gym-6547799/",
+      "duration": 10,
+      "user": {
+        "name": "Andres Ayrton"
+      },
+      "video_files": [
+        {
+          "quality": "sd",
+          "file_type": "video/mp4",
+          "width": 360,
+          "height": 640,
+          "fps": 23.98,
+          "link": "https://videos.pexels.com/video-files/6547799/6547799-sd_360_640_24fps.mp4"
+        }
+      ]
+    },
+    {
+      "id": 10077831,
+      "exercise_id": "dumbbell_biceps_curl",
+      "url": "https://www.pexels.com/video/man-working-out-in-a-gym-10077831/",
+      "duration": 17,
+      "user": {
+        "name": "Markofit Production"
+      },
+      "video_files": [
+        {
+          "quality": "sd",
+          "file_type": "video/mp4",
+          "width": 640,
+          "height": 360,
+          "fps": 29.97,
+          "link": "https://videos.pexels.com/video-files/10077831/10077831-sd_640_360_30fps.mp4"
+        }
+      ]
+    },
+    {
+      "id": 6548005,
+      "exercise_id": "dumbbell_biceps_curl",
+      "url": "https://www.pexels.com/video/woman-lifting-dumbbell-while-sitting-6548005/",
+      "duration": 10,
+      "user": {
+        "name": "Andres Ayrton"
+      },
+      "video_files": [
+        {
+          "quality": "sd",
+          "file_type": "video/mp4",
+          "width": 360,
+          "height": 640,
+          "fps": 23.98,
+          "link": "https://videos.pexels.com/video-files/6548005/6548005-sd_360_640_24fps.mp4"
+        }
+      ]
+    },
+    {
+      "id": 6892965,
+      "exercise_id": "dumbbell_biceps_curl",
+      "url": "https://www.pexels.com/video/a-woman-lifting-dumbbells-6892965/",
+      "duration": 11,
+      "user": {
+        "name": "Kampus Production"
+      },
+      "video_files": [
+        {
+          "quality": "sd",
+          "file_type": "video/mp4",
+          "width": 640,
+          "height": 360,
+          "fps": 25,
+          "link": "https://videos.pexels.com/video-files/6892965/6892965-sd_640_360_25fps.mp4"
+        }
+      ]
+    },
+    {
+      "id": 7801965,
+      "exercise_id": "dumbbell_biceps_curl",
+      "url": "https://www.pexels.com/video/woman-working-out-7801965/",
+      "duration": 5,
+      "user": {
+        "name": "Pavel Danilyuk"
+      },
+      "video_files": [
+        {
+          "quality": "sd",
+          "file_type": "video/mp4",
+          "width": 960,
+          "height": 406,
+          "fps": 25,
+          "link": "https://videos.pexels.com/video-files/7801965/7801965-sd_960_406_25fps.mp4"
+        }
+      ]
+    },
+    {
+      "id": 5837705,
+      "exercise_id": "dumbbell_biceps_curl",
+      "url": "https://www.pexels.com/video/man-lifting-weights-5837705/",
+      "duration": 5,
+      "user": {
+        "name": "RDNE Stock project"
+      },
+      "video_files": [
+        {
+          "quality": "sd",
+          "file_type": "video/mp4",
+          "width": 640,
+          "height": 360,
+          "fps": 23.98,
+          "link": "https://videos.pexels.com/video-files/5837705/5837705-sd_640_360_24fps.mp4"
+        }
+      ]
+    },
+    {
+      "id": 7875577,
+      "exercise_id": "dumbbell_biceps_curl",
+      "url": "https://www.pexels.com/video/woman-lifting-weights-7875577/",
+      "duration": 14,
+      "user": {
+        "name": "Ojyrai Films"
+      },
+      "video_files": [
+        {
+          "quality": "sd",
+          "file_type": "video/mp4",
+          "width": 640,
+          "height": 360,
+          "fps": 25,
+          "link": "https://videos.pexels.com/video-files/7875577/7875577-sd_640_360_25fps.mp4"
+        }
+      ]
+    },
+    {
+      "id": 7699782,
+      "exercise_id": "dumbbell_biceps_curl",
+      "url": "https://www.pexels.com/video/woman-wearing-sports-bra-working-out-7699782/",
+      "duration": 20,
+      "user": {
+        "name": "Mikhail Nilov"
+      },
+      "video_files": [
+        {
+          "quality": "sd",
+          "file_type": "video/mp4",
+          "width": 640,
+          "height": 360,
+          "fps": 25,
+          "link": "https://videos.pexels.com/video-files/7699782/7699782-sd_640_360_25fps.mp4"
+        }
+      ]
+    },
+    {
+      "id": 4920823,
+      "exercise_id": "dumbbell_biceps_curl",
+      "url": "https://www.pexels.com/video/a-man-working-out-in-the-gym-4920823/",
+      "duration": 11,
+      "user": {
+        "name": "Antoni Shkraba"
+      },
+      "video_files": [
+        {
+          "quality": "sd",
+          "file_type": "video/mp4",
+          "width": 640,
+          "height": 360,
+          "fps": 25,
+          "link": "https://videos.pexels.com/video-files/4920823/4920823-sd_640_360_25fps.mp4"
+        }
+      ]
+    },
+    {
+      "id": 5319426,
+      "exercise_id": "dumbbell_biceps_curl",
+      "url": "https://www.pexels.com/video/man-doing-arm-workout-at-gym-5319426/",
+      "duration": 19,
+      "user": {
+        "name": "Tima Miroshnichenko"
+      },
+      "video_files": [
+        {
+          "quality": "sd",
+          "file_type": "video/mp4",
+          "width": 360,
+          "height": 640,
+          "fps": 25,
+          "link": "https://videos.pexels.com/video-files/5319426/5319426-sd_360_640_25fps.mp4"
+        }
+      ]
+    },
+    {
+      "id": 33515007,
+      "exercise_id": "dumbbell_biceps_curl",
+      "url": "https://www.pexels.com/video/intense-dumbbell-workout-in-indoor-gym-33515007/",
+      "duration": 12,
+      "user": {
+        "name": "JULLIAN PRODUCTION"
+      },
+      "video_files": [
+        {
+          "quality": null,
+          "file_type": "video/mp4",
+          "width": 640,
+          "height": 360,
+          "fps": 25,
+          "link": "https://videos.pexels.com/video-files/33515007/14253805_640_360_25fps.mp4"
+        }
+      ]
+    },
+    {
+      "id": 33515010,
+      "exercise_id": "dumbbell_biceps_curl",
+      "url": "https://www.pexels.com/video/intense-dumbbell-workout-in-dimly-lit-gym-33515010/",
+      "duration": 12,
+      "user": {
+        "name": "JULLIAN PRODUCTION"
+      },
+      "video_files": [
+        {
+          "quality": null,
+          "file_type": "video/mp4",
+          "width": 640,
+          "height": 360,
+          "fps": 25,
+          "link": "https://videos.pexels.com/video-files/33515010/14253766_640_360_25fps.mp4"
+        }
+      ]
+    },
+    {
+      "id": 33515011,
+      "exercise_id": "dumbbell_biceps_curl",
+      "url": "https://www.pexels.com/video/focused-workout-session-with-dumbbells-33515011/",
+      "duration": 12,
+      "user": {
+        "name": "JULLIAN PRODUCTION"
+      },
+      "video_files": [
+        {
+          "quality": null,
+          "file_type": "video/mp4",
+          "width": 640,
+          "height": 360,
+          "fps": 25,
+          "link": "https://videos.pexels.com/video-files/33515011/14253820_640_360_25fps.mp4"
+        }
+      ]
+    },
+    {
+      "id": 41614517,
+      "exercise_id": "dumbbell_biceps_curl",
+      "url": "https://www.pexels.com/video/man-lifting-weights-in-moody-gym-setting-41614517/",
+      "duration": 21,
+      "user": {
+        "name": "JULLIAN PRODUCTION"
+      },
+      "video_files": [
+        {
+          "quality": null,
+          "file_type": "video/mp4",
+          "width": 360,
+          "height": 640,
+          "fps": 25,
+          "link": "https://videos.pexels.com/video-files/41614517/17841747_360_640_25fps.mp4"
+        }
+      ]
+    },
+    {
+      "id": 41614520,
+      "exercise_id": "dumbbell_biceps_curl",
+      "url": "https://www.pexels.com/video/intense-dumbbell-workout-in-home-gym-41614520/",
+      "duration": 30,
+      "user": {
+        "name": "JULLIAN PRODUCTION"
+      },
+      "video_files": [
+        {
+          "quality": null,
+          "file_type": "video/mp4",
+          "width": 360,
+          "height": 640,
+          "fps": 25,
+          "link": "https://videos.pexels.com/video-files/41614520/17841706_360_640_25fps.mp4"
+        }
+      ]
+    },
+    {
+      "id": 4367641,
+      "exercise_id": "dumbbell_biceps_curl",
+      "url": "https://www.pexels.com/video/a-man-doing-cable-biceps-curls-4367641/",
+      "duration": 12,
+      "user": {
+        "name": "Pavel Danilyuk"
+      },
+      "video_files": [
+        {
+          "quality": "sd",
+          "file_type": "video/mp4",
+          "width": 640,
+          "height": 360,
+          "fps": 29.97,
+          "link": "https://videos.pexels.com/video-files/4367641/4367641-sd_640_360_30fps.mp4"
+        }
+      ]
+    },
+    {
+      "id": 41614781,
+      "exercise_id": "dumbbell_biceps_curl",
+      "url": "https://www.pexels.com/video/intense-home-workout-with-dumbbells-41614781/",
+      "duration": 21,
+      "user": {
+        "name": "JULLIAN PRODUCTION"
+      },
+      "video_files": [
+        {
+          "quality": null,
+          "file_type": "video/mp4",
+          "width": 640,
+          "height": 360,
+          "fps": 25,
+          "link": "https://videos.pexels.com/video-files/41614781/17841909_640_360_25fps.mp4"
+        }
+      ]
     }
   ]
 }
