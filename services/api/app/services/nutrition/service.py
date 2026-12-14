@@ -13,8 +13,12 @@ Generation (mirrors app/services/plans/service.py, ADR-0004 amendment):
 5. generate → validate → repair once → `needs_review`. A valid plan becomes `active` and
    supersedes the previous one; `needs_review` leaves the active plan alone.
 
-Logging (FR-13): ids, version, status, outcome, issue codes, tokens, latency. Never preference
-values, allergies, screening answers, prompts, plan text or idempotency keys.
+Logging (FR-13, ADR-0013 §8): every record carries the member id, so a referral and the reason a
+plan needed review (an allergen, say) must not be readable next to it. A referral is only counted
+(`privacy_counters["nutrition.referred"]`, aggregated hourly). A generated plan logs one identical
+`nutrition.generated` with the ids whatever its status; its status, result, issue codes and the
+model's `llm.call` records are logged UNLINKED (no member, no request id, no plan id). Never
+preference values, allergies, screening answers, prompts, plan text or idempotency keys.
 """
 
 import logging
@@ -27,7 +31,7 @@ from datetime import datetime, timedelta
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
-from app.core.logging import log_event
+from app.core.logging import log_event, privacy_counters, unlinked
 from app.models import MealPlanRecord, MemberNutritionProfile, PlanStatus, User
 from app.repositories import nutrition as repo
 from app.schemas.nutrition import (
@@ -152,8 +156,9 @@ def generate_for_member(
     )
     if reasons:
         db.rollback()
-        # deliberately no reason: which one would be health data tied to the member's id
-        log_event(logger, "nutrition.referred")
+        # nothing is logged: a referral, let alone its reason, is health data tied to the member's
+        # id. It is counted, with no per-event record (ADR-0013 §8)
+        privacy_counters.increment("nutrition.referred")
         referral = NutritionReferral(
             type="referral", reasons=reasons, message=policy.referral_message(reasons)
         )
@@ -183,7 +188,9 @@ def generate_for_member(
 
     # Phase 2: the provider call, with no database session in use.
     try:
-        draft = generate_meal_plan(inputs, data, client)
+        # unlinked: the model's `llm.call` records carry issue codes (ADR-0013 §8)
+        with unlinked():
+            draft = generate_meal_plan(inputs, data, client)
     except (LLMBusy, LLMUnavailable) as e:
         _release_claim(db, user_id, idempotency_key, claimed_at)
         log_event(
@@ -263,10 +270,10 @@ def _persist(
 
 
 def _log_generated(record: MealPlanRecord, draft: MealPlanDraft) -> None:
+    """The same linked record whatever the plan's status; the detail is unlinked (ADR-0013 §8)."""
+    log_event(logger, "nutrition.generated", meal_plan_id=str(record.id), version=record.version)
     meta = draft.metadata()
     fields = {
-        "meal_plan_id": str(record.id),
-        "version": record.version,
         "status": record.status.value,
         "result": draft.result,
         "attempts": len(draft.calls),
@@ -280,11 +287,15 @@ def _log_generated(record: MealPlanRecord, draft: MealPlanDraft) -> None:
         "latency_ms": meta["latency_ms"],
         "cost_usd": meta["cost_usd"],
     }
-    if record.status is PlanStatus.needs_review:
-        codes = sorted({i.code for i in draft.issues})
-        log_event(logger, "nutrition.escalated", logging.WARNING, issue_codes=codes, **fields)
-    else:
-        log_event(logger, "nutrition.generated", **fields)
+    needs_review = record.status is PlanStatus.needs_review
+    with unlinked():
+        log_event(
+            logger,
+            "nutrition.plan_stats",
+            logging.WARNING if needs_review else logging.INFO,
+            issue_codes=sorted({i.code for i in draft.issues}),
+            **fields,
+        )
 
 
 # --- reads ---------------------------------------------------------------------------------

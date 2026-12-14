@@ -13,16 +13,20 @@ Scoping: every read and write goes through the member's own id; another member's
 5. Router → one structured call → validate → repair once → fallback (generator.py). A validated
    `propose_plan_change` runs S5's `propose_modification(source=assistant, apply=False)` with a
    key derived from the message key, so a retry replays the same proposal.
-6. Unless the safety router answered (then nothing is kept anywhere, and the log says only
-   `not_answered`), the member's message and the reply are stored together if, under a FOR SHARE
-   lock on the profile row: consent is still given, no delete-all happened since the request
+6. Unless the safety router answered (then nothing is kept anywhere, and the exchange is only
+   counted, never logged), the member's message and the reply are stored together if, under a FOR
+   SHARE lock on the profile row: consent is still given, no delete-all happened since the request
    started, and a continued conversation still exists. Otherwise the reply goes to the in-memory
    replay cache only.
 
 The same Idempotency-Key with a different message (or another conversation), or a key whose
 exchange is past retention, is `IdempotencyKeyReused` (409).
 
-Logging (FR-13): ids, outcome, intent, result, attempts, issue codes, tokens, latency, `stored`.
+Logging (FR-13, ADR-0014 §8): every record carries the member id, so what a reply was must not
+be readable next to it. Each reply logs one identical, field-less `coach.replied` with the ids;
+its outcome, intent, attempts, tokens and the model's `llm.call` records are logged UNLINKED (no
+member, no request id), and an exchange the safety router answered is only counted
+(`privacy_counters["coach.not_answered"]`, aggregated hourly), with no per-event record at all.
 Never message text, prompts, model output, the routing category or idempotency keys.
 """
 
@@ -36,7 +40,7 @@ from datetime import UTC, datetime, timedelta
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
-from app.core.logging import log_event
+from app.core.logging import log_event, privacy_counters, unlinked
 from app.models import (
     CoachConversationRecord,
     CoachMessageRecord,
@@ -334,13 +338,16 @@ def send_message(
 
     # The model call, with no transaction open. S5 opens and commits its own for a proposal.
     try:
-        draft = answer_message(
-            ctx,
-            request.message,
-            client,
-            catalogue or load_catalog(),
-            propose=_executor(db, user, idempotency_key, plan_modifications_per_day),
-        )
+        # unlinked: `llm.call` records exist only when the model was asked, which would tell the
+        # exchanges the router answered itself apart (ADR-0014 §8)
+        with unlinked():
+            draft = answer_message(
+                ctx,
+                request.message,
+                client,
+                catalogue or load_catalog(),
+                propose=_executor(db, user, idempotency_key, plan_modifications_per_day),
+            )
     except (LLMBusy, LLMUnavailable) as e:
         log_event(
             logger,
@@ -355,7 +362,7 @@ def send_message(
 
     routed = draft.result == "routed_before_model" or draft.reply.outcome == "routed"
     if routed:
-        # answered, never kept: not stored, not remembered, not logged as routed (ADR-0014 §8)
+        # answered, never kept: not stored, not remembered, only counted (ADR-0014 §8)
         db.rollback()
         reply = _unstored_reply(request.message, draft.reply, now)
         _log_reply(draft, reply)
@@ -506,11 +513,10 @@ def _stored_reply(
 
 
 def _log_reply(draft: CoachDraft, reply: CoachReply) -> None:
+    """ADR-0014 §8: the same linked record for every reply; the detail is unlinked or counted."""
+    log_event(logger, "coach.replied")
     if reply.assistant_message.outcome == "routed":
-        # M1: every record carries the member id, so nothing may say the exchange was routed or
-        # high risk, or how (no result, intent, attempts or tokens). The `llm.call` events of a
-        # model-flagged one carry no intent either.
-        log_event(logger, "coach.replied", outcome="not_answered", stored=False)
+        privacy_counters.increment("coach.not_answered")
         return
     meta = draft.metadata()
     fields = {
@@ -527,21 +533,19 @@ def _log_reply(draft: CoachDraft, reply: CoachReply) -> None:
         "tokens_out": meta["tokens_out"],
         "latency_ms": meta["latency_ms"],
         "cost_usd": meta["cost_usd"],
+        "proposed": reply.assistant_message.proposal is not None,
     }
-    if reply.conversation_id is not None:
-        fields["conversation_id"] = str(reply.conversation_id)
-    if reply.assistant_message.proposal is not None:
-        fields["plan_id"] = str(reply.assistant_message.proposal.plan_id)
-    if draft.result == "escalated":
-        log_event(
-            logger,
-            "coach.escalated",
-            logging.WARNING,
-            issue_codes=meta["issue_codes"],
-            **fields,
-        )
-    else:
-        log_event(logger, "coach.replied", **fields)
+    with unlinked():
+        if draft.result == "escalated":
+            log_event(
+                logger,
+                "coach.escalated",
+                logging.WARNING,
+                issue_codes=meta["issue_codes"],
+                **fields,
+            )
+        else:
+            log_event(logger, "coach.reply_stats", **fields)
 
 
 # --- conversations ------------------------------------------------------------------------------

@@ -475,7 +475,8 @@ def test_high_risk_messages_are_routed_without_a_model_call_and_never_stored(
 def assert_nothing_about_routing_is_logged(
     caplog: pytest.LogCaptureFixture, sub: uuid.UUID
 ) -> None:
-    """M1: no record that carries the member's id says the exchange was routed or high risk."""
+    """M1 (ADR-0014 §8): no record that carries the member's id says the exchange was routed, not
+    answered or high risk, and none of them has a field that would tell it from any other reply."""
     mine = [
         JsonFormatter().format(r)
         for r in caplog.records
@@ -483,11 +484,11 @@ def assert_nothing_about_routing_is_logged(
     ]
     assert mine, "expected the request's records to carry the member id"
     for record in mine:
-        assert "routed" not in record and "high_risk" not in record, record
+        for word in ("routed", "high_risk", "not_answered"):
+            assert word not in record, record
     events = [json.loads(r) for r in mine]
-    assert {"event": "coach.replied", "outcome": "not_answered"}.items() <= next(
-        e for e in events if e.get("event") == "coach.replied"
-    ).items()
+    replied = next(e for e in events if e.get("event") == "coach.replied")
+    assert set(replied) == {"ts", "level", "logger", "event", "request_id", "user_id"}, replied
 
 
 def test_a_health_signal_the_model_flags_is_referred_and_leaves_no_trace(
@@ -733,7 +734,10 @@ def test_logs_carry_no_message_or_reply_text(
         json.loads(JsonFormatter().format(r)) for r in caplog.records if r.name == "fitpilot.coach"
     ]
     (replied,) = [e for e in events if e["event"] == "coach.replied"]
-    assert replied["outcome"] == "answer" and replied["stored"] is True
+    assert replied["user_id"] is not None and "outcome" not in replied  # one shape for every reply
+    (stats,) = [e for e in events if e["event"] == "coach.reply_stats"]  # detail is unlinked
+    assert stats["user_id"] is None and stats["request_id"] is None
+    assert stats["outcome"] == "answer" and stats["stored"] is True
 
 
 # --- retention ----------------------------------------------------------------------------------
