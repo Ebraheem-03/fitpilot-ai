@@ -364,11 +364,10 @@ async function trackOneSet(
   consentFirst: boolean,
 ) {
   const consent = page.getByTestId("tracking-consent");
-  if (consentFirst) {
-    await expect(consent).toBeVisible();
+  if (consentFirst) await expect(consent).toBeVisible();
+  if (await consent.isVisible()) {
     await page.getByRole("button", { name: "Save my tracking data" }).click();
-  } else if (await consent.isVisible()) {
-    await page.getByRole("button", { name: "Save my tracking data" }).click();
+    await expect(consent).toBeHidden(); // the consent request has finished before the camera starts
   }
   w.cameraRunning = true;
   await page.getByRole("button", { name: "Start camera" }).click();
@@ -438,7 +437,6 @@ test("EXIT (M4): squat and push-up tracked, curl by demo and hand, summary, prog
   test.setTimeout(480_000);
   expect(process.env.LLM_PROVIDER, "e2e must run the fake LLM provider").toBe("fake");
   const origin = new URL(baseURL!).origin;
-  const watchA = watchRequests(page, origin);
 
   // 1. Sign up, onboard, generate a plan (fake provider) and start Monday's workout.
   await signUp(page);
@@ -466,6 +464,8 @@ test("EXIT (M4): squat and push-up tracked, curl by demo and hand, summary, prog
 
   // 2. Squat: 3D demo from the runner, then a tracked set on the shallow-squat feed.
   await watchDemo(page, SQUAT, { first: "Standing", total: "4.0", playing: "Descending" });
+  // From here on, every request this page makes is watched (as in the M3 journey, after sign-up).
+  const watchA = watchRequests(page, origin);
   await trackOneSet(page, watchA, SQUAT, SHALLOW_FEED_REPS, true);
   await logByHand(page, { stopAt: CURL }); // the squat's remaining sets, by hand
 
@@ -494,8 +494,8 @@ test("EXIT (M4): squat and push-up tracked, curl by demo and hand, summary, prog
       storageState,
     });
     const b = await context.newPage();
-    const watchB = watchRequests(b, origin);
     await b.goto(workoutUrl);
+    const watchB = watchRequests(b, origin);
     await expect(runner(b)).toHaveAttribute("data-current-exercise", PUSH_UP);
     await expect(runner(b).getByTestId("camera-set")).toBeVisible(); // tracked: an analyzer exists
     await watchDemo(b, PUSH_UP, { first: "Top", total: "4.4", playing: "Lowering" });
