@@ -69,7 +69,8 @@ const pushUp = (view: string): Placement => ({
 const BY_EXERCISE: Readonly<Record<string, (view: string) => Placement>> = {
   bodyweight_squat: squat,
   push_up: pushUp,
-  // TODO(M4 S1, FR-05): dumbbell_biceps_curl — standing, side and front views from the catalogue.
+  // TODO(M5, FR-05): dumbbell_biceps_curl — standing, side and front views from the catalogue.
+  // curl tracking is deferred to M5 by owner decision (2026-12-15, see ADR-0015 status); in M4 the curl stays a 3D demo with manual sets.
 };
 
 const VIEW_WORDS: Record<CameraView, string> = {

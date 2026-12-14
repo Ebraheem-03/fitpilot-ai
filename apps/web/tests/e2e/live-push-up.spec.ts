@@ -2,8 +2,9 @@
 // worker on Chrome's fake camera. The feed is the generated push-up mannequin from a low side
 // camera (fake-camera.ts: PUSH_UP_FEED_PLAN): 5 full-depth reps, an empty room for the 4th loop.
 // No real person, known ground truth. The squat's equivalents are live-coaching.spec.ts and
-// live-cues.spec.ts; the curl adds its own `live-curl.spec.ts` the same way (M4 S1).
-import { PUSH_UP_RULES } from "@fitpilot/exercise-rules";
+// live-cues.spec.ts; a curl spec would follow the same shape when curl
+// tracking lands (curl tracking is deferred to M5 by owner decision (2026-12-15, see ADR-0015 status); in M4 the curl stays a 3D demo with manual sets).
+import { PUSH_UP_RULES, PUSH_UP_RULESET } from "@fitpilot/exercise-rules";
 import { SessionEvent } from "@fitpilot/exercise-contracts";
 import { expect, type Page, test } from "@playwright/test";
 import { PUSH_UP_FEED_REPS } from "./fake-camera";
@@ -72,11 +73,14 @@ test("push-up: reps are counted on the mannequin feed, frozen while nobody is in
   expect(hidden.length, JSON.stringify(samples.slice(-30))).toBeGreaterThan(5);
   expect(new Set(hidden.map((s) => s.reps)).size).toBe(1);
   expect(hidden.every((s) => s.state.includes("Reps paused"))).toBe(true);
-  // Reps only ever went up while tracking was reliable on one side of the change.
+  // The count never goes down, and never moves while the member is shown nobody in view.
+  // (It may move while the shown status still says "unreliable": the tracking monitor changes
+  // what it shows only after 300 ms, so the DOM is not evidence for the frame that counted a
+  // rep. That evidence is the recorded event below, and count-reliability.test.ts per frame.)
   for (let i = 1; i < samples.length; i++) {
     const [a, b] = [samples[i - 1]!, samples[i]!];
     expect(b.reps).toBeGreaterThanOrEqual(a.reps);
-    if (b.reps > a.reps) expect([a.status, b.status]).toContain("tracking");
+    if (b.reps > a.reps) expect([a.issue, b.issue]).not.toEqual(["no_person", "no_person"]);
   }
   await expect(status(page)).not.toContainText(/Stand side-on/);
 
@@ -99,7 +103,16 @@ test("push-up: reps are counted on the mannequin feed, frozen while nobody is in
     expect(Object.keys(e.measurements).length, JSON.stringify(e)).toBeGreaterThan(0);
     for (const v of Object.values(e.measurements)) expect(Number.isFinite(v)).toBe(true);
   }
-  expect(events.filter((e) => e.type === "rep_completed")).toHaveLength(PUSH_UP_FEED_REPS);
+  // Each rep was counted on a frame whose own tracking confidence (the analyzer's minimum
+  // visibility over the required landmarks, recorded with the rep) clears the reliability bar:
+  // a rep counted on an unreliable frame fails here, whatever the DOM showed a moment later.
+  const counted = events.filter((e) => e.type === "rep_completed");
+  expect(counted).toHaveLength(PUSH_UP_FEED_REPS);
+  for (const e of counted) {
+    expect(e.tracking_confidence, JSON.stringify(e)).toBeGreaterThanOrEqual(
+      PUSH_UP_RULESET.minVisibility,
+    );
+  }
   expect(events.at(-1)).toMatchObject({ type: "set_completed", reps: PUSH_UP_FEED_REPS });
   expect(events).toContainEqual(
     expect.objectContaining({ type: "tracking_degraded", reason: "no_person" }),
@@ -119,7 +132,7 @@ test("exercises without an analyzer keep the manual path: no camera link, no liv
   page,
 }) => {
   await signUp(page);
-  // the curl has a 3D demo but no analyzer yet (M4 S1): neither the library nor the live URL
+  // the curl has a 3D demo but no analyzer (deferred to M5, owner decision; ADR-0015): neither the library nor the live URL
   // offers a camera
   await page.goto("/app/exercises/dumbbell_biceps_curl");
   await expect(page.getByRole("link", { name: "Track your reps with the camera" })).toHaveCount(0);

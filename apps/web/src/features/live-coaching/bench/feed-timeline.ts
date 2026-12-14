@@ -60,7 +60,7 @@ const FEED_SOURCES: Record<FeedExercise, FeedSource> = {
   bodyweight_squat: { glb: "/exercises/bodyweight_squat/squat.glb", camera: STANDING_CAMERA },
   push_up: {
     glb: "/exercises/push_up/push_up.glb",
-    camera: { distance: 3.0, height: 0.45, targetHeight: 0.3, lateral: 0.8 },
+    camera: { distance: 2.7, height: 0.45, targetHeight: 0.3, lateral: 0.65 },
   },
 };
 

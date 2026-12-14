@@ -32,7 +32,7 @@ describe("ExerciseGuide", () => {
     );
   });
 
-  // The curl joins push_up below when its analyzer ships (M4 S1).
+  // curl tracking is deferred to M5 by owner decision (2026-12-15, see ADR-0015 status); in M4 the curl stays a 3D demo with manual sets: it stays demo-only here.
   it.each(["dumbbell_biceps_curl"])(
     "%s: shows the 3D viewer but no camera link until live tracking ships",
     (id) => {
@@ -71,7 +71,7 @@ describe("ExerciseGuide", () => {
     );
     expect(canTrackLive(byId("bodyweight_squat"))).toBe(true);
     expect(canTrackLive(byId("push_up"))).toBe(true);
-    expect(canTrackLive(byId("dumbbell_biceps_curl"))).toBe(false); // no analyzer yet (M4 S1)
+    expect(canTrackLive(byId("dumbbell_biceps_curl"))).toBe(false); // deferred to M5 (ADR-0015)
   });
 });
 
