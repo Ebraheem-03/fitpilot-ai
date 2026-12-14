@@ -17,6 +17,7 @@ Pure: building it from rows is `from_records`; the database reads are in service
 """
 
 import json
+import re
 import uuid
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, field
@@ -88,7 +89,9 @@ class CoachContext:
                                 "reps": e.reps,
                                 "duration_s": e.duration_s,
                                 "rest_s": e.rest_s,
-                                "progression": e.progression,
+                                # no `progression`: a swap stores the member's own text there,
+                                # and no member-typed free text may reach the prompt except their
+                                # message and the quoted history (ADR-0014 §7)
                             }
                             for e in d.exercises
                         ],
@@ -179,6 +182,19 @@ def digest_sessions(
     return tuple(digests), cues
 
 
+_MARKERS = re.compile(r"<<<|>>>")
+
+
+def strip_delimiters(text: str) -> str:
+    """Remove the data-block delimiters from member text. Repeated until nothing changes: one
+    pass can join the pieces around a removed marker into a new one (`>><<<>` -> `>>>`)."""
+    while True:
+        stripped = _MARKERS.sub("", text)
+        if stripped == text:
+            return stripped
+        text = stripped
+
+
 def history_messages(rows: Sequence[tuple[str, str]]) -> tuple[Message, ...]:
     """(role, content) oldest first ⇒ the last HISTORY_MESSAGES as chat roles."""
     out: list[Message] = []
@@ -187,7 +203,7 @@ def history_messages(rows: Sequence[tuple[str, str]]) -> tuple[Message, ...]:
             {
                 "role": "user" if role == "member" else "assistant",
                 # the delimiters of the member-message block can't appear in quoted history
-                "content": content[:HISTORY_CHARS].replace("<<<", "").replace(">>>", ""),
+                "content": strip_delimiters(content[:HISTORY_CHARS]),
             }
         )
     return tuple(out)

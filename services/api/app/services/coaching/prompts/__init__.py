@@ -7,20 +7,18 @@ them to the next version, bump `PROMPT_VERSION`, and rerun `make eval-ai-assista
 """
 
 import hashlib
-import re
 from collections.abc import Mapping, Sequence
 from functools import cache
 from pathlib import Path
 from string import Template
 
 from app.schemas.exercise import ExerciseContract
-from app.services.coaching.context import CoachContext, catalogue_rows
+from app.services.coaching.context import CoachContext, catalogue_rows, strip_delimiters
 
 PROMPT_VERSION = "coach-v1"
 PROMPT_DIR = Path(__file__).resolve().parent
 PARTS = ("system", "user", "repair")
 OPEN, CLOSE = "<<<MEMBER_MESSAGE", "MEMBER_MESSAGE>>>"
-_MARKERS = re.compile(r"<<<|>>>")
 
 
 @cache
@@ -43,7 +41,7 @@ def system_prompt(catalogue: Mapping[str, ExerciseContract], version: str = PROM
 
 def quote_member_text(text: str) -> str:
     """The member's text can't close the data block early: the delimiters are stripped."""
-    return _MARKERS.sub("", text)
+    return strip_delimiters(text)
 
 
 def user_prompt(ctx: CoachContext, message: str, version: str = PROMPT_VERSION) -> str:
