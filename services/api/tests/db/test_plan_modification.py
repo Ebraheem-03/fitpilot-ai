@@ -540,6 +540,50 @@ def test_the_service_refuses_a_key_reused_with_other_edits(api: TestClient, db: 
     assert again.replayed
 
 
+def test_an_oversized_body_is_413_before_anything_is_saved(api: TestClient, db: Session) -> None:
+    sub, h = with_plan(api)
+    pad = json.dumps({"edits": [adjust(sets=4)], "pad": "x" * 70_000})
+    r = api.post(
+        MODIFY,
+        content=pad,
+        headers={**h, "Idempotency-Key": "mod-key-0200", "Content-Type": "application/json"},
+    )
+    assert r.status_code == 413 and r.json()["detail"]["code"] == "payload_too_large"
+    assert count(db, sub) == 1
+
+
+def test_an_oversized_chunked_body_is_413_too(api: TestClient) -> None:
+    _, h = with_plan(api)
+
+    def chunks() -> Any:
+        yield b'{"edits": [], "pad": "'
+        for _ in range(80):
+            yield b"x" * 1024
+        yield b'"}'
+
+    r = api.post(
+        MODIFY,
+        content=chunks(),
+        headers={**h, "Idempotency-Key": "mod-key-0201", "Content-Type": "application/json"},
+    )
+    assert r.status_code == 413
+
+
+def test_the_largest_legitimate_request_fits_under_the_cap(api: TestClient) -> None:
+    """Eight edits, each with the longest progression and reason, written with ASCII escapes
+    (six bytes per accented character): the cap must not refuse a valid request."""
+    _, h = with_plan(api)
+    edit = swap("reverse_lunge", progression="é" * 200)
+    body = json.dumps({"edits": [edit] * 8, "reason": "é" * 200, "apply": False})
+    assert len(body) < 16 * 1024
+    r = api.post(
+        MODIFY,
+        content=body,
+        headers={**h, "Idempotency-Key": "mod-key-0202", "Content-Type": "application/json"},
+    )
+    assert r.status_code != 413  # (422: the edits repeat; the size is what is under test)
+
+
 def test_a_key_that_made_a_generated_plan_cannot_be_reused_for_a_change(api: TestClient) -> None:
     _, h = member(api)
     with llm(FakeReply.ok(VALID_PLAN)):
