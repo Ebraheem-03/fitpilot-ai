@@ -1,6 +1,6 @@
 # ADR-0015: Biceps curl camera setup: near arm only from the side, and a phone that stays still
 
-- **Status:** accepted (owner decision, 2026-12-14). Curl tracking deferred to M5 (owner decision, 2026-12-15): see [Status / follow-up](#status--follow-up-2026-12-15)
+- **Status:** accepted (owner decision, 2026-12-14). Curl tracking deferred to M5 (owner decision, 2026-12-14): see [Status / follow-up](#status--follow-up-2026-12-14)
 - **Date:** 2026-12-14
 - **Requirements:** FR-04 (guide the member into a camera position), FR-05 (defined response to missing or unreliable landmarks; tested against annotated examples), principle 3 (unreliable tracking ⇒ say so)
 - **Builds on:** ADR-0012 (fixture capture in CI, labels by eye from contact sheets), the M2 squat practice in `data/evaluation-fixtures/README.md`
@@ -42,9 +42,9 @@ The owner reviewed both questions with the options and trade-offs on 2026-12-14.
 - Rule 2 excluded 30 of the 72 captured clips, decided mechanically from the label-time notes (any described camera motion, however slight), not by judging each clip again. Their landmark files remain on the throwaway fixture branches until those are deleted.
 - If tracking from a moving camera ever becomes a goal, this ADR is superseded and the excluded clips have to be labelled again with a view per time span.
 
-## Status / follow-up (2026-12-15)
+## Status / follow-up (2026-12-14)
 
-**Live curl tracking is deferred to M5 by owner decision (2026-12-15).** In M4 the biceps curl stays a 3D demo with manually logged sets. The options in front of the owner were: record clips, switch the curl to the full model, or defer.
+**Live curl tracking is deferred to M5 by owner decision (2026-12-14).** In M4 the biceps curl stays a 3D demo with manually logged sets. The options in front of the owner were: record clips, switch the curl to the full model, or defer.
 
 **Why: the S1 gate can't be met honestly with the footage available.**
 

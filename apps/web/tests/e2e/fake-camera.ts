@@ -60,7 +60,7 @@ export const PUSH_UP_FEED_PLAN: FeedPlan = {
 };
 export const PUSH_UP_FEED_REPS = 5;
 
-// TODO(M5, FR-05; curl tracking deferred by owner decision 2026-12-15, ADR-0015): CURL_CAMERA_Y4M + CURL_FEED_PLAN (+ a `curl` entry in feed-timeline's
+// TODO(M5, FR-05; curl tracking deferred by owner decision 2026-12-14, ADR-0015): CURL_CAMERA_Y4M + CURL_FEED_PLAN (+ a `curl` entry in feed-timeline's
 // FEED_SOURCES, front or side camera as the catalogue declares) and a `live-curl.spec.ts`.
 export const FEEDS = [
   { path: FAKE_CAMERA_Y4M, plan: FEED_PLAN },

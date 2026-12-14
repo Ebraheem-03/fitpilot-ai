@@ -50,7 +50,7 @@ describe("resolveRunnerExercises with the real catalogue (M4 S4)", () => {
     expect(Object.fromEntries(exercises.map((e) => [e.id, e.tracked]))).toEqual({
       bodyweight_squat: true,
       push_up: true,
-      dumbbell_biceps_curl: false, // curl tracking is deferred to M5 (owner decision 2026-12-15, ADR-0015)
+      dumbbell_biceps_curl: false, // curl tracking is deferred to M5 (owner decision 2026-12-14, ADR-0015)
       plank: false,
     });
   });
