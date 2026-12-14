@@ -10,3 +10,4 @@ export * from "./progress";
 export * from "./system-health";
 export * from "./gym";
 export * from "./gym-admin";
+export * from "./account";

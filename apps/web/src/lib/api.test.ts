@@ -46,6 +46,26 @@ describe("apiFetch session handling", () => {
     await expect(getMyProfile()).rejects.toThrow("REDIRECT:/session-expired");
   });
 
+  it("goes to /account-deleted when the API says the account was deleted", async () => {
+    getAccessToken.mockResolvedValue("tok");
+    const body = { detail: { code: "account_deleted", message: "This account was deleted" } };
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => new Response(JSON.stringify(body), { status: 403 })),
+    );
+    await expect(getMyProfile()).rejects.toThrow("REDIRECT:/account-deleted");
+  });
+
+  it("leaves any other 403 to the caller", async () => {
+    getAccessToken.mockResolvedValue("tok");
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => new Response(JSON.stringify({ detail: "Forbidden" }), { status: 403 })),
+    );
+    await expect(getMyProfile()).rejects.toThrow("API responded 403");
+    expect(redirect).not.toHaveBeenCalled();
+  });
+
   it("goes to /session-expired when there is no session token", async () => {
     getAccessToken.mockResolvedValue(null);
     vi.stubGlobal("fetch", vi.fn());

@@ -62,6 +62,11 @@ class Settings(BaseSettings):
     # in this process (like the token ledger). Each is at most two model calls.
     coach_messages_per_day: int = Field(default=40, ge=1)
 
+    # FR-09 (ADR-0014 §6): the API purges chats past 90 days at start and then every interval
+    # (app/jobs/purge_chats.py). Off for tests, or when a host cron runs the CLI instead.
+    chat_purge_enabled: bool = True
+    chat_purge_interval_s: int = Field(default=24 * 3600, ge=60)
+
     @model_validator(mode="after")
     def _fake_provider_only_in_dev(self) -> Self:
         # The rule-based fake planner answers any request: it must never serve real members.
