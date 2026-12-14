@@ -136,9 +136,10 @@ A platform admin manages gyms and their admins and sees **System health** (`/app
 
 Demo gym: the platform admin can't also be the gym's admin (the seed never demotes a platform admin), so use a second account (a second email address).
 
-1. Sign in once with each demo account (gym admin, optional trainers and members); copy their UIDs.
-2. **Hosted admin > Run workflow**: task `seed_demo_gym`, `user_id` = the gym admin's UID, `trainer_ids` / `member_ids` = UIDs separated by spaces. Running it again changes nothing.
-3. The join code is **not** printed in the Actions log, because this repo is public and so are its logs. The gym admin reads it in the app's admin screen. If you need it before that screen exists, run the same script from the Mac terminal instead:
+1. Sign in once with each staff demo account (gym admin, optional trainers); copy their UIDs. Each must be a plain member that belongs to no other gym: the seed refuses anyone already in another gym, and anyone whose role isn't `member` unless the seed itself gave them that role in the demo gym before.
+2. **Hosted admin > Run workflow**: task `seed_demo_gym`, `user_id` = the gym admin's UID, `trainer_ids` = UIDs separated by spaces. Running it again changes nothing.
+3. **Members join by code.** The seed takes no members on the hosted database (`--member` is refused there): each demo member signs in, opens **Gym** in the app and joins with the gym's join code, which is also where they agree to share their training with the gym's trainers. The seed never gives that consent for anyone. Then the gym admin assigns them to a trainer in `/app/admin`.
+4. The join code is **not** printed in the Actions log, because this repo is public and so are its logs. The gym admin reads it in the app's admin screen. If you need it before that screen exists, run the same script from the Mac terminal instead:
 
    ```bash
    cd services/api

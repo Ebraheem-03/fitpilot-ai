@@ -19,11 +19,7 @@ on:
         type: string
         required: true
       trainer_ids:
-        description: "seed_demo_gym only: trainer user ids, space-separated (optional)"
-        type: string
-        default: ""
-      member_ids:
-        description: "seed_demo_gym only: member user ids, space-separated (optional)"
+        description: "seed_demo_gym only: trainer user ids, space-separated (optional). Members join with the join code in the app."
         type: string
         default: ""
 
@@ -67,7 +63,6 @@ jobs:
           TASK: ${{ inputs.task }}
           USER_ID: ${{ inputs.user_id }}
           TRAINER_IDS: ${{ inputs.trainer_ids }}
-          MEMBER_IDS: ${{ inputs.member_ids }}
         run: |
           # Same guard and psycopg driver as the migration step; the URL is never printed.
           DATABASE_URL=$(uv run --no-sync python -c 'import os; from app.scripts.migrate_hosted import hosted_url; print(hosted_url(os.environ["HOSTED_DATABASE_URL"]))')
@@ -80,8 +75,8 @@ jobs:
               args=(-m app.scripts.grant_platform_admin --user "$USER_ID" --allow-hosted) ;;
             seed_demo_gym)
               args=(-m app.scripts.seed_demo_gym --admin "$USER_ID" --allow-hosted)
-              for id in $TRAINER_IDS; do args+=(--trainer "$id"); done
-              for id in $MEMBER_IDS; do args+=(--member "$id"); done ;;
+              # No --member: on a hosted database members join by code and consent themselves.
+              for id in $TRAINER_IDS; do args+=(--trainer "$id"); done ;;
             *) echo "::error::unknown task"; exit 1 ;;
           esac
           # The repo is public and so are its Actions logs: the join code is read in /app/admin instead.

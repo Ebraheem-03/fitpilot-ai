@@ -1,4 +1,4 @@
-from collections.abc import Iterator
+from collections.abc import Generator
 from functools import lru_cache
 
 from sqlalchemy import Engine, create_engine
@@ -20,7 +20,7 @@ def _session_factory() -> sessionmaker[Session]:
     return sessionmaker(bind=get_engine(), expire_on_commit=False)
 
 
-def get_db() -> Iterator[Session]:
+def get_db() -> Generator[Session]:
     """FastAPI dependency: one session per request, committed by the service layer."""
     with _session_factory()() as session:
         yield session
