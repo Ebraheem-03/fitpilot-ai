@@ -7,6 +7,7 @@
 import { SessionEvent } from "@fitpilot/exercise-contracts";
 import { devices, expect, test, type Page } from "@playwright/test";
 import { PUSH_UP_CAMERA_Y4M, PUSH_UP_FEED_REPS, SHALLOW_FEED_REPS } from "./fake-camera";
+import { logNonGetRequests, nonGetWhileLive } from "./camera-window";
 import { onboard, signUp } from "./helpers";
 
 const runner = (page: Page) => page.getByTestId("workout-runner").filter({ visible: true });
@@ -83,6 +84,7 @@ test("EXIT: plan -> demo -> tracked workout -> saved summary; another member is 
 
   await expect(page.getByTestId("tracking-consent")).toBeVisible();
   await page.getByRole("button", { name: "Save my tracking data" }).click();
+  await logNonGetRequests(page);
   cameraRunning = true;
   await page.getByRole("button", { name: "Start camera" }).click();
   await expect(coach(page)).toHaveAttribute("data-session", "running", { timeout: 60_000 });
@@ -111,11 +113,15 @@ test("EXIT: plan -> demo -> tracked workout -> saved summary; another member is 
   expect(hidden.length, JSON.stringify(samples)).toBeGreaterThan(5);
   expect(new Set(hidden.map((s) => s.reps)).size).toBe(1);
 
+  cameraRunning = false; // the camera is on until Stop; the upload after it is allowed
   await page.getByRole("button", { name: "Stop camera" }).click();
-  cameraRunning = false;
   await expect(page.getByTestId("final-reps")).toHaveText(`${SHALLOW_FEED_REPS} reps counted.`);
   expect(await page.locator("video").evaluate((v: HTMLVideoElement) => v.srcObject)).toBeNull();
   expect(duringCamera, "no non-GET request while the camera ran").toEqual([]);
+  expect(
+    await nonGetWhileLive(page),
+    "no non-GET request was initiated while a camera stream was live",
+  ).toEqual([]);
   expect(offOrigin, "nothing to another origin").toEqual([]);
   const sorted = [...latency].sort((a, b) => a - b);
   console.log(
@@ -369,32 +375,7 @@ async function trackOneSet(
     await page.getByRole("button", { name: "Save my tracking data" }).click();
     await expect(consent).toBeHidden(); // the consent request has finished before the camera starts
   }
-  // Every non-GET request the page makes is also logged in the page itself, with whether a camera
-  // stream was live at the moment the request was initiated. Playwright only learns about a
-  // request after the fact, so on its own it cannot tell a request sent just before the camera
-  // stopped from the upload the outbox starts the instant the camera is off (ADR-0011 §2).
-  await page.evaluate(() => {
-    const w = window as unknown as { __nonGet?: { method: string; url: string; live: boolean }[] };
-    w.__nonGet = [];
-    if ((window.fetch as { __logged?: boolean }).__logged) return;
-    const original = window.fetch;
-    const logged = function (this: unknown, input: RequestInfo | URL, init?: RequestInit) {
-      const method = (
-        init?.method ?? (input instanceof Request ? input.method : "GET")
-      ).toUpperCase();
-      if (method !== "GET" && method !== "HEAD") {
-        const live = [...document.querySelectorAll("video")].some((v) => v.srcObject !== null);
-        w.__nonGet?.push({
-          method,
-          url: input instanceof Request ? input.url : String(input),
-          live,
-        });
-      }
-      return original.call(window, input, init);
-    };
-    (logged as { __logged?: boolean }).__logged = true;
-    window.fetch = logged as typeof window.fetch;
-  });
+  await logNonGetRequests(page);
   w.cameraRunning = true;
   await page.getByRole("button", { name: "Start camera" }).click();
   await expect(coach(page)).toHaveAttribute("data-session", "running", { timeout: 60_000 });
@@ -435,13 +416,8 @@ async function trackOneSet(
   await expect(page.getByTestId("final-reps")).toHaveText(`${expected} reps counted.`);
   expect(await page.locator("video").evaluate((v: HTMLVideoElement) => v.srcObject)).toBeNull();
   expect(w.duringCamera, "no non-GET request while the camera ran").toEqual([]);
-  const initiated = await page.evaluate(
-    () =>
-      (window as unknown as { __nonGet: { method: string; url: string; live: boolean }[] })
-        .__nonGet,
-  );
   expect(
-    initiated.filter((r) => r.live),
+    await nonGetWhileLive(page),
     "no non-GET request was initiated while a camera stream was live",
   ).toEqual([]);
   expect(w.offOrigin, "nothing to another origin").toEqual([]);
