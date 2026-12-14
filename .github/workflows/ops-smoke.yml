@@ -1,0 +1,75 @@
+# Scheduled production check (M5 S8; ADR-0005, FR-13). Every 6 hours and on demand: the API must
+# answer /health/ready (DB reachable, migrations at head) and the web app's home page must load.
+# A failed run is the alert (GitHub Actions failure notifications). Skips with a
+# notice while RENDER_API_URL / WEB_URL are not set (secrets or variables). docs/runbooks/deploy.md
+name: Ops smoke
+
+on:
+  schedule:
+    - cron: "17 */6 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ops-smoke
+  cancel-in-progress: false
+
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      API: ${{ secrets.RENDER_API_URL || vars.RENDER_API_URL }}
+      WEB: ${{ secrets.WEB_URL || vars.WEB_URL }}
+    steps:
+      - name: Skip while not deployed
+        id: cfg
+        run: |
+          if [ -z "$API" ] && [ -z "$WEB" ]; then
+            echo "::notice title=Ops smoke skipped::RENDER_API_URL and WEB_URL are not set (see docs/runbooks/deploy.md)"
+            echo "Skipped: RENDER_API_URL and WEB_URL are not set yet." >> "$GITHUB_STEP_SUMMARY"
+            echo "run=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "run=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: API is ready
+        if: steps.cfg.outputs.run == 'true'
+        run: |
+          if [ -z "$API" ]; then
+            echo "::error::RENDER_API_URL is not set but WEB_URL is"; exit 1
+          fi
+          api="${API%/}"
+          # A sleeping free instance takes about a minute to wake: retry for up to 4 minutes.
+          code=""
+          for _ in $(seq 1 12); do
+            code=$(curl -sS --max-time 90 -o ready.json -w '%{http_code}' "$api/health/ready" || true)
+            if [ "$code" = "200" ]; then cat ready.json; echo; break; fi
+            sleep 20
+          done
+          if [ "$code" != "200" ]; then
+            echo "::error title=API not ready::/health/ready answered HTTP ${code:-none}: $(cat ready.json 2>/dev/null)"
+            exit 1
+          fi
+          echo "API ready" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Web app loads
+        if: steps.cfg.outputs.run == 'true'
+        run: |
+          if [ -z "$WEB" ]; then
+            echo "::error::WEB_URL is not set but RENDER_API_URL is"; exit 1
+          fi
+          code=$(curl -sSL --max-time 60 -o /dev/null -w '%{http_code}' "${WEB%/}/" || true)
+          if [ "$code" != "200" ]; then
+            echo "::error title=Web down::${WEB%/}/ answered HTTP ${code:-none}"; exit 1
+          fi
+          echo "Web app answers 200" >> "$GITHUB_STEP_SUMMARY"
+          # Developer tools must be off in production (apps/web/src/app/dev/layout.tsx).
+          dev=$(curl -sS --max-time 60 -o /dev/null -w '%{http_code}' "${WEB%/}/dev/pose-bench" || true)
+          if [ "$dev" != "404" ]; then
+            echo "::error title=Dev tools exposed::${WEB%/}/dev/pose-bench answered HTTP ${dev:-none}, expected 404 (is NEXT_PUBLIC_DEV_TOOLS set on Vercel?)"
+            exit 1
+          fi
+          echo "/dev tools answer 404" >> "$GITHUB_STEP_SUMMARY"
