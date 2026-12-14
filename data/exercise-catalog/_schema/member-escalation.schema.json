@@ -50,6 +50,18 @@
         }
       ]
     },
+    "resolution_note": {
+      "anyOf": [
+        {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 280
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
     "resolved_at": {
       "anyOf": [
         {
@@ -74,6 +86,7 @@
     "status",
     "created_at",
     "resolution_code",
+    "resolution_note",
     "resolved_at",
     "safety_notice"
   ],

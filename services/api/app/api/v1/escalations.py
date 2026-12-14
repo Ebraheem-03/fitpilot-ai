@@ -3,7 +3,9 @@
 `POST /escalations`    "ask my trainer": a fixed reason and an optional note (never logged). 201
                        when created; 200 with the open request when one exists in that gym; 409
                        `no_trainer` without an assigned trainer who can see the member.
-`GET  /escalations/me` the caller's escalations (codes and dates, no notes), newest first.
+`GET  /escalations/me` the caller's escalations (codes and dates, newest first) with the trainer's
+                       resolution note, which is their answer to the member. Never the member's
+                       own note back, never logged.
 
 `safety_notice` is true for `pain_or_discomfort`: the web shows its fixed "stop and see a qualified
 professional" line. The API carries only the flag, never medical text.
@@ -32,6 +34,7 @@ def member_view(e: Escalation) -> MemberEscalationView:
         status=e.status.value,
         created_at=e.created_at,
         resolution_code=e.resolution_code,
+        resolution_note=e.resolution_note,
         resolved_at=e.resolved_at,
         safety_notice=escalations.safety_notice(e),
     )

@@ -318,7 +318,10 @@ def test_acknowledge_then_resolve_is_audited_with_codes_only(
 
     mine = api.get(MINE, headers=world.member.headers).json()[0]
     assert mine["status"] == "resolved" and mine["resolution_code"] == "plan_changed"
-    assert "resolution_note" not in mine
+    # the trainer's answer is for the member: they see it on their own request, nothing else
+    assert mine["resolution_note"] == RESOLUTION_NOTE
+    assert "note" not in mine and "resolved_by" not in mine
+    assert RESOLUTION_NOTE not in log_text(caplog)
 
 
 def test_resolve_needs_a_fixed_code(api: TestClient, world: World) -> None:
