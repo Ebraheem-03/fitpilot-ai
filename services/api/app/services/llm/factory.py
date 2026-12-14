@@ -48,6 +48,7 @@ def build_client(settings: Settings, provider: Provider | None = None) -> LLMCli
         budget=BudgetGuard(
             monthly_budget_usd=settings.llm_monthly_budget_usd,
             daily_token_budget=settings.llm_daily_token_budget,
+            member_daily_token_share=settings.llm_member_daily_token_share,
         ),
         reasoning_effort=settings.llm_reasoning_effort,
         max_completion_tokens=settings.llm_max_completion_tokens,
