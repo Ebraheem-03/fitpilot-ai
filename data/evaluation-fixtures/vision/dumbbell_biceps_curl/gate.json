@@ -1,5 +1,5 @@
 {
-  "runtime_model": "pose_landmarker_lite",
+  "runtime_model": "pose_landmarker_full",
   "min_precision": 0.95,
   "min_recall": 0.95,
   "min_refusal_rate": 0.8,
