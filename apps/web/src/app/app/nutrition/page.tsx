@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { connection } from "next/server";
 import { Suspense } from "react";
+import { DeletePreferences } from "@/features/nutrition/DeletePreferences";
 import { GenerateMealPlan } from "@/features/nutrition/GenerateMealPlan";
 import { MealPlanDisplay } from "@/features/nutrition/MealPlanDisplay";
 import { MealNeedsReviewNotice } from "@/features/nutrition/NeedsReviewNotice";
@@ -32,9 +33,11 @@ async function NutritionContent() {
           Your food preferences
         </h2>
         <PreferencesForm
+          key={preferences?.updated_at ?? "none"}
           initial={preferences}
           ingredients={ingredients.map(({ id, name, category }) => ({ id, name, category }))}
         />
+        {preferences && <DeletePreferences />}
       </section>
 
       {preferences ? (

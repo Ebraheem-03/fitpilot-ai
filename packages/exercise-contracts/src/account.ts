@@ -22,7 +22,13 @@ import { TrainingPlanResource } from "./training-plan";
 export const ACCOUNT_EXPORT_FORMAT_VERSION = 1;
 export const ACCOUNT_DELETE_CONFIRMATION = "DELETE";
 
-export const GOALS = ["general_fitness", "strength", "muscle_gain", "fat_loss", "mobility"] as const;
+export const GOALS = [
+  "general_fitness",
+  "strength",
+  "muscle_gain",
+  "fat_loss",
+  "mobility",
+] as const;
 export const EXPERIENCE_LEVELS = ["beginner", "intermediate", "advanced"] as const;
 export const USER_STATUSES = ["active", "suspended"] as const;
 export const SESSION_STATUSES = ["started", "completed"] as const;

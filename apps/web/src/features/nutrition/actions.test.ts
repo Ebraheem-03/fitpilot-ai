@@ -11,9 +11,15 @@ vi.mock("next/navigation", () => ({
 }));
 const generateMealPlan = vi.fn<(key: string, screening: unknown) => Promise<MealGenerateOutcome>>();
 const saveNutritionPreferences = vi.fn<(input: unknown) => Promise<SaveOutcome>>();
-vi.mock("@/lib/api-nutrition", () => ({ generateMealPlan, saveNutritionPreferences }));
+const deleteNutritionPreferences = vi.fn<() => Promise<boolean>>();
+vi.mock("@/lib/api-nutrition", () => ({
+  generateMealPlan,
+  saveNutritionPreferences,
+  deleteNutritionPreferences,
+}));
 
-const { generateMealPlanAction, savePreferencesAction } = await import("./actions");
+const { deletePreferencesAction, generateMealPlanAction, savePreferencesAction } =
+  await import("./actions");
 const IDLE = { status: "idle" } as const;
 
 const generateForm = (key: string | undefined, ticked: string[] = []) => {
@@ -118,5 +124,31 @@ describe("generateMealPlanAction", () => {
       replayed: true,
     });
     expect(revalidatePath).toHaveBeenCalledWith("/app/nutrition");
+  });
+});
+
+describe("deletePreferencesAction", () => {
+  beforeEach(() => {
+    deleteNutritionPreferences.mockReset();
+  });
+
+  it("deletes and refreshes the page", async () => {
+    deleteNutritionPreferences.mockResolvedValue(true);
+    expect(await deletePreferencesAction()).toEqual({ ok: true });
+    expect(revalidatePath).toHaveBeenCalledWith("/app/nutrition");
+  });
+
+  it("reports a failure without refreshing", async () => {
+    deleteNutritionPreferences.mockResolvedValue(false);
+    expect(await deletePreferencesAction()).toEqual({ ok: false });
+    expect(revalidatePath).not.toHaveBeenCalled();
+  });
+
+  it("turns an API error into a failure", async () => {
+    const boom = new Error("API responded 500");
+    deleteNutritionPreferences.mockImplementation(async () => {
+      throw boom;
+    });
+    expect(await deletePreferencesAction()).toEqual({ ok: false });
   });
 });

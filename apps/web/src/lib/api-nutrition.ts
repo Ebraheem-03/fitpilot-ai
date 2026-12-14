@@ -36,6 +36,12 @@ export async function saveNutritionPreferences(input: unknown): Promise<SaveOutc
   return { ok: true };
 }
 
+/** Delete the saved preferences, allergies included (204, also when nothing was saved). */
+export async function deleteNutritionPreferences(): Promise<boolean> {
+  const res = await apiFetch("/profiles/me/nutrition", { method: "DELETE" });
+  return res.status === 204;
+}
+
 /** The approved ingredient table (USDA FoodData Central). */
 export async function listIngredients(): Promise<Ingredient[]> {
   return Ingredient.array().parse(await json<unknown>(await apiFetch("/nutrition/ingredients")));

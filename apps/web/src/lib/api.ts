@@ -60,7 +60,17 @@ export async function apiFetch(path: string, init: RequestInit = {}): Promise<Re
     },
   });
   if (res.status === 401) redirect("/session-expired");
+  if (res.status === 403 && (await isAccountDeleted(res))) redirect("/account-deleted");
   return res;
+}
+
+/** 403 `account_deleted`: the token is valid but the account was deleted (FR-01, M5 S7). */
+async function isAccountDeleted(res: Response): Promise<boolean> {
+  const body = (await res
+    .clone()
+    .json()
+    .catch(() => null)) as { detail?: { code?: unknown } } | null;
+  return body?.detail?.code === "account_deleted";
 }
 
 export async function json<T>(res: Response): Promise<T> {
