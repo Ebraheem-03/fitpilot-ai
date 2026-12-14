@@ -7,6 +7,7 @@
 import { PUSH_UP_RULES, PUSH_UP_RULESET } from "@fitpilot/exercise-rules";
 import { SessionEvent } from "@fitpilot/exercise-contracts";
 import { expect, type Page, test } from "@playwright/test";
+import { logNonGetRequests, nonGetWhileLive } from "./camera-window";
 import { PUSH_UP_FEED_REPS } from "./fake-camera";
 import { signUp } from "./helpers";
 
@@ -44,6 +45,7 @@ test("push-up: reps are counted on the mannequin feed, frozen while nobody is in
     else if (cameraRunning && r.method() !== "GET") sent.push(`${r.method()} ${r.url()}`);
   });
 
+  await logNonGetRequests(page);
   cameraRunning = true;
   await page.getByRole("button", { name: "Start camera" }).click();
   await expect(coach(page)).toHaveAttribute("data-session", "running", { timeout: 60_000 });
@@ -84,11 +86,15 @@ test("push-up: reps are counted on the mannequin feed, frozen while nobody is in
   }
   await expect(status(page)).not.toContainText(/Stand side-on/);
 
+  cameraRunning = false; // the camera is on until Stop; the upload after it is allowed
   await page.getByRole("button", { name: "Stop camera" }).click();
-  cameraRunning = false;
   await expect(page.getByTestId("final-reps")).toHaveText(`${PUSH_UP_FEED_REPS} reps counted.`);
   expect(await page.locator("video").evaluate((v: HTMLVideoElement) => v.srcObject)).toBeNull();
   expect(sent, "no non-GET request while the camera runs").toEqual([]);
+  expect(
+    await nonGetWhileLive(page),
+    "no non-GET request was initiated while a camera stream was live",
+  ).toEqual([]);
   expect(offOrigin, "nothing to another origin, ever").toEqual([]);
 
   // Recorded events: valid, only this exercise, every cue shown grounded in a declared rule with
