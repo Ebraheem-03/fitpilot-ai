@@ -11,7 +11,11 @@ const reply = (status: number, body?: unknown) =>
   new Response(body === undefined ? null : JSON.stringify(body), { status });
 const call = (fetch: ReturnType<typeof vi.fn>, i = 0) => {
   const [url, init] = fetch.mock.calls[i] as unknown as [string, RequestInit];
-  return { url, method: init.method ?? "GET", body: init.body ? JSON.parse(String(init.body)) : null };
+  return {
+    url,
+    method: init.method ?? "GET",
+    body: init.body ? JSON.parse(String(init.body)) : null,
+  };
 };
 
 describe("member gym API client", () => {
@@ -31,7 +35,11 @@ describe("member gym API client", () => {
   it("joins with the code, the name and the explicit sharing consent", async () => {
     const fetch = vi.fn(async () => reply(201, myGym()));
     vi.stubGlobal("fetch", fetch);
-    const request = { join_code: "ABCDEFGHJK", display_name: "Sam", sharing_consent: true as const };
+    const request = {
+      join_code: "ABCDEFGHJK",
+      display_name: "Sam",
+      sharing_consent: true as const,
+    };
     expect(await joinGym(request)).toMatchObject({ ok: true, data: { gym_id: GYM } });
     expect(call(fetch)).toEqual({
       url: "http://api.test/api/v1/gyms/join",
@@ -41,7 +49,11 @@ describe("member gym API client", () => {
   });
 
   it("returns the API's refusal codes as data and throws on an outage", async () => {
-    const request = { join_code: "ABCDEFGHJK", display_name: "Sam", sharing_consent: true as const };
+    const request = {
+      join_code: "ABCDEFGHJK",
+      display_name: "Sam",
+      sharing_consent: true as const,
+    };
     vi.stubGlobal("fetch", async () => reply(404, { detail: { code: "gym_not_found" } }));
     expect(await joinGym(request)).toEqual({ ok: false, status: 404, code: "gym_not_found" });
     vi.stubGlobal("fetch", async () => reply(409, { detail: { code: "already_in_a_gym" } }));
@@ -56,7 +68,10 @@ describe("member gym API client", () => {
     const fetch = vi.fn(async () => reply(204));
     vi.stubGlobal("fetch", fetch);
     expect(await leaveGym(GYM)).toEqual({ ok: true, data: null });
-    expect(call(fetch)).toMatchObject({ url: `http://api.test/api/v1/gyms/me/${GYM}`, method: "DELETE" });
+    expect(call(fetch)).toMatchObject({
+      url: `http://api.test/api/v1/gyms/me/${GYM}`,
+      method: "DELETE",
+    });
     expect(await leaveGym("../admin")).toMatchObject({ ok: false, code: "not_found" });
     expect(fetch).toHaveBeenCalledTimes(1);
   });
@@ -77,7 +92,11 @@ describe("member gym API client", () => {
     vi.stubGlobal("fetch", fetch);
     const request = { reason_code: "plan_too_hard" as const, note: null, gym_id: null };
     expect(await askTrainer(request)).toMatchObject({ ok: true, existing: false });
-    expect(call(fetch)).toEqual({ url: "http://api.test/api/v1/escalations", method: "POST", body: request });
+    expect(call(fetch)).toEqual({
+      url: "http://api.test/api/v1/escalations",
+      method: "POST",
+      body: request,
+    });
     vi.stubGlobal("fetch", async () => reply(200, memberEscalation()));
     expect(await askTrainer(request)).toMatchObject({ ok: true, existing: true });
     vi.stubGlobal("fetch", async () => reply(409, { detail: { code: "no_trainer" } }));

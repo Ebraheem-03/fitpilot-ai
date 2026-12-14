@@ -132,7 +132,10 @@ describe("gym admin API client", () => {
     expect((await assignTrainer(GYM, MEMBER, TRAINER)).ok).toBe(true);
     expect((await unassignTrainer(GYM, MEMBER)).ok).toBe(true);
     expect((await changeRole(GYM, MEMBER, "trainer")).ok).toBe(true);
-    expect(await rotateJoinCode(GYM)).toMatchObject({ ok: true, data: { join_code: "BCDEFGHJKM" } });
+    expect(await rotateJoinCode(GYM)).toMatchObject({
+      ok: true,
+      data: { join_code: "BCDEFGHJKM" },
+    });
     expect((await createGym("New Gym")).ok).toBe(true);
     expect((await appointGymAdmin(GYM, MEMBER)).ok).toBe(true);
     const m = `${BASE}/admin/gyms/${GYM}/members/${MEMBER}`;

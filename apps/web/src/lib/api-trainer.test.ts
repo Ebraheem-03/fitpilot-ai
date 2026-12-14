@@ -43,6 +43,7 @@ const EDIT = {
   reps: 10,
   duration_s: null,
   rest_s: 60,
+  progression: null,
 };
 
 describe("trainer API client", () => {
@@ -108,9 +109,12 @@ describe("trainer API client", () => {
     vi.stubGlobal("fetch", async () =>
       reply(422, { detail: { code: "plan_change_invalid", issues } }),
     );
-    expect(await changeMemberPlan(MEMBER, "key-12345678", { edits: [EDIT], reason: "x" })).toEqual(
-      { ok: false, code: "invalid", issues, retryAfterS: null },
-    );
+    expect(await changeMemberPlan(MEMBER, "key-12345678", { edits: [EDIT], reason: "x" })).toEqual({
+      ok: false,
+      code: "invalid",
+      issues,
+      retryAfterS: null,
+    });
     vi.stubGlobal("fetch", async () =>
       reply(429, { detail: { code: "modification_limit_reached" } }, { "Retry-After": "120" }),
     );

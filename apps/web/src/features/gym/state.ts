@@ -2,9 +2,7 @@ import type { MemberEscalationView } from "@fitpilot/exercise-contracts";
 
 /** What the join form shows after the server action ran. */
 export type JoinState =
-  | { status: "idle" }
-  | { status: "joined"; gymName: string }
-  | { status: "error"; code: string };
+  { status: "idle" } | { status: "joined"; gymName: string } | { status: "error"; code: string };
 
 /** What "Ask my trainer" shows after the server action ran. */
 export type AskState =

@@ -121,10 +121,7 @@ describe("AskTrainer", () => {
     const { container } = render(<AskTrainer gymId={GYM} trainerName="Coach Alex" open={null} />);
     await userEvent.click(screen.getByRole("button", { name: "Ask my trainer" }));
     expect(screen.queryByTestId("safety-notice")).toBeNull();
-    await userEvent.selectOptions(
-      screen.getByLabelText("What is it about?"),
-      "pain_or_discomfort",
-    );
+    await userEvent.selectOptions(screen.getByLabelText("What is it about?"), "pain_or_discomfort");
     expect(screen.getByTestId("safety-notice").textContent).toBe(SAFETY_NOTICE);
     await expectNoAxeViolations(container);
   });

@@ -76,9 +76,7 @@ export async function getAuditPage(
   if (!isUuid(gymId)) return null;
   const query = new URLSearchParams({ limit: String(limit) });
   if (before) query.set("before", before);
-  return readOrNull(`${gymPath(gymId)}/audit-events?${query}`, (b) =>
-    AdminAuditEventPage.parse(b),
-  );
+  return readOrNull(`${gymPath(gymId)}/audit-events?${query}`, (b) => AdminAuditEventPage.parse(b));
 }
 
 const NOT_FOUND: Refusal = { ok: false, status: 404, code: "not_found" };

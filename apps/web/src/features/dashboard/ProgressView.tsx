@@ -54,7 +54,15 @@ function WeeklyBars({ weeks }: { weeks: ProgressSummary["consistency"]["weeks_de
   );
 }
 
-function ExerciseCard({ exercise, name }: { exercise: ExerciseProgress; name: string }) {
+function ExerciseCard({
+  exercise,
+  name,
+  linkSessions,
+}: {
+  exercise: ExerciseProgress;
+  name: string;
+  linkSessions: boolean;
+}) {
   const recent = exercise.points.slice(-RECENT).reverse();
   const cues = Object.entries(exercise.cue_counts);
   const total =
@@ -92,10 +100,14 @@ function ExerciseCard({ exercise, name }: { exercise: ExerciseProgress; name: st
             key={point.session_id}
             className="flex flex-wrap items-baseline justify-between gap-2 py-1.5"
           >
-            <Link href={`/app/workouts/${point.session_id}/summary`} className="underline">
-              {formatDay(point.completed_at)}
-              <span className="sr-only"> workout summary</span>
-            </Link>
+            {linkSessions ? (
+              <Link href={`/app/workouts/${point.session_id}/summary`} className="underline">
+                {formatDay(point.completed_at)}
+                <span className="sr-only"> workout summary</span>
+              </Link>
+            ) : (
+              <span>{formatDay(point.completed_at)}</span>
+            )}
             <span>
               {pointLabel(point)}
               {!point.skipped && ` · ${reportedLabel(point.perceived_difficulty)}`}
@@ -109,33 +121,39 @@ function ExerciseCard({ exercise, name }: { exercise: ExerciseProgress; name: st
 
 /**
  * The member's progress (FR-10): consistency, completion and per-exercise totals over a window of
- * weeks. Describes recorded activity only (see labels.ts).
+ * weeks. Describes recorded activity only (see labels.ts). `viewer="trainer"` is the same view on
+ * the trainer's member page (FR-11): no links into the member's own pages, fixed window.
  */
 export function ProgressView({
   progress,
   names,
+  viewer = "member",
 }: {
   progress: ProgressSummary;
   names: ReadonlyMap<string, string>;
+  viewer?: "member" | "trainer";
 }) {
   const { consistency, completion } = progress;
   const target = consistency.target_days_per_week;
+  const own = viewer === "member";
   return (
     <div className="flex flex-col gap-6">
-      <nav aria-label="Time period" className="flex flex-wrap items-center gap-3 text-sm">
-        <span className="text-muted">Show the last</span>
-        {WEEKS_OPTIONS.map((weeks) =>
-          weeks === progress.weeks ? (
-            <span key={weeks} aria-current="page" className="font-semibold underline">
-              {weeks} weeks
-            </span>
-          ) : (
-            <Link key={weeks} href={`/app/progress?weeks=${weeks}`} className="underline">
-              {weeks} weeks
-            </Link>
-          ),
-        )}
-      </nav>
+      {own && (
+        <nav aria-label="Time period" className="flex flex-wrap items-center gap-3 text-sm">
+          <span className="text-muted">Show the last</span>
+          {WEEKS_OPTIONS.map((weeks) =>
+            weeks === progress.weeks ? (
+              <span key={weeks} aria-current="page" className="font-semibold underline">
+                {weeks} weeks
+              </span>
+            ) : (
+              <Link key={weeks} href={`/app/progress?weeks=${weeks}`} className="underline">
+                {weeks} weeks
+              </Link>
+            ),
+          )}
+        </nav>
+      )}
 
       <section aria-labelledby="consistency-heading" className="flex flex-col gap-3">
         <h2 id="consistency-heading" className="text-lg font-semibold">
@@ -146,11 +164,17 @@ export function ProgressView({
             data-testid="no-sessions"
             className="rounded-xl border border-dashed border-border p-5"
           >
-            {NO_SESSIONS}{" "}
-            <Link href="/app/plan" className="font-medium underline">
-              Start one from your plan
-            </Link>
-            .
+            {own ? (
+              <>
+                {NO_SESSIONS}{" "}
+                <Link href="/app/plan" className="font-medium underline">
+                  Start one from your plan
+                </Link>
+                .
+              </>
+            ) : (
+              "No workout has been recorded in this period yet."
+            )}
           </p>
         ) : (
           <>
@@ -161,7 +185,7 @@ export function ProgressView({
                 testId="stat-completed"
               />
               <Stat
-                label="Days you trained"
+                label={own ? "Days you trained" : "Days trained"}
                 value={String(consistency.active_days)}
                 testId="stat-active-days"
               />
@@ -173,7 +197,7 @@ export function ProgressView({
               <Stat
                 label={
                   target === null
-                    ? "Weeks at your plan's pace"
+                    ? `Weeks at ${own ? "your" : "the"} plan's pace`
                     : `Weeks with ${target} or more workouts`
                 }
                 value={
@@ -212,6 +236,7 @@ export function ProgressView({
                 <ExerciseCard
                   key={exercise.exercise_id}
                   exercise={exercise}
+                  linkSessions={own}
                   name={
                     names.get(exercise.exercise_id) ?? exercise.exercise_id.replaceAll("_", " ")
                   }

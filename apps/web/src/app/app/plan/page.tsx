@@ -8,24 +8,33 @@ import { PendingProposals } from "@/features/plans/PendingProposals";
 import { PlanVersions } from "@/features/plans/PlanVersions";
 import { capitalise } from "@/features/plans/labels";
 import { PlanView } from "@/features/plans/PlanView";
+import { TrainerChangeNotice } from "@/features/plans/TrainerChangeNotice";
+import { AskTrainer } from "@/features/gym/AskTrainer";
+import { MyRequests } from "@/features/gym/MyRequests";
 import { StartWorkoutButton } from "@/features/workouts/StartWorkoutButton";
 import { TodayWorkoutCard } from "@/features/workouts/TodayWorkoutCard";
 import { getCurrentPlan, listPlans, listProposals } from "@/lib/api-plans";
 import { getMyProfile, listExercises, listWorkoutSessions } from "@/lib/api";
+import { getMyGym, listMyEscalations } from "@/lib/api-gym";
+import { openRequest } from "../gym/open-request";
 import { buildExerciseIndex } from "../_lib/exercise-index";
 
 export const metadata: Metadata = { title: "Your training plan · FitPilot AI" };
 
 async function PlanContent() {
   await connection();
-  const [current, versions, catalogue, recent, proposals, profile] = await Promise.all([
+  const [current, versions, catalogue, recent, proposals, profile, gym] = await Promise.all([
     getCurrentPlan(),
     listPlans(),
     listExercises(),
     listWorkoutSessions(50),
     listProposals(),
     getMyProfile(),
+    getMyGym(),
   ]);
+  // "Ask my trainer" only with a trainer who can see the member (active membership, FR-11)
+  const trainerGym = gym?.trainer && gym.status === "active" ? gym : null;
+  const requests = trainerGym ? await listMyEscalations() : [];
   const index = buildExerciseIndex(catalogue);
   // The exercises the member may swap to: approved ones their equipment allows. A convenience;
   // the API checks every change again.
@@ -56,6 +65,7 @@ async function PlanContent() {
               · version {current.version}
             </span>
           </h2>
+          <TrainerChangeNotice plan={current} />
           <TodayWorkoutCard
             planId={current.id}
             days={current.plan.days.map((d, index) => ({
@@ -94,6 +104,16 @@ async function PlanContent() {
             exercises in our approved library and the equipment you have.
           </p>
         )
+      )}
+      {trainerGym && (
+        <>
+          <AskTrainer
+            gymId={trainerGym.gym_id}
+            trainerName={trainerGym.trainer?.display_name ?? null}
+            open={openRequest(requests, trainerGym.gym_id)}
+          />
+          {requests.length > 0 && <MyRequests requests={requests} />}
+        </>
       )}
       <GenerateButton hasPlan={current !== null} />
       <PlanVersions plans={versions} exercises={index} />

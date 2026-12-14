@@ -107,7 +107,7 @@ describe("askTrainerAction", () => {
 
   it("refuses free-text reasons and over-long notes without calling the API", async () => {
     for (const fields of [
-      { reason_code: "my knee hurts" },
+      { reason_code: "my knee hurts", note: "" },
       { reason_code: "other", note: "x".repeat(281) },
     ]) {
       expect(await askTrainerAction({ status: "idle" }, form(fields))).toEqual({

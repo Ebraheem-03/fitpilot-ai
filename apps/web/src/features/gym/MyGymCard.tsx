@@ -52,7 +52,10 @@ export function MyGymCard({ membership }: { membership: MyGymMembership }) {
         {rows.map(([term, value]) => (
           <div key={term} className="contents">
             <dt className="text-muted">{term}</dt>
-            <dd className="font-medium" data-testid={`my-gym-${term.toLowerCase().replaceAll(" ", "-")}`}>
+            <dd
+              className="font-medium"
+              data-testid={`my-gym-${term.toLowerCase().replaceAll(" ", "-")}`}
+            >
               {value}
             </dd>
           </div>
