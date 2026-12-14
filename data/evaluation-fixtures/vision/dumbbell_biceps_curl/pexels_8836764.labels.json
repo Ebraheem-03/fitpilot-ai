@@ -1,0 +1,16 @@
+{
+  "format_version": 1,
+  "clip_id": "pexels_8836764",
+  "exercise_id": "dumbbell_biceps_curl",
+  "camera_view": "front",
+  "facing": "camera",
+  "supported": false,
+  "conditions": {
+    "lighting": "normal",
+    "clothing": "fitted",
+    "notes": "lateral raise into a double-biceps hold with pulses (not a standing curl)"
+  },
+  "reps": [],
+  "untrackable_ranges_ms": [],
+  "annotated_by": "claude-visual"
+}
