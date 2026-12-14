@@ -6,10 +6,14 @@ shape in gym.ts first, then here. No names or emails beyond the member's chosen 
 audit metadata is ids, codes, numbers and booleans only.
 """
 
-from typing import Annotated, Literal
+from typing import Annotated, Literal, get_args
 from uuid import UUID
 
 from pydantic import AwareDatetime, BaseModel, ConfigDict, Field, StringConstraints
+
+from app.schemas.plan import EDITS, REASON_LENGTH, PlanEdit, PlanSource, PlanStatus, TrainingPlanOut
+from app.schemas.progress import ProgressSummary
+from app.schemas.session import SessionSummary
 
 # GYM_LIMITS in gym.ts
 JOIN_CODE_LENGTH = 10
@@ -114,3 +118,97 @@ class EscalationView(_Strict):
     updated_at: AwareDatetime
     resolved_by: UUID | None
     resolved_at: AwareDatetime | None
+
+
+# --- Trainer API (M5 S3, FR-11, FR-10, FR-02; ADR-0016 §3-§4) ------------------------------------
+
+# TRAINER_LIMITS in gym.ts
+RECENT_SESSIONS = 10
+PLAN_VERSIONS = 50
+SESSION_WINDOW_DAYS = 30
+
+TrainerPlanStatus = Literal["active", "needs_review", "none"]
+Reason = Annotated[
+    str, StringConstraints(strip_whitespace=True, min_length=1, max_length=REASON_LENGTH)
+]
+
+
+class TrainerMemberSummary(_Strict):
+    """One assigned member. Training data only (ADR-0016 §3)."""
+
+    member_id: UUID
+    gym_id: UUID
+    display_name: DisplayName | None
+    membership_status: MembershipStatus
+    assigned_at: AwareDatetime
+    last_completed_at: AwareDatetime | None
+    sessions_last_30_days: int = Field(ge=0)
+    open_escalations: int = Field(ge=0)
+    plan_status: TrainerPlanStatus
+
+
+class PlanVersionSummary(_Strict):
+    id: UUID
+    version: int = Field(gt=0)
+    source: PlanSource
+    reason: str | None = Field(min_length=1, max_length=REASON_LENGTH)
+    created_at: AwareDatetime
+    status: PlanStatus
+
+
+class TrainerMemberDetail(_Strict):
+    member: TrainerMemberSummary
+    current_plan: TrainingPlanOut | None
+    plan_versions: list[PlanVersionSummary] = Field(max_length=PLAN_VERSIONS)
+    recent_sessions: list[SessionSummary] = Field(max_length=RECENT_SESSIONS)
+    progress: ProgressSummary
+
+
+class TrainerPlanModificationRequest(_Strict):
+    edits: list[PlanEdit] = Field(min_length=EDITS[0], max_length=EDITS[1])
+    # shown to the member; never logged or audited
+    reason: Reason
+
+
+# --- Escalations (M5 S4, FR-06, FR-11; ADR-0016 §5) ----------------------------------------------
+
+EscalationReason = Literal[
+    "plan_too_hard", "plan_too_easy", "pain_or_discomfort", "technique_question", "other"
+]
+ESCALATION_REASONS: tuple[EscalationReason, ...] = get_args(EscalationReason)
+EscalationResolution = Literal["plan_changed", "advice_given", "no_change_needed", "referred_out"]
+# the reason that makes the app show its fixed "stop and see a professional" notice
+SAFETY_REASON = "pain_or_discomfort"
+
+
+class MemberEscalationRequest(_Strict):
+    reason_code: EscalationReason
+    note: Note | None = None
+    # needed only when the member has trainers in several gyms
+    gym_id: UUID | None = None
+
+
+class TrainerEscalationRequest(_Strict):
+    member_id: UUID
+    reason_code: EscalationReason
+    note: Note | None = None
+
+
+class EscalationResolveRequest(_Strict):
+    resolution_code: EscalationResolution
+    note: Note | None = None
+
+
+class MemberEscalationView(_Strict):
+    """An escalation as the member sees it: codes and dates, no notes."""
+
+    id: UUID
+    gym_id: UUID
+    source: EscalationSource
+    reason_code: Code
+    status: EscalationStatus
+    created_at: AwareDatetime
+    resolution_code: Code | None
+    resolved_at: AwareDatetime | None
+    # pain or discomfort: the web shows its fixed safety line (the API carries only the flag)
+    safety_notice: bool

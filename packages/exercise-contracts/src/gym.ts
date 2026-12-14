@@ -1,4 +1,13 @@
 import { z } from "zod";
+import { ProgressSummary } from "./progress";
+import { SessionSummary } from "./session-events";
+import {
+  MODIFICATION_LIMITS,
+  PlanEdit,
+  PlanSource,
+  PlanStatus,
+  TrainingPlanResource,
+} from "./training-plan";
 
 /**
  * Gym operations (FR-11, ADR-0016): the shapes the admin, trainer and escalation endpoints share
@@ -152,6 +161,129 @@ export const EscalationView = z.strictObject({
   resolved_at: Timestamp.nullable(),
 });
 
+// --- Trainer API (M5 S3, FR-11, FR-10, FR-02; ADR-0016 §3–§4) ----------------------------------
+
+export const TRAINER_LIMITS = {
+  /** completed workout summaries in a member's detail, newest first */
+  recentSessions: 10,
+  /** plan versions in a member's detail, newest first */
+  planVersions: 50,
+  /** the window of `sessions_last_30_days` */
+  sessionWindowDays: 30,
+} as const;
+
+/** Where the member's plan stands for the trainer: `needs_review` when their newest generated
+ * version was rejected and nothing replaced it since; `none` without any plan. */
+export const TRAINER_PLAN_STATUSES = ["active", "needs_review", "none"] as const;
+export const TrainerPlanStatus = z.enum(TRAINER_PLAN_STATUSES);
+
+const Count = z.number().int().min(0);
+
+/** One row of GET /trainer/members: an assigned member. Training data only: never nutrition,
+ * allergies, chats, consent records or profile constraints (ADR-0016 §3). */
+export const TrainerMemberSummary = z.strictObject({
+  member_id: Id,
+  gym_id: Id,
+  /** the name the member chose for this gym; null only for legacy memberships */
+  display_name: DisplayName.nullable(),
+  membership_status: MembershipStatus,
+  assigned_at: Timestamp,
+  /** when their latest workout was completed; null before the first */
+  last_completed_at: Timestamp.nullable(),
+  sessions_last_30_days: Count,
+  /** open or acknowledged escalations of this member in this gym */
+  open_escalations: Count,
+  plan_status: TrainerPlanStatus,
+});
+
+/** One version of the member's plan in the trainer's history view. */
+export const PlanVersionSummary = z.strictObject({
+  id: Id,
+  version: z.number().int().positive(),
+  source: PlanSource,
+  /** the trainer's, member's, rule's or assistant's stated reason; null for generated versions */
+  reason: z.string().min(1).max(MODIFICATION_LIMITS.reasonLength).nullable(),
+  created_at: Timestamp,
+  status: PlanStatus,
+});
+
+/** GET /trainer/members/{member_id}: plan, versions, workout summaries and progress only. */
+export const TrainerMemberDetail = z.strictObject({
+  member: TrainerMemberSummary,
+  /** the active plan (same shape as the member's own plan resource); null when there is none */
+  current_plan: TrainingPlanResource.nullable(),
+  /** newest first */
+  plan_versions: z.array(PlanVersionSummary).max(TRAINER_LIMITS.planVersions),
+  /** completed sessions, newest first */
+  recent_sessions: z.array(SessionSummary).max(TRAINER_LIMITS.recentSessions),
+  progress: ProgressSummary,
+});
+
+/** POST /trainer/members/{member_id}/plan-modifications (with Idempotency-Key): applied at once
+ * as a new active version with `source: trainer` (ADR-0016 §4). The reason is shown to the member
+ * ("Changed by your trainer: …"); it is never logged or audited. */
+export const TrainerPlanModificationRequest = z.strictObject({
+  edits: z.array(PlanEdit).min(MODIFICATION_LIMITS.edits.min).max(MODIFICATION_LIMITS.edits.max),
+  reason: z.string().trim().min(1).max(MODIFICATION_LIMITS.reasonLength),
+});
+
+// --- Escalations (M5 S4, FR-06, FR-11; ADR-0016 §5) ---------------------------------------------
+
+/** Why a member (or their trainer) asks for a human review. Fixed codes, never free text. */
+export const ESCALATION_REASONS = [
+  "plan_too_hard",
+  "plan_too_easy",
+  "pain_or_discomfort",
+  "technique_question",
+  "other",
+] as const;
+export const EscalationReason = z.enum(ESCALATION_REASONS);
+
+/** How the trainer closed an escalation. */
+export const ESCALATION_RESOLUTIONS = [
+  "plan_changed",
+  "advice_given",
+  "no_change_needed",
+  "referred_out",
+] as const;
+export const EscalationResolution = z.enum(ESCALATION_RESOLUTIONS);
+
+/** POST /escalations ("ask my trainer"). One open request per member and gym: asking again
+ * returns the open one. `gym_id` is needed only when the member has trainers in several gyms. */
+export const MemberEscalationRequest = z.strictObject({
+  reason_code: EscalationReason,
+  note: Note.nullable().default(null),
+  gym_id: Id.nullable().default(null),
+});
+
+/** POST /trainer/escalations: the trainer raises one for an assigned member. */
+export const TrainerEscalationRequest = z.strictObject({
+  member_id: Id,
+  reason_code: EscalationReason,
+  note: Note.nullable().default(null),
+});
+
+/** POST /trainer/escalations/{id}/resolve */
+export const EscalationResolveRequest = z.strictObject({
+  resolution_code: EscalationResolution,
+  note: Note.nullable().default(null),
+});
+
+/** An escalation as the member sees it (GET /escalations/me, POST /escalations). No notes.
+ * `safety_notice`: the reason was pain or discomfort, so the app tells the member to stop and see
+ * a qualified professional (the text lives in the web app; the API carries only this flag). */
+export const MemberEscalationView = z.strictObject({
+  id: Id,
+  gym_id: Id,
+  source: EscalationSource,
+  reason_code: Code,
+  status: EscalationStatus,
+  created_at: Timestamp,
+  resolution_code: Code.nullable(),
+  resolved_at: Timestamp.nullable(),
+  safety_notice: z.boolean(),
+});
+
 export type UserRole = z.infer<typeof UserRole>;
 export type MembershipStatus = z.infer<typeof MembershipStatus>;
 export type AuditActorRole = z.infer<typeof AuditActorRole>;
@@ -163,3 +295,14 @@ export type TrainerAssignmentView = z.infer<typeof TrainerAssignmentView>;
 export type AuditMetadata = z.infer<typeof AuditMetadata>;
 export type AuditEventView = z.infer<typeof AuditEventView>;
 export type EscalationView = z.infer<typeof EscalationView>;
+export type TrainerPlanStatus = z.infer<typeof TrainerPlanStatus>;
+export type TrainerMemberSummary = z.infer<typeof TrainerMemberSummary>;
+export type PlanVersionSummary = z.infer<typeof PlanVersionSummary>;
+export type TrainerMemberDetail = z.infer<typeof TrainerMemberDetail>;
+export type TrainerPlanModificationRequest = z.infer<typeof TrainerPlanModificationRequest>;
+export type EscalationReason = z.infer<typeof EscalationReason>;
+export type EscalationResolution = z.infer<typeof EscalationResolution>;
+export type MemberEscalationRequest = z.infer<typeof MemberEscalationRequest>;
+export type TrainerEscalationRequest = z.infer<typeof TrainerEscalationRequest>;
+export type EscalationResolveRequest = z.infer<typeof EscalationResolveRequest>;
+export type MemberEscalationView = z.infer<typeof MemberEscalationView>;

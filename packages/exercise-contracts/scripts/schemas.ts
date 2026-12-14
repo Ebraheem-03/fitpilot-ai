@@ -11,10 +11,13 @@ import {
   CoachConversationSummary,
   CoachMessageRequest,
   CoachReply,
+  EscalationResolveRequest,
   EscalationView,
   ExerciseContract,
   GymJoinRequest,
   GymMembershipView,
+  MemberEscalationRequest,
+  MemberEscalationView,
   PlanModificationRequest,
   IngredientTable,
   MealPlan,
@@ -31,8 +34,13 @@ import {
   SystemHealth,
   TrainingPlan,
   TrainerAssignmentView,
+  TrainerEscalationRequest,
+  TrainerMemberDetail,
+  TrainerMemberSummary,
+  TrainerPlanModificationRequest,
   TrainingPlanResource,
 } from "../src";
+import * as gymAdmin from "../src/gym-admin";
 
 export const GENERATED: Record<string, unknown> = {
   "exercise.schema.json": z.toJSONSchema(ExerciseContract),
@@ -64,6 +72,19 @@ export const GENERATED: Record<string, unknown> = {
   // FR-10: the progress view and rule-based adjustment suggestions
   "progress-summary.schema.json": z.toJSONSchema(ProgressSummary),
   "adjustment-suggestions.schema.json": z.toJSONSchema(AdjustmentSuggestions),
+  // FR-11 (ADR-0016, M5 S2): joining a gym and the gym admin API
+  "my-gym-memberships.schema.json": z.toJSONSchema(gymAdmin.MyGymMemberships),
+  "my-gym-membership.schema.json": z.toJSONSchema(gymAdmin.MyGymMembership),
+  "gym-create-request.schema.json": z.toJSONSchema(gymAdmin.GymCreateRequest),
+  "gym-admin-appoint-request.schema.json": z.toJSONSchema(gymAdmin.GymAdminAppointRequest),
+  "gym-summary-list.schema.json": z.toJSONSchema(gymAdmin.GymSummaryList),
+  "admin-member-page.schema.json": z.toJSONSchema(gymAdmin.AdminMemberPage),
+  "membership-status-update.schema.json": z.toJSONSchema(gymAdmin.MembershipStatusUpdate),
+  "trainer-assignment-request.schema.json": z.toJSONSchema(gymAdmin.TrainerAssignmentRequest),
+  "role-change-request.schema.json": z.toJSONSchema(gymAdmin.RoleChangeRequest),
+  "join-code.schema.json": z.toJSONSchema(gymAdmin.JoinCodeView),
+  "admin-audit-event-page.schema.json": z.toJSONSchema(gymAdmin.AdminAuditEventPage),
+  "gym-analytics.schema.json": z.toJSONSchema(gymAdmin.GymAnalytics),
   // FR-13 (M5 S6): platform-admin system health, aggregates only
   "system-health.schema.json": z.toJSONSchema(SystemHealth),
   // FR-11 (ADR-0016): gym operations shared by the admin, trainer and escalation endpoints
@@ -72,6 +93,14 @@ export const GENERATED: Record<string, unknown> = {
   "trainer-assignment.schema.json": z.toJSONSchema(TrainerAssignmentView),
   "audit-event.schema.json": z.toJSONSchema(AuditEventView),
   "escalation.schema.json": z.toJSONSchema(EscalationView),
+  // M5 S3 trainer API and S4 escalations (FR-11, FR-06, FR-10)
+  "trainer-member-summary.schema.json": z.toJSONSchema(TrainerMemberSummary),
+  "trainer-member-detail.schema.json": z.toJSONSchema(TrainerMemberDetail),
+  "trainer-plan-modification-request.schema.json": z.toJSONSchema(TrainerPlanModificationRequest),
+  "member-escalation-request.schema.json": z.toJSONSchema(MemberEscalationRequest),
+  "trainer-escalation-request.schema.json": z.toJSONSchema(TrainerEscalationRequest),
+  "escalation-resolve-request.schema.json": z.toJSONSchema(EscalationResolveRequest),
+  "member-escalation.schema.json": z.toJSONSchema(MemberEscalationView),
   // rule_id -> { exercise_id, measurements }: the API rejects undeclared rules and keys with it
   "cue-rules.json": CUE_RULES,
 };
