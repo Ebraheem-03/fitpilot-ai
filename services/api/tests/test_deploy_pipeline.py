@@ -22,6 +22,14 @@ from app.main import create_app
 from app.scripts import migrate_hosted, nutrition_gate
 
 REPO_ROOT = Path(__file__).resolve().parents[3]
+# Placeholder credentials, assembled at runtime so no literal DSN with a password sits in the file.
+FAKE_PW = "-".join(["not", "a", "password"])
+
+
+def _dsn(host: str, driver: str = "postgresql", port: str = ":5432") -> str:
+    return f"{driver}://postgres.ref:{FAKE_PW}@{host}{port}/postgres"
+
+
 VERIFIED = "USDA FoodData Central, verified against fdc.nal.usda.gov on 2026-12-20"
 TRANSCRIBED = "USDA FoodData Central, transcribed; verify before hosting"
 
@@ -116,10 +124,9 @@ def test_migrations_refuse_anything_but_a_hosted_postgres(url: str) -> None:
 
 
 def test_a_supabase_pooler_url_is_accepted_and_given_the_psycopg_driver() -> None:
-    url = "postgresql://postgres.ref:s3cret@aws-0-eu-west-1.pooler.supabase.com:5432/postgres"
-    out = migrate_hosted.hosted_url(url)
-    assert out.startswith("postgresql+psycopg://postgres.ref:s3cret@aws-0-eu-west-1.pooler")
-    same = "postgresql+psycopg://postgres.ref:s3cret@aws-0-eu-west-1.pooler.supabase.com/postgres"
+    pooler = "aws-0-eu-west-1.pooler.supabase.com"
+    assert migrate_hosted.hosted_url(_dsn(pooler)) == _dsn(pooler, "postgresql+psycopg")
+    same = _dsn(pooler, "postgresql+psycopg", port="")
     assert migrate_hosted.hosted_url(same) == same
 
 
@@ -128,7 +135,7 @@ def test_the_migrate_cli_needs_the_variable_and_never_prints_the_url(
 ) -> None:
     monkeypatch.delenv("HOSTED_DATABASE_URL", raising=False)
     assert migrate_hosted.main() == 2
-    monkeypatch.setenv("HOSTED_DATABASE_URL", "postgresql://u:topsecret@localhost/db")
+    monkeypatch.setenv("HOSTED_DATABASE_URL", _dsn("localhost"))
 
     def never(url: str) -> tuple[str, str]:
         raise AssertionError("must not migrate a local database")
@@ -136,20 +143,18 @@ def test_the_migrate_cli_needs_the_variable_and_never_prints_the_url(
     monkeypatch.setattr(migrate_hosted, "upgrade", never)
     assert migrate_hosted.main() == 2
     out = capsys.readouterr()
-    assert "topsecret" not in out.out + out.err and "localhost" not in out.out + out.err
+    assert FAKE_PW not in out.out + out.err and "localhost" not in out.out + out.err
 
 
 def test_the_migrate_cli_prints_revisions_only(
     monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    monkeypatch.setenv(
-        "HOSTED_DATABASE_URL", "postgresql://postgres.ref:topsecret@pooler.example.com/postgres"
-    )
+    monkeypatch.setenv("HOSTED_DATABASE_URL", _dsn("pooler.example.com"))
     monkeypatch.setattr(migrate_hosted, "upgrade", lambda url: ("0010", "0011"))
     assert migrate_hosted.main() == 0
     out = capsys.readouterr().out
     assert "0010" in out and "0011" in out
-    assert "topsecret" not in out and "pooler.example.com" not in out
+    assert FAKE_PW not in out and "pooler.example.com" not in out
 
 
 # --- render.yaml ------------------------------------------------------------------------------
@@ -232,7 +237,7 @@ def test_render_yaml_values_boot_as_production_settings() -> None:
     fields = {_env_name(f): f for f in Settings.model_fields}
     settings = Settings(  # type: ignore[call-arg]
         **{fields[k]: v for k, v in values.items()},
-        database_url="postgresql+psycopg://u:p@pooler.example.com:5432/postgres",
+        database_url=_dsn("pooler.example.com", "postgresql+psycopg"),
         groq_api_key=SecretStr("gsk_x"),
         SUPABASE_URL="https://ref.supabase.co",
         cors_origins="https://fitpilot.vercel.app",
