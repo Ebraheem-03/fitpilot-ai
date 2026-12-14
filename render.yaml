@@ -1,0 +1,58 @@
+# Render Blueprint for the FitPilot API (ADR-0005, M5 S8; spec: https://render.com/docs/blueprint-spec).
+# Owner steps: docs/runbooks/deploy.md. Render reads this file when you create the Blueprint
+# (Dashboard > New > Blueprint > this repo).
+#
+# - Free web service built from services/api/Dockerfile with the repo root as context (the image
+#   needs data/exercise-catalog and data/nutrition).
+# - Frankfurt: closest to the owner (Germany) and to the Supabase project (eu-west-1). Render can't
+#   change a service's region after creation.
+# - autoDeployTrigger off: .github/workflows/deploy.yml deploys after CI passes on main and AFTER
+#   it has migrated the hosted database, through the service's deploy hook.
+# - healthCheckPath /health/ready: a deploy only goes live when the DB answers and is at the
+#   code's Alembic head.
+# - envVars: `sync: false` values are asked for once, when the Blueprint is created, and never
+#   stored in git. Everything else is a safe, non-secret value. Settings not listed keep the code
+#   default on purpose (services/api/tests/test_deploy_pipeline.py checks this list against
+#   app/core/config.py). PORT is not set: Render provides it and the image honours it.
+services:
+  - type: web
+    name: fitpilot-api
+    runtime: docker
+    plan: free
+    region: frankfurt
+    dockerfilePath: ./services/api/Dockerfile
+    dockerContext: .
+    healthCheckPath: /health/ready
+    autoDeployTrigger: "off"
+    envVars:
+      - key: FITPILOT_ENV
+        value: production
+      # Supabase SESSION pooler URL (IPv4, port 5432), postgresql+psycopg://... (secret)
+      - key: DATABASE_URL
+        sync: false
+      # https://<project-ref>.supabase.co (tokens are checked against its JWKS, ADR-0003)
+      - key: SUPABASE_URL
+        sync: false
+      # The web app's origin(s), comma-separated, e.g. https://<project>.vercel.app
+      - key: CORS_ORIGINS
+        sync: false
+      # LLM (ADR-0006): Groq free tier, same settings as .env.example
+      - key: LLM_PROVIDER
+        value: groq
+      - key: LLM_MODEL
+        value: openai/gpt-oss-120b
+      - key: GROQ_API_KEY
+        sync: false
+      - key: GROQ_BASE_URL
+        value: https://api.groq.com/openai/v1
+      # 0 = paid providers are refused (the guard fails closed)
+      - key: LLM_MONTHLY_BUDGET_USD
+        value: "0"
+      - key: LLM_DAILY_TOKEN_BUDGET
+        value: "180000"
+      - key: LLM_REASONING_EFFORT
+        value: low
+      - key: LLM_MAX_COMPLETION_TOKENS
+        value: "6000"
+      - key: LLM_MAX_RETRY_WAIT_S
+        value: "10"
