@@ -3,6 +3,7 @@
 import { z } from "zod";
 import {
   AdjustmentSuggestions,
+  AuditEventView,
   CUE_RULES,
   ChatConsentGrant,
   ChatConsentStatus,
@@ -10,7 +11,10 @@ import {
   CoachConversationSummary,
   CoachMessageRequest,
   CoachReply,
+  EscalationView,
   ExerciseContract,
+  GymJoinRequest,
+  GymMembershipView,
   PlanModificationRequest,
   IngredientTable,
   MealPlan,
@@ -25,6 +29,7 @@ import {
   SessionEventBatch,
   SessionSummary,
   TrainingPlan,
+  TrainerAssignmentView,
   TrainingPlanResource,
 } from "../src";
 
@@ -58,6 +63,12 @@ export const GENERATED: Record<string, unknown> = {
   // FR-10: the progress view and rule-based adjustment suggestions
   "progress-summary.schema.json": z.toJSONSchema(ProgressSummary),
   "adjustment-suggestions.schema.json": z.toJSONSchema(AdjustmentSuggestions),
+  // FR-11 (ADR-0016): gym operations shared by the admin, trainer and escalation endpoints
+  "gym-join-request.schema.json": z.toJSONSchema(GymJoinRequest),
+  "gym-membership.schema.json": z.toJSONSchema(GymMembershipView),
+  "trainer-assignment.schema.json": z.toJSONSchema(TrainerAssignmentView),
+  "audit-event.schema.json": z.toJSONSchema(AuditEventView),
+  "escalation.schema.json": z.toJSONSchema(EscalationView),
   // rule_id -> { exercise_id, measurements }: the API rejects undeclared rules and keys with it
   "cue-rules.json": CUE_RULES,
 };
