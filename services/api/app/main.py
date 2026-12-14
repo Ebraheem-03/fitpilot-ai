@@ -6,6 +6,7 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI, Request, Response
 from fastapi.middleware.cors import CORSMiddleware
 
+from app.api.health import router as readiness_router
 from app.api.v1.router import api_router
 from app.core.config import get_settings
 from app.core.logging import (
@@ -18,12 +19,14 @@ from app.core.logging import (
     route_template,
     start_request,
 )
+from app.services import readiness
 
 logger = logging.getLogger("fitpilot.http")
 
 
 @asynccontextmanager
 async def lifespan(_: FastAPI) -> AsyncIterator[None]:
+    readiness.load_runtime_data()  # fail at boot if the image lacks the catalogue or nutrition data
     yield
     privacy_counters.flush()  # the unlinked counts of the last, unfinished window
 
@@ -73,6 +76,7 @@ def create_app() -> FastAPI:
     def health() -> dict[str, str]:
         return {"status": "ok", "env": settings.fitpilot_env}
 
+    app.include_router(readiness_router)
     app.include_router(api_router, prefix="/api/v1")
     return app
 
