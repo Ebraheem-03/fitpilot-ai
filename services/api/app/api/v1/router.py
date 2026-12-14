@@ -2,10 +2,12 @@ from fastapi import APIRouter
 
 from app.api.v1 import (
     coach,
+    escalations,
     exercises,
     nutrition,
     profiles,
     progress,
+    trainer,
     training_plans,
     users,
     workout_sessions,
@@ -26,6 +28,8 @@ api_router.include_router(
 )
 api_router.include_router(coach.router, prefix="/coach", tags=["coach"])
 api_router.include_router(progress.router, prefix="/progress", tags=["progress"])
+api_router.include_router(trainer.router, prefix="/trainer", tags=["trainer"])
+api_router.include_router(escalations.router, prefix="/escalations", tags=["escalations"])
 
 # Blueprint §7 — add routers here as milestones land:
 #   trainer / admin (FR-11, M5)
