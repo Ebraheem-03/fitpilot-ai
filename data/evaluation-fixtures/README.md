@@ -363,6 +363,8 @@ Kept clips (credit):
 
 **Coverage and gaps:** front and side views; home, gym, outdoor and industrial settings; dim and backlit light; an older adult; alternating, together and hammer-grip curls with holds at the top. Side views are few distinct people (two men make up four of the seven side clips), and there are few women overall. The third batch's refusal cases cover seated concentration curls, a front raise, an overhead press, a row and a cable curl. There is no held-out set yet.
 
+**Analyzer and gate (M5 S10, [ADR-0015 amendment](../../docs/decisions/0015-curl-camera-setup-scope.md#amendment-2026-12-14-full-model-retry-m5-s10)).** `gate.json` gates the **full** model's landmarks (`runtime_model: pose_landmarker_full`); thresholds unchanged. Curl ruleset v1 on the full model: counting P 0.987 (76/77), R 0.950 (76/80), refusal 22/24, no cue rule. On lite (report only): P 1.000, R 0.887 (71/80), refusal 21/24. The pass has no margin and was fitted on these clips; live curl tracking stays off until the owner's full-model phone benchmark and a held-out check on recorded clips.
+
 ## ai/
 
 Versioned member profiles + requests + expected properties for the AI eval suite (blueprint §10). Synthetic people only — no real personal data.
