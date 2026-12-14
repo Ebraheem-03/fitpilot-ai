@@ -1,0 +1,71 @@
+{
+  "format_version": 1,
+  "clip_id": "pexels_5802475",
+  "exercise_id": "push_up",
+  "camera_view": "side",
+  "facing": "right",
+  "supported": true,
+  "conditions": {
+    "lighting": "backlit",
+    "clothing": "fitted",
+    "notes": "home gym, person small; clip ends at the bottom of a 7th rep"
+  },
+  "reps": [
+    {
+      "start_ms": 1050,
+      "bottom_ms": 1750,
+      "end_ms": 2400,
+      "full_depth": true
+    },
+    {
+      "start_ms": 3150,
+      "bottom_ms": 3750,
+      "end_ms": 4500,
+      "full_depth": true
+    },
+    {
+      "start_ms": 5100,
+      "bottom_ms": 5700,
+      "end_ms": 6300,
+      "full_depth": true
+    },
+    {
+      "start_ms": 6600,
+      "bottom_ms": 7050,
+      "end_ms": 7650,
+      "full_depth": true
+    },
+    {
+      "start_ms": 8250,
+      "bottom_ms": 8700,
+      "end_ms": 9300,
+      "full_depth": true
+    },
+    {
+      "start_ms": 9750,
+      "bottom_ms": 10050,
+      "end_ms": 10800,
+      "full_depth": true
+    }
+  ],
+  "untrackable_ranges_ms": [],
+  "annotated_by": "claude-visual",
+  "cue_labels": {
+    "rules": [
+      {
+        "rule_id": "push_up.depth.shallow",
+        "method": "from_rep_labels",
+        "expected_reps": [],
+        "not_expected_reps": [0, 1, 2, 3, 4, 5],
+        "notes": "every labelled rep is full depth by eye (chest near the floor or the handles)"
+      },
+      {
+        "rule_id": "push_up.hips.sag",
+        "method": "not_judged",
+        "expected_reps": [],
+        "not_expected_reps": [],
+        "notes": "hips not judged: hidden by loose clothing or too small in frame"
+      }
+    ]
+  }
+}

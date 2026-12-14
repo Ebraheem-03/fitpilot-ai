@@ -483,7 +483,9 @@ def test_tracked_events_need_a_tracked_rep_exercise(api: TestClient, db: Session
         set_completed(sid, 0, 5, exercise_id="plank"),  # duration exercise
         set_completed(sid, 0, 5, exercise_id="dumbbell_row"),  # not camera-tracked
         rep(sid, 0, 0, exercise_id="dumbbell_row"),
-        event("tracking_degraded", sid, exercise_id="push_up", reason="no_person", duration_ms=1),
+        event(
+            "tracking_degraded", sid, exercise_id="glute_bridge", reason="no_person", duration_ms=1
+        ),
     ):
         assert send(api, h, sid, [bad]).status_code == 422, bad
     assert stored(db) == 0

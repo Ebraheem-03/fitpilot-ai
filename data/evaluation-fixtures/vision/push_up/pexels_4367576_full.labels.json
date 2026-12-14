@@ -1,0 +1,16 @@
+{
+  "format_version": 1,
+  "clip_id": "pexels_4367576_full",
+  "exercise_id": "push_up",
+  "camera_view": "three_quarter",
+  "facing": "camera",
+  "supported": false,
+  "conditions": {
+    "lighting": "dim",
+    "clothing": "fitted",
+    "notes": "three-quarter front, gym"
+  },
+  "reps": [],
+  "untrackable_ranges_ms": [],
+  "annotated_by": "claude-visual"
+}

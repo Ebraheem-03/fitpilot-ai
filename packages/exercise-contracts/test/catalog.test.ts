@@ -47,8 +47,13 @@ describe("exercise catalogue content", () => {
     );
   });
 
-  it("only the squat has tracking so far", () => {
-    expect(catalogue.filter((e) => isTracked(e)).map((e) => e.id)).toEqual(["bodyweight_squat"]);
+  it("tracks the squat and the push-up so far (M4 S2)", () => {
+    expect(
+      catalogue
+        .filter((e) => isTracked(e))
+        .map((e) => e.id)
+        .sort(),
+    ).toEqual(["bodyweight_squat", "push_up"]);
   });
 
   it("the squat, the biceps curl and the push-up have a 3D demo (M4 S3)", () => {

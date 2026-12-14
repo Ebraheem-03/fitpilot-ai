@@ -12,6 +12,8 @@ import {
   evaluateClip,
   explainCue,
   isTraceable,
+  PUSH_UP_RULESET,
+  PushUpAnalyzer,
   type RepCounter,
   RULES_BY_EXERCISE,
   rulesLackingJudgement,
@@ -27,6 +29,7 @@ import { exerciseDirs, loadExerciseFixtures, VISION_FIXTURES } from "./load";
  */
 const ANALYZERS: Record<string, () => RepCounter> = {
   bodyweight_squat: () => new SquatAnalyzer(),
+  push_up: () => new PushUpAnalyzer(),
 };
 const CATALOG = join(VISION_FIXTURES, "../../exercise-catalog");
 
@@ -209,6 +212,22 @@ describe.each(exerciseDirs())("vision regression: %s", (exerciseId) => {
         .filter((c) => c.labels.supported)
         .map((c) =>
           evaluateClip(new SquatAnalyzer(eager), c.landmarks, c.labels, gate.match_tolerance_ms),
+        );
+      expect(aggregateCues(evals).falsePositiveRate).toBeGreaterThan(
+        gate.cues.max_false_positive_rate,
+      );
+    },
+  );
+
+  it.runIf(exerciseId === "push_up" && gated.length > 0)(
+    "would fail an over-eager push-up ruleset (the cue gate has teeth)",
+    () => {
+      // a cue on every rep: "lower further" at any depth, "hips in line" at any hip position
+      const eager = { ...PUSH_UP_RULESET, shallowElbowAngle: 0, maxHipSagDeg: -Infinity };
+      const evals = gated
+        .filter((c) => c.labels.supported)
+        .map((c) =>
+          evaluateClip(new PushUpAnalyzer(eager), c.landmarks, c.labels, gate.match_tolerance_ms),
         );
       expect(aggregateCues(evals).falsePositiveRate).toBeGreaterThan(
         gate.cues.max_false_positive_rate,

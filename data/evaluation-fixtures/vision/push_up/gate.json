@@ -1,0 +1,12 @@
+{
+  "runtime_model": "pose_landmarker_lite",
+  "min_precision": 0.95,
+  "min_recall": 0.95,
+  "min_refusal_rate": 0.8,
+  "match_tolerance_ms": 400,
+  "min_recorded_clips": 20,
+  "cues": {
+    "max_false_positive_rate": 0.05,
+    "min_judged_negatives": 50
+  }
+}

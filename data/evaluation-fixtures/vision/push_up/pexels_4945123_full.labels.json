@@ -1,0 +1,83 @@
+{
+  "format_version": 1,
+  "clip_id": "pexels_4945123_full",
+  "exercise_id": "push_up",
+  "camera_view": "side",
+  "facing": "left",
+  "supported": true,
+  "conditions": {
+    "lighting": "normal",
+    "clothing": "fitted",
+    "notes": "gym, slightly oblique from the front"
+  },
+  "reps": [
+    {
+      "start_ms": 750,
+      "bottom_ms": 1800,
+      "end_ms": 2700,
+      "full_depth": true
+    },
+    {
+      "start_ms": 3150,
+      "bottom_ms": 3900,
+      "end_ms": 4800,
+      "full_depth": true
+    },
+    {
+      "start_ms": 5250,
+      "bottom_ms": 6150,
+      "end_ms": 6900,
+      "full_depth": true
+    },
+    {
+      "start_ms": 7650,
+      "bottom_ms": 8250,
+      "end_ms": 9150,
+      "full_depth": true
+    },
+    {
+      "start_ms": 9900,
+      "bottom_ms": 10650,
+      "end_ms": 11550,
+      "full_depth": true
+    },
+    {
+      "start_ms": 12300,
+      "bottom_ms": 13050,
+      "end_ms": 13950,
+      "full_depth": true
+    },
+    {
+      "start_ms": 14550,
+      "bottom_ms": 15150,
+      "end_ms": 16200,
+      "full_depth": true
+    },
+    {
+      "start_ms": 16650,
+      "bottom_ms": 17400,
+      "end_ms": 18150,
+      "full_depth": true
+    }
+  ],
+  "untrackable_ranges_ms": [],
+  "annotated_by": "claude-visual",
+  "cue_labels": {
+    "rules": [
+      {
+        "rule_id": "push_up.depth.shallow",
+        "method": "from_rep_labels",
+        "expected_reps": [],
+        "not_expected_reps": [0, 1, 2, 3, 4, 5, 6, 7],
+        "notes": "every labelled rep is full depth by eye (chest near the floor or the handles)"
+      },
+      {
+        "rule_id": "push_up.hips.sag",
+        "method": "by_eye",
+        "expected_reps": [],
+        "not_expected_reps": [0, 1, 2, 3, 4, 5, 6, 7],
+        "notes": "body line looked straight on every rep in the 150 ms contact sheets (no visible sag)"
+      }
+    ]
+  }
+}

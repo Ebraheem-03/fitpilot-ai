@@ -1,0 +1,19 @@
+{
+  "format_version": 1,
+  "clip_id": "pexels_27727791_full",
+  "exercise_id": "push_up",
+  "camera_view": "three_quarter",
+  "facing": "right",
+  "supported": false,
+  "conditions": {
+    "lighting": "normal",
+    "clothing": "loose",
+    "notes": "handheld high camera, walks in, then the camera moves in until only the jacket shows"
+  },
+  "reps": [],
+  "untrackable_ranges_ms": [
+    [0, 900],
+    [4200, 5550]
+  ],
+  "annotated_by": "claude-visual"
+}

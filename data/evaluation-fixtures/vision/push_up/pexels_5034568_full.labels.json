@@ -1,0 +1,16 @@
+{
+  "format_version": 1,
+  "clip_id": "pexels_5034568_full",
+  "exercise_id": "push_up",
+  "camera_view": "three_quarter",
+  "facing": "camera",
+  "supported": false,
+  "conditions": {
+    "lighting": "normal",
+    "clothing": "loose",
+    "notes": "camera about 40-45 deg from the front-right, slightly high"
+  },
+  "reps": [],
+  "untrackable_ranges_ms": [],
+  "annotated_by": "claude-visual"
+}
