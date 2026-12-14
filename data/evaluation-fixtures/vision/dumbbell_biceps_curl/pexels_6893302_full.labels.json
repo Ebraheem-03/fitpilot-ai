@@ -1,0 +1,40 @@
+{
+  "format_version": 1,
+  "clip_id": "pexels_6893302_full",
+  "exercise_id": "dumbbell_biceps_curl",
+  "camera_view": "front",
+  "facing": "camera",
+  "supported": true,
+  "conditions": {
+    "lighting": "normal",
+    "clothing": "fitted",
+    "notes": "Pexels 6893302: older adult, low angle, hips up, both arms, long hold at the top"
+  },
+  "reps": [
+    {
+      "start_ms": 450,
+      "bottom_ms": 2325,
+      "end_ms": 4350,
+      "full_depth": true
+    },
+    {
+      "start_ms": 5700,
+      "bottom_ms": 7425,
+      "end_ms": 9450,
+      "full_depth": true
+    }
+  ],
+  "untrackable_ranges_ms": [],
+  "annotated_by": "claude-visual",
+  "cue_labels": {
+    "rules": [
+      {
+        "rule_id": "curl.range.partial",
+        "method": "from_rep_labels",
+        "expected_reps": [],
+        "not_expected_reps": [0, 1],
+        "notes": "From the by-eye full_depth rep labels (contact sheets, M4 S1): every labelled rep reached the top and returned to a straight arm, so none warrants 'bring the weight higher'."
+      }
+    ]
+  }
+}

@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { cueRuleViolation } from "@fitpilot/exercise-contracts";
+import { cueRuleViolation, isTracked } from "@fitpilot/exercise-contracts";
 import { describe, expect, it } from "vitest";
 import {
   aggregate,
@@ -8,6 +8,7 @@ import {
   type ClipEvaluation,
   CueSelector,
   type CueRule,
+  CurlAnalyzer,
   decodeFrames,
   evaluateClip,
   explainCue,
@@ -30,6 +31,9 @@ import { exerciseDirs, loadExerciseFixtures, VISION_FIXTURES } from "./load";
 const ANALYZERS: Record<string, () => RepCounter> = {
   bodyweight_squat: () => new SquatAnalyzer(),
   push_up: () => new PushUpAnalyzer(),
+  // Staged, not live (ADR-0015 amendment 2026-12-14): gated on the full model's landmarks, the
+  // model it needs; the web app doesn't run it and the catalogue doesn't track the curl.
+  dumbbell_biceps_curl: () => new CurlAnalyzer(),
 };
 const CATALOG = join(VISION_FIXTURES, "../../exercise-catalog");
 
@@ -55,6 +59,7 @@ describe.each(exerciseDirs())("vision regression: %s", (exerciseId) => {
   const { gate, clips } = loadExerciseFixtures(join(VISION_FIXTURES, exerciseId), exerciseId);
   const make = ANALYZERS[exerciseId];
   const rules: readonly CueRule[] = RULES_BY_EXERCISE[exerciseId] ?? [];
+  const catalog = JSON.parse(readFileSync(join(CATALOG, `${exerciseId}.json`), "utf8"));
 
   it("has a registered analyzer", () => expect(make).toBeDefined());
 
@@ -103,7 +108,15 @@ describe.each(exerciseDirs())("vision regression: %s", (exerciseId) => {
   );
 
   describe("cues (FR-06)", () => {
-    it("declares its feedback rules", () => expect(rules.length).toBeGreaterThan(0));
+    it("declares its feedback rules (an exercise the catalogue tracks live)", () => {
+      if (isTracked(catalog)) expect(rules.length).toBeGreaterThan(0);
+      // a staged analyzer the product doesn't run yet has no rules and emits no cue at all
+      else expect(rules).toEqual([]);
+    });
+
+    it.runIf(make && !isTracked(catalog))("a staged analyzer emits no cue on any clip", () => {
+      expect(aggregateCues(run(clips)).emitted).toBe(0);
+    });
 
     it.runIf(make && gated.length > 0)(
       "emits no cue inside an untrackable span or on an unsupported setup",
@@ -152,7 +165,6 @@ describe.each(exerciseDirs())("vision regression: %s", (exerciseId) => {
     it.runIf(make)(
       "every emitted cue is traceable: declared rule, current ruleset, its measurements, explained",
       () => {
-        const catalog = JSON.parse(readFileSync(join(CATALOG, `${exerciseId}.json`), "utf8"));
         // every clip and both models: the full model does emit cues here (report-only set)
         for (const e of run(clips)) {
           for (const { cue } of e.cuesEmitted) {

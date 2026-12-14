@@ -1,0 +1,56 @@
+{
+  "format_version": 1,
+  "clip_id": "pexels_6980128_full",
+  "exercise_id": "dumbbell_biceps_curl",
+  "camera_view": "side",
+  "facing": "right",
+  "supported": true,
+  "conditions": {
+    "lighting": "normal",
+    "clothing": "fitted",
+    "notes": "Pexels 6980128: knees up, slow pan, alternating (near and far arm). ADR-0015 rule 1 (2026-12-14): far-arm reps not trackable, spans untrackable"
+  },
+  "reps": [
+    {
+      "start_ms": 1950,
+      "bottom_ms": 3150,
+      "end_ms": 4500,
+      "full_depth": true
+    },
+    {
+      "start_ms": 10200,
+      "bottom_ms": 11400,
+      "end_ms": 12900,
+      "full_depth": true
+    },
+    {
+      "start_ms": 18000,
+      "bottom_ms": 19275,
+      "end_ms": 20550,
+      "full_depth": true
+    },
+    {
+      "start_ms": 25350,
+      "bottom_ms": 26700,
+      "end_ms": 28050,
+      "full_depth": true
+    }
+  ],
+  "untrackable_ranges_ms": [
+    [6300, 9150],
+    [14250, 16950],
+    [21750, 24600]
+  ],
+  "annotated_by": "claude-visual",
+  "cue_labels": {
+    "rules": [
+      {
+        "rule_id": "curl.range.partial",
+        "method": "from_rep_labels",
+        "expected_reps": [],
+        "not_expected_reps": [0, 1, 2, 3],
+        "notes": "From the by-eye full_depth rep labels (contact sheets, M4 S1): every labelled rep reached the top and returned to a straight arm, so none warrants 'bring the weight higher'."
+      }
+    ]
+  }
+}

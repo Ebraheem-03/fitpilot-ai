@@ -1,0 +1,52 @@
+{
+  "format_version": 1,
+  "clip_id": "pexels_7187456",
+  "exercise_id": "dumbbell_biceps_curl",
+  "camera_view": "front",
+  "facing": "camera",
+  "supported": true,
+  "conditions": {
+    "lighting": "normal",
+    "clothing": "fitted",
+    "notes": "Pexels 7187456: slow push-in, thighs up, alternating"
+  },
+  "reps": [
+    {
+      "start_ms": 450,
+      "bottom_ms": 1125,
+      "end_ms": 1800,
+      "full_depth": true
+    },
+    {
+      "start_ms": 2550,
+      "bottom_ms": 3225,
+      "end_ms": 3900,
+      "full_depth": true
+    },
+    {
+      "start_ms": 4500,
+      "bottom_ms": 5175,
+      "end_ms": 6000,
+      "full_depth": true
+    },
+    {
+      "start_ms": 6450,
+      "bottom_ms": 7125,
+      "end_ms": 7800,
+      "full_depth": true
+    }
+  ],
+  "untrackable_ranges_ms": [],
+  "annotated_by": "claude-visual",
+  "cue_labels": {
+    "rules": [
+      {
+        "rule_id": "curl.range.partial",
+        "method": "from_rep_labels",
+        "expected_reps": [],
+        "not_expected_reps": [0, 1, 2, 3],
+        "notes": "From the by-eye full_depth rep labels (contact sheets, M4 S1): every labelled rep reached the top and returned to a straight arm, so none warrants 'bring the weight higher'."
+      }
+    ]
+  }
+}
