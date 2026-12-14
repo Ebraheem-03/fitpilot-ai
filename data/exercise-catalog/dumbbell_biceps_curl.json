@@ -1,7 +1,7 @@
 {
   "id": "dumbbell_biceps_curl",
   "name": "Dumbbell Biceps Curl",
-  "version": 1,
+  "version": 2,
   "equipment": ["dumbbells"],
   "target_muscles": ["biceps", "forearms"],
   "prescription": "reps",
