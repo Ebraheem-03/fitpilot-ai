@@ -269,7 +269,9 @@ export const EscalationResolveRequest = z.strictObject({
   note: Note.nullable().default(null),
 });
 
-/** An escalation as the member sees it (GET /escalations/me, POST /escalations). No notes.
+/** An escalation as the member sees it (GET /escalations/me, POST /escalations). The member's own
+ * note and who resolved it are not echoed; `resolution_note` is the trainer's answer to the member
+ * and is shown on their own escalations only (never logged or audited).
  * `safety_notice`: the reason was pain or discomfort, so the app tells the member to stop and see
  * a qualified professional (the text lives in the web app; the API carries only this flag). */
 export const MemberEscalationView = z.strictObject({
@@ -280,6 +282,8 @@ export const MemberEscalationView = z.strictObject({
   status: EscalationStatus,
   created_at: Timestamp,
   resolution_code: Code.nullable(),
+  /** the trainer's answer, once resolved; null without one */
+  resolution_note: Note.nullable(),
   resolved_at: Timestamp.nullable(),
   safety_notice: z.boolean(),
 });

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { redirect } from "next/navigation";
 import { connection } from "next/server";
 import { Suspense } from "react";
@@ -38,6 +39,11 @@ async function ProfileDetails() {
         ))}
       </dl>
       <TrackingConsentSetting consented={hasCurrentTrackingConsent(profile)} />
+      <p>
+        <Link href="/app/gym" className="font-medium text-brand underline-offset-4 hover:underline">
+          Your gym and trainer
+        </Link>
+      </p>
       <AccountData userId={me.id} />
     </>
   );

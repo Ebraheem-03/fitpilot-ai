@@ -148,7 +148,7 @@ describe("trainer and escalation requests", () => {
     ).toBe(true);
   });
 
-  it("shows the member no notes, only codes and the safety flag", () => {
+  it("shows the member codes, the safety flag and the trainer's answer, never their own note", () => {
     const view = {
       id: ID,
       gym_id: ID,
@@ -157,11 +157,24 @@ describe("trainer and escalation requests", () => {
       status: "open",
       created_at: AT,
       resolution_code: null,
+      resolution_note: null,
       resolved_at: null,
       safety_notice: true,
     };
     expect(MemberEscalationView.safeParse(view).success).toBe(true);
     expect(MemberEscalationView.safeParse({ ...view, note: "x" }).success).toBe(false);
+    expect(MemberEscalationView.safeParse({ ...view, resolved_by: ID }).success).toBe(false);
+    const resolved = {
+      ...view,
+      status: "resolved",
+      resolution_code: "advice_given",
+      resolution_note: "Lower the depth this week.",
+      resolved_at: AT,
+    };
+    expect(MemberEscalationView.safeParse(resolved).success).toBe(true);
+    expect(
+      MemberEscalationView.safeParse({ ...resolved, resolution_note: "x".repeat(281) }).success,
+    ).toBe(false);
   });
 });
 
