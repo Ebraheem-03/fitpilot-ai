@@ -1026,6 +1026,443 @@
           "link": "https://videos.pexels.com/video-files/7426039/7426039-sd_640_360_30fps.mp4"
         }
       ]
+    },
+    {
+      "id": 6022762,
+      "exercise_id": "push_up",
+      "url": "https://www.pexels.com/video/a-man-exercising-6022762/",
+      "duration": 16,
+      "user": {
+        "name": "Kampus Production"
+      },
+      "video_files": [
+        {
+          "quality": "sd",
+          "file_type": "video/mp4",
+          "width": 640,
+          "height": 360,
+          "fps": 25,
+          "link": "https://videos.pexels.com/video-files/6022762/6022762-sd_640_360_25fps.mp4"
+        }
+      ]
+    },
+    {
+      "id": 8343993,
+      "exercise_id": "push_up",
+      "url": "https://www.pexels.com/video/woman-doing-work-out-8343993/",
+      "duration": 11,
+      "user": {
+        "name": "Kampus Production"
+      },
+      "video_files": [
+        {
+          "quality": "sd",
+          "file_type": "video/mp4",
+          "width": 640,
+          "height": 360,
+          "fps": 25,
+          "link": "https://videos.pexels.com/video-files/8343993/8343993-sd_640_360_25fps.mp4"
+        }
+      ]
+    },
+    {
+      "id": 4945123,
+      "exercise_id": "push_up",
+      "url": "https://www.pexels.com/video/man-working-out-at-the-gym-4945123/",
+      "duration": 19,
+      "user": {
+        "name": "Anastasia Shuraeva"
+      },
+      "video_files": [
+        {
+          "quality": "sd",
+          "file_type": "video/mp4",
+          "width": 960,
+          "height": 506,
+          "fps": 24,
+          "link": "https://videos.pexels.com/video-files/4945123/4945123-sd_960_506_24fps.mp4"
+        }
+      ]
+    },
+    {
+      "id": 6146438,
+      "exercise_id": "push_up",
+      "url": "https://www.pexels.com/video/man-exercising-at-gym-6146438/",
+      "duration": 15,
+      "user": {
+        "name": "Markofit Production"
+      },
+      "video_files": [
+        {
+          "quality": "sd",
+          "file_type": "video/mp4",
+          "width": 640,
+          "height": 360,
+          "fps": 25,
+          "link": "https://videos.pexels.com/video-files/6146438/6146438-sd_640_360_25fps.mp4"
+        }
+      ]
+    },
+    {
+      "id": 8435123,
+      "exercise_id": "push_up",
+      "url": "https://www.pexels.com/video/a-person-working-out-on-the-grass-8435123/",
+      "duration": 14,
+      "user": {
+        "name": "MART PRODUCTION"
+      },
+      "video_files": [
+        {
+          "quality": "sd",
+          "file_type": "video/mp4",
+          "width": 960,
+          "height": 506,
+          "fps": 25,
+          "link": "https://videos.pexels.com/video-files/8435123/8435123-sd_960_506_25fps.mp4"
+        }
+      ]
+    },
+    {
+      "id": 4804817,
+      "exercise_id": "push_up",
+      "url": "https://www.pexels.com/video/topless-man-doing-push-ups-4804817/",
+      "duration": 14,
+      "user": {
+        "name": "Ketut Subiyanto"
+      },
+      "video_files": [
+        {
+          "quality": "sd",
+          "file_type": "video/mp4",
+          "width": 640,
+          "height": 360,
+          "fps": 25,
+          "link": "https://videos.pexels.com/video-files/4804817/4804817-sd_640_360_25fps.mp4"
+        }
+      ]
+    },
+    {
+      "id": 4804819,
+      "exercise_id": "push_up",
+      "url": "https://www.pexels.com/video/topless-man-doing-push-ups-4804819/",
+      "duration": 14,
+      "user": {
+        "name": "Ketut Subiyanto"
+      },
+      "video_files": [
+        {
+          "quality": "sd",
+          "file_type": "video/mp4",
+          "width": 640,
+          "height": 360,
+          "fps": 25,
+          "link": "https://videos.pexels.com/video-files/4804819/4804819-sd_640_360_25fps.mp4"
+        }
+      ]
+    },
+    {
+      "id": 4804790,
+      "exercise_id": "push_up",
+      "url": "https://www.pexels.com/video/topless-man-doing-incline-push-ups-4804790/",
+      "duration": 10,
+      "user": {
+        "name": "Ketut Subiyanto"
+      },
+      "video_files": [
+        {
+          "quality": "sd",
+          "file_type": "video/mp4",
+          "width": 640,
+          "height": 360,
+          "fps": 25,
+          "link": "https://videos.pexels.com/video-files/4804790/4804790-sd_640_360_25fps.mp4"
+        }
+      ]
+    },
+    {
+      "id": 6022671,
+      "exercise_id": "push_up",
+      "url": "https://www.pexels.com/video/man-doing-stretching-6022671/",
+      "duration": 16,
+      "user": {
+        "name": "Kampus Production"
+      },
+      "video_files": [
+        {
+          "quality": "sd",
+          "file_type": "video/mp4",
+          "width": 640,
+          "height": 360,
+          "fps": 25,
+          "link": "https://videos.pexels.com/video-files/6022671/6022671-sd_640_360_25fps.mp4"
+        }
+      ]
+    },
+    {
+      "id": 5802475,
+      "exercise_id": "push_up",
+      "url": "https://www.pexels.com/video/a-man-doing-push-ups-5802475/",
+      "duration": 12,
+      "user": {
+        "name": "Rene S Manzanero"
+      },
+      "video_files": [
+        {
+          "quality": "sd",
+          "file_type": "video/mp4",
+          "width": 640,
+          "height": 360,
+          "fps": 30,
+          "link": "https://videos.pexels.com/video-files/5802475/5802475-sd_640_360_30fps.mp4"
+        }
+      ]
+    },
+    {
+      "id": 27727791,
+      "exercise_id": "push_up",
+      "url": "https://www.pexels.com/video/a-man-doing-push-ups-on-a-tennis-court-27727791/",
+      "duration": 5,
+      "user": {
+        "name": "Lola bertoncelli"
+      },
+      "video_files": [
+        {
+          "quality": null,
+          "file_type": "video/mp4",
+          "width": 640,
+          "height": 360,
+          "fps": 30,
+          "link": "https://videos.pexels.com/video-files/27727791/12212285_640_360_30fps.mp4"
+        }
+      ]
+    },
+    {
+      "id": 7319949,
+      "exercise_id": "push_up",
+      "url": "https://www.pexels.com/video/elderly-man-doing-push-ups-7319949/",
+      "duration": 12,
+      "user": {
+        "name": "Alena Darmel"
+      },
+      "video_files": [
+        {
+          "quality": "sd",
+          "file_type": "video/mp4",
+          "width": 640,
+          "height": 360,
+          "fps": 25,
+          "link": "https://videos.pexels.com/video-files/7319949/7319949-sd_640_360_25fps.mp4"
+        }
+      ]
+    },
+    {
+      "id": 4804784,
+      "exercise_id": "push_up",
+      "url": "https://www.pexels.com/video/video-of-man-doing-push-ups-on-the-ground-4804784/",
+      "duration": 11,
+      "user": {
+        "name": "Ketut Subiyanto"
+      },
+      "video_files": [
+        {
+          "quality": "sd",
+          "file_type": "video/mp4",
+          "width": 640,
+          "height": 360,
+          "fps": 25,
+          "link": "https://videos.pexels.com/video-files/4804784/4804784-sd_640_360_25fps.mp4"
+        }
+      ]
+    },
+    {
+      "id": 8171386,
+      "exercise_id": "push_up",
+      "url": "https://www.pexels.com/video/a-man-exercising-at-home-8171386/",
+      "duration": 11,
+      "user": {
+        "name": "Kampus Production"
+      },
+      "video_files": [
+        {
+          "quality": "sd",
+          "file_type": "video/mp4",
+          "width": 640,
+          "height": 360,
+          "fps": 25,
+          "link": "https://videos.pexels.com/video-files/8171386/8171386-sd_640_360_25fps.mp4"
+        }
+      ]
+    },
+    {
+      "id": 4742661,
+      "exercise_id": "push_up",
+      "url": "https://www.pexels.com/video/man-doing-a-push-up-at-the-gym-4742661/",
+      "duration": 24,
+      "user": {
+        "name": "Ketut Subiyanto"
+      },
+      "video_files": [
+        {
+          "quality": "sd",
+          "file_type": "video/mp4",
+          "width": 640,
+          "height": 360,
+          "fps": 25,
+          "link": "https://videos.pexels.com/video-files/4742661/4742661-sd_640_360_25fps.mp4"
+        }
+      ]
+    },
+    {
+      "id": 8401382,
+      "exercise_id": "push_up",
+      "url": "https://www.pexels.com/video/a-woman-doing-push-ups-8401382/",
+      "duration": 12,
+      "user": {
+        "name": "RDNE Stock project"
+      },
+      "video_files": [
+        {
+          "quality": "sd",
+          "file_type": "video/mp4",
+          "width": 640,
+          "height": 360,
+          "fps": 30,
+          "link": "https://videos.pexels.com/video-files/8401382/8401382-sd_640_360_30fps.mp4"
+        }
+      ]
+    },
+    {
+      "id": 6980138,
+      "exercise_id": "push_up",
+      "url": "https://www.pexels.com/video/man-and-woman-working-out-together-6980138/",
+      "duration": 17,
+      "user": {
+        "name": "Monstera Production"
+      },
+      "video_files": [
+        {
+          "quality": "sd",
+          "file_type": "video/mp4",
+          "width": 960,
+          "height": 506,
+          "fps": 30,
+          "link": "https://videos.pexels.com/video-files/6980138/6980138-sd_960_506_30fps.mp4"
+        }
+      ]
+    },
+    {
+      "id": 6286173,
+      "exercise_id": "push_up",
+      "url": "https://www.pexels.com/video/a-woman-doing-push-ups-6286173/",
+      "duration": 24,
+      "user": {
+        "name": "Gustavo Fring"
+      },
+      "video_files": [
+        {
+          "quality": "sd",
+          "file_type": "video/mp4",
+          "width": 640,
+          "height": 360,
+          "fps": 29.97,
+          "link": "https://videos.pexels.com/video-files/6286173/6286173-sd_640_360_30fps.mp4"
+        }
+      ]
+    },
+    {
+      "id": 5034568,
+      "exercise_id": "push_up",
+      "url": "https://www.pexels.com/video/man-doing-push-ups-5034568/",
+      "duration": 16,
+      "user": {
+        "name": "Ketut Subiyanto"
+      },
+      "video_files": [
+        {
+          "quality": "sd",
+          "file_type": "video/mp4",
+          "width": 640,
+          "height": 360,
+          "fps": 29.97,
+          "link": "https://videos.pexels.com/video-files/5034568/5034568-sd_640_360_30fps.mp4"
+        }
+      ]
+    },
+    {
+      "id": 6022716,
+      "exercise_id": "push_up",
+      "url": "https://www.pexels.com/video/man-doing-exercise-6022716/",
+      "duration": 14,
+      "user": {
+        "name": "Kampus Production"
+      },
+      "video_files": [
+        {
+          "quality": "sd",
+          "file_type": "video/mp4",
+          "width": 640,
+          "height": 360,
+          "fps": 25,
+          "link": "https://videos.pexels.com/video-files/6022716/6022716-sd_640_360_25fps.mp4"
+        }
+      ]
+    },
+    {
+      "id": 4175897,
+      "exercise_id": "push_up",
+      "url": "https://www.pexels.com/video/man-doing-exercises-on-a-green-mat-4175897/",
+      "duration": 54,
+      "user": {
+        "name": "Babs Ambaliu"
+      },
+      "video_files": [
+        {
+          "quality": "sd",
+          "file_type": "video/mp4",
+          "width": 640,
+          "height": 360,
+          "fps": 29.97,
+          "link": "https://videos.pexels.com/video-files/4175897/4175897-sd_640_360_30fps.mp4"
+        }
+      ]
+    },
+    {
+      "id": 7680354,
+      "exercise_id": "push_up",
+      "url": "https://www.pexels.com/video/a-man-doing-push-ups-while-looking-at-his-laptop-7680354/",
+      "duration": 17,
+      "user": {
+        "name": "Mikhail Nilov"
+      },
+      "video_files": [
+        {
+          "quality": "sd",
+          "file_type": "video/mp4",
+          "width": 640,
+          "height": 360,
+          "fps": 25,
+          "link": "https://videos.pexels.com/video-files/7680354/7680354-sd_640_360_25fps.mp4"
+        }
+      ]
+    },
+    {
+      "id": 8027458,
+      "exercise_id": "push_up",
+      "url": "https://www.pexels.com/video/man-using-a-exercise-ball-while-doing-push-ups-8027458/",
+      "duration": 17,
+      "user": {
+        "name": "MART PRODUCTION"
+      },
+      "video_files": [
+        {
+          "quality": "sd",
+          "file_type": "video/mp4",
+          "width": 960,
+          "height": 506,
+          "fps": 25,
+          "link": "https://videos.pexels.com/video-files/8027458/8027458-sd_960_506_25fps.mp4"
+        }
+      ]
     }
   ]
 }
