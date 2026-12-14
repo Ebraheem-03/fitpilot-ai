@@ -1,0 +1,16 @@
+{
+  "format_version": 1,
+  "clip_id": "pexels_7801965_full",
+  "exercise_id": "dumbbell_biceps_curl",
+  "camera_view": "side",
+  "facing": "right",
+  "supported": false,
+  "conditions": {
+    "lighting": "normal",
+    "clothing": "fitted",
+    "notes": "standing front raise (not a curl)"
+  },
+  "reps": [],
+  "untrackable_ranges_ms": [],
+  "annotated_by": "claude-visual"
+}
