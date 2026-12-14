@@ -26,6 +26,10 @@ make dev-api    # http://localhost:8000/docs
 make verify     # everything CI runs
 ```
 
+## Deploy
+
+API on Render (free, Docker), web on Vercel Hobby, data on Supabase (ADR-0005). `render.yaml` describes the API service; `.github/workflows/deploy.yml` migrates the hosted database and deploys after CI passes on `main`, and `ops-smoke.yml` checks the live site every 6 hours. Both skip until their secrets exist. Owner steps: [`docs/runbooks/deploy.md`](docs/runbooks/deploy.md).
+
 ## Repository layout
 
 ```
