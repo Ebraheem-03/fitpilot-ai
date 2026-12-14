@@ -1,0 +1,16 @@
+{
+  "format_version": 1,
+  "clip_id": "pexels_7319949_full",
+  "exercise_id": "push_up",
+  "camera_view": "three_quarter",
+  "facing": "camera",
+  "supported": false,
+  "conditions": {
+    "lighting": "dim",
+    "clothing": "fitted",
+    "notes": "small dumbbells, camera dollies in and out"
+  },
+  "reps": [],
+  "untrackable_ranges_ms": [],
+  "annotated_by": "claude-visual"
+}

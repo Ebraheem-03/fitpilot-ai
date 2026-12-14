@@ -1,0 +1,16 @@
+{
+  "format_version": 1,
+  "clip_id": "pexels_4742634",
+  "exercise_id": "push_up",
+  "camera_view": "side",
+  "facing": "left",
+  "supported": false,
+  "conditions": {
+    "lighting": "dim",
+    "clothing": "fitted",
+    "notes": "extreme close-up on a kettlebell push-up, body out of frame"
+  },
+  "reps": [],
+  "untrackable_ranges_ms": [],
+  "annotated_by": "claude-visual"
+}

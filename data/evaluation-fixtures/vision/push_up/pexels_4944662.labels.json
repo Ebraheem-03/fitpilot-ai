@@ -1,0 +1,16 @@
+{
+  "format_version": 1,
+  "clip_id": "pexels_4944662",
+  "exercise_id": "push_up",
+  "camera_view": "side",
+  "facing": "left",
+  "supported": false,
+  "conditions": {
+    "lighting": "normal",
+    "clothing": "fitted",
+    "notes": "partner push-ups: a second person lies on his back"
+  },
+  "reps": [],
+  "untrackable_ranges_ms": [],
+  "annotated_by": "claude-visual"
+}

@@ -1,7 +1,7 @@
 {
   "id": "push_up",
   "name": "Push-Up",
-  "version": 1,
+  "version": 2,
   "equipment": [],
   "target_muscles": ["chest", "triceps", "shoulders", "core"],
   "prescription": "reps",
@@ -42,7 +42,23 @@
       }
     ]
   },
-  "supported_capabilities": ["demo_3d"],
+  "camera_views": ["side"],
+  "supported_capabilities": [
+    "demo_3d",
+    "pose_tracking",
+    "rep_counting",
+    "phase_detection",
+    "rule_based_feedback"
+  ],
+  "required_landmarks": [
+    "left_shoulder",
+    "left_elbow",
+    "left_wrist",
+    "left_hip",
+    "left_knee",
+    "left_ankle"
+  ],
+  "ruleset_version": 1,
   "phases": ["top", "lowering", "bottom", "pressing"],
   "instructions": [
     "Start in a high plank with your hands slightly wider than your shoulders and your body in a straight line from head to heels.",

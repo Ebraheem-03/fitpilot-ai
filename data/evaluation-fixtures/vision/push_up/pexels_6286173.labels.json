@@ -1,0 +1,16 @@
+{
+  "format_version": 1,
+  "clip_id": "pexels_6286173",
+  "exercise_id": "push_up",
+  "camera_view": "three_quarter",
+  "facing": "camera",
+  "supported": false,
+  "conditions": {
+    "lighting": "backlit",
+    "clothing": "fitted",
+    "notes": "knee push-ups"
+  },
+  "reps": [],
+  "untrackable_ranges_ms": [],
+  "annotated_by": "claude-visual"
+}

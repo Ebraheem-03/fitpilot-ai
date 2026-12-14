@@ -1,0 +1,16 @@
+{
+  "format_version": 1,
+  "clip_id": "pexels_4754032",
+  "exercise_id": "push_up",
+  "camera_view": "three_quarter",
+  "facing": "left",
+  "supported": false,
+  "conditions": {
+    "lighting": "dim",
+    "clothing": "fitted",
+    "notes": "plank holds and side-plank rotations, not push-ups; rotating camera"
+  },
+  "reps": [],
+  "untrackable_ranges_ms": [],
+  "annotated_by": "claude-visual"
+}

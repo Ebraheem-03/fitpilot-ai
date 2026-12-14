@@ -13,5 +13,19 @@
       "trunk_lean_deg",
       "min_knee_angle_deg"
     ]
+  },
+  "push_up.depth.shallow": {
+    "exercise_id": "push_up",
+    "ruleset_version": 1,
+    "measurements": [
+      "min_elbow_angle_deg"
+    ]
+  },
+  "push_up.hips.sag": {
+    "exercise_id": "push_up",
+    "ruleset_version": 1,
+    "measurements": [
+      "hip_sag_deg"
+    ]
   }
 }

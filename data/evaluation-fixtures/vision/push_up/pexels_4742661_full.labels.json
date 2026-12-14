@@ -1,0 +1,59 @@
+{
+  "format_version": 1,
+  "clip_id": "pexels_4742661_full",
+  "exercise_id": "push_up",
+  "camera_view": "side",
+  "facing": "right",
+  "supported": true,
+  "conditions": {
+    "lighting": "dim",
+    "clothing": "fitted",
+    "notes": "gym, floor-level camera, very slow reps"
+  },
+  "reps": [
+    {
+      "start_ms": 2850,
+      "bottom_ms": 5100,
+      "end_ms": 6750,
+      "full_depth": true
+    },
+    {
+      "start_ms": 9300,
+      "bottom_ms": 10900,
+      "end_ms": 12600,
+      "full_depth": true
+    },
+    {
+      "start_ms": 14700,
+      "bottom_ms": 16000,
+      "end_ms": 17400,
+      "full_depth": true
+    },
+    {
+      "start_ms": 20400,
+      "bottom_ms": 21300,
+      "end_ms": 22950,
+      "full_depth": true
+    }
+  ],
+  "untrackable_ranges_ms": [],
+  "annotated_by": "claude-visual",
+  "cue_labels": {
+    "rules": [
+      {
+        "rule_id": "push_up.depth.shallow",
+        "method": "from_rep_labels",
+        "expected_reps": [],
+        "not_expected_reps": [0, 1, 2, 3],
+        "notes": "every labelled rep is full depth by eye (chest near the floor or the handles)"
+      },
+      {
+        "rule_id": "push_up.hips.sag",
+        "method": "by_eye",
+        "expected_reps": [],
+        "not_expected_reps": [0, 1, 2, 3],
+        "notes": "body line looked straight on every rep in the 150 ms contact sheets (no visible sag)"
+      }
+    ]
+  }
+}

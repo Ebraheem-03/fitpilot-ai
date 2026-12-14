@@ -1,4 +1,5 @@
 import type { CueRule } from "./core/types";
+import { PUSH_UP_RULES } from "./exercises/push-up";
 import { SQUAT_RULES } from "./exercises/squat";
 
 /**
@@ -7,6 +8,7 @@ import { SQUAT_RULES } from "./exercises/squat";
  */
 export const RULES_BY_EXERCISE: Readonly<Record<string, readonly CueRule[]>> = {
   bodyweight_squat: SQUAT_RULES,
+  push_up: PUSH_UP_RULES,
 };
 
 /**
