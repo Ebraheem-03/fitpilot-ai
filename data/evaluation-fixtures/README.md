@@ -178,6 +178,85 @@ git checkout origin/fixtures/push_up-<run_id> -- data/evaluation-fixtures/vision
 - If a clip already has a committed fixture, the run compares the two (`capture/comparison.md`) and runs `test:vision` with the re-capture in place (`capture/gate.txt`). It reports only.
 - What differs from the M2 Mac captures: Linux x64 and the CPU delegate (M2's headless captures were CPU too). Seeking a `<video>` isn't bit-reproducible, so two captures of one file differ slightly (spike: max |Δx,y| ≤ 0.04, mean ≤ 0.001, same rep counts). Compare captures with tolerances, never byte for byte. `apps/web/scripts/vision-capture.mjs file …` runs the same path on a local recording.
 
+### Pexels push-up clips (M4 S2)
+
+53 stock videos on [Pexels](https://www.pexels.com/license/), captured in CI by the **Vision capture** workflow in two runs (30 clips, then 23 chosen from preview frames for a side-on, whole-body view) with both models (`pexels_<id>` = lite, `pexels_<id>_full` = full). As above, only landmark numbers and labels are committed. The videos and contact sheets stayed on the throwaway branches.
+
+| Fixture           | Pexels video                                                                                         | Creator              | View                        | Labelled reps |
+| ----------------- | ---------------------------------------------------------------------------------------------------- | -------------------- | --------------------------- | ------------- |
+| `pexels_3125982`  | [3125982](https://www.pexels.com/video/a-woman-doing-push-up-exercise-on-the-floor-3125982/)         | Pressmaster          | side (unsupported)          | 0             |
+| `pexels_4175897`  | [4175897](https://www.pexels.com/video/man-doing-exercises-on-a-green-mat-4175897/)                  | Babs Ambaliu         | three_quarter (unsupported) | 0             |
+| `pexels_4367576`  | [4367576](https://www.pexels.com/video/a-man-doing-push-ups-4367576/)                                | Pavel Danilyuk       | three_quarter (unsupported) | 0             |
+| `pexels_4742634`  | [4742634](https://www.pexels.com/video/man-push-up-using-a-kettlebell-4742634/)                      | Ketut Subiyanto      | side (unsupported)          | 0             |
+| `pexels_4742661`  | [4742661](https://www.pexels.com/video/man-doing-a-push-up-at-the-gym-4742661/)                      | Ketut Subiyanto      | side                        | 4             |
+| `pexels_4742663`  | [4742663](https://www.pexels.com/video/man-doing-a-push-up-at-the-gym-4742663/)                      | Ketut Subiyanto      | front (unsupported)         | 0             |
+| `pexels_4754030`  | [4754030](https://www.pexels.com/video/a-woman-doing-push-ups-on-a-boxing-ring-4754030/)             | cottonbro studio     | front (unsupported)         | 0             |
+| `pexels_4754031`  | [4754031](https://www.pexels.com/video/a-woman-doing-push-ups-in-a-gym-4754031/)                     | cottonbro studio     | front (unsupported)         | 0             |
+| `pexels_4754032`  | [4754032](https://www.pexels.com/video/a-woman-doing-push-ups-in-a-gym-4754032/)                     | cottonbro studio     | three_quarter (unsupported) | 0             |
+| `pexels_4804784`  | [4804784](https://www.pexels.com/video/video-of-man-doing-push-ups-on-the-ground-4804784/)           | Ketut Subiyanto      | three_quarter (unsupported) | 0             |
+| `pexels_4804787`  | [4804787](https://www.pexels.com/video/man-doing-push-ups-4804787/)                                  | Ketut Subiyanto      | three_quarter (unsupported) | 0             |
+| `pexels_4804790`  | [4804790](https://www.pexels.com/video/topless-man-doing-incline-push-ups-4804790/)                  | Ketut Subiyanto      | side (unsupported)          | 0             |
+| `pexels_4804817`  | [4804817](https://www.pexels.com/video/topless-man-doing-push-ups-4804817/)                          | Ketut Subiyanto      | side                        | 3             |
+| `pexels_4804819`  | [4804819](https://www.pexels.com/video/topless-man-doing-push-ups-4804819/)                          | Ketut Subiyanto      | side                        | 3             |
+| `pexels_4944662`  | [4944662](https://www.pexels.com/video/couple-doing-a-push-up-4944662/)                              | Anastasia Shuraeva   | side (unsupported)          | 0             |
+| `pexels_4945123`  | [4945123](https://www.pexels.com/video/man-working-out-at-the-gym-4945123/)                          | Anastasia Shuraeva   | side                        | 8             |
+| `pexels_4964649`  | [4964649](https://www.pexels.com/video/man-doing-push-ups-4964649/)                                  | olia danilevich      | side                        | 4             |
+| `pexels_4964650`  | [4964650](https://www.pexels.com/video/man-doing-push-ups-4964650/)                                  | olia danilevich      | side                        | 6             |
+| `pexels_4964651`  | [4964651](https://www.pexels.com/video/man-doing-push-ups-4964651/)                                  | olia danilevich      | three_quarter (unsupported) | 0             |
+| `pexels_5034568`  | [5034568](https://www.pexels.com/video/man-doing-push-ups-5034568/)                                  | Ketut Subiyanto      | three_quarter (unsupported) | 0             |
+| `pexels_5310934`  | [5310934](https://www.pexels.com/video/woman-doing-push-ups-on-the-rail-5310934/)                    | cottonbro studio     | side (unsupported)          | 0             |
+| `pexels_5802475`  | [5802475](https://www.pexels.com/video/a-man-doing-push-ups-5802475/)                                | Rene S Manzanero     | side                        | 6             |
+| `pexels_6022671`  | [6022671](https://www.pexels.com/video/man-doing-stretching-6022671/)                                | Kampus Production    | side (unsupported)          | 0             |
+| `pexels_6022716`  | [6022716](https://www.pexels.com/video/man-doing-exercise-6022716/)                                  | Kampus Production    | side                        | 5             |
+| `pexels_6022762`  | [6022762](https://www.pexels.com/video/a-man-exercising-6022762/)                                    | Kampus Production    | side                        | 5             |
+| `pexels_6146438`  | [6146438](https://www.pexels.com/video/man-exercising-at-gym-6146438/)                               | Markofit Production  | three_quarter (unsupported) | 0             |
+| `pexels_6286173`  | [6286173](https://www.pexels.com/video/a-woman-doing-push-ups-6286173/)                              | Gustavo Fring        | three_quarter (unsupported) | 0             |
+| `pexels_6388865`  | [6388865](https://www.pexels.com/video/man-doing-incline-push-ups-6388865/)                          | Tima Miroshnichenko  | three_quarter (unsupported) | 0             |
+| `pexels_6388869`  | [6388869](https://www.pexels.com/video/a-man-and-a-woman-doing-push-ups-in-the-gym-6388869/)         | Tima Miroshnichenko  | side (unsupported)          | 0             |
+| `pexels_6389834`  | [6389834](https://www.pexels.com/video/man-doing-push-ups-6389834/)                                  | Tima Miroshnichenko  | side (unsupported)          | 0             |
+| `pexels_6455340`  | [6455340](https://www.pexels.com/video/a-man-doing-push-ups-6455340/)                                | Julia Larson         | front (unsupported)         | 0             |
+| `pexels_6893304`  | [6893304](https://www.pexels.com/video/elderly-man-doing-push-ups-6893304/)                          | Kampus Production    | front (unsupported)         | 0             |
+| `pexels_6893306`  | [6893306](https://www.pexels.com/video/elderly-man-doing-push-ups-6893306/)                          | Kampus Production    | front (unsupported)         | 0             |
+| `pexels_6970137`  | [6970137](https://www.pexels.com/video/elderly-man-doing-push-ups-6970137/)                          | Mikhail Nilov        | side (unsupported)          | 0             |
+| `pexels_6970183`  | [6970183](https://www.pexels.com/video/man-doing-push-ups-6970183/)                                  | Mikhail Nilov        | side (unsupported)          | 0             |
+| `pexels_6980138`  | [6980138](https://www.pexels.com/video/man-and-woman-working-out-together-6980138/)                  | Monstera Production  | side (unsupported)          | 0             |
+| `pexels_7319949`  | [7319949](https://www.pexels.com/video/elderly-man-doing-push-ups-7319949/)                          | Alena Darmel         | three_quarter (unsupported) | 0             |
+| `pexels_7680354`  | [7680354](https://www.pexels.com/video/a-man-doing-push-ups-while-looking-at-his-laptop-7680354/)    | Mikhail Nilov        | side                        | 6             |
+| `pexels_8027458`  | [8027458](https://www.pexels.com/video/man-using-a-exercise-ball-while-doing-push-ups-8027458/)      | MART PRODUCTION      | side (unsupported)          | 0             |
+| `pexels_8171386`  | [8171386](https://www.pexels.com/video/a-man-exercising-at-home-8171386/)                            | Kampus Production    | three_quarter (unsupported) | 0             |
+| `pexels_8343993`  | [8343993](https://www.pexels.com/video/woman-doing-work-out-8343993/)                                | Kampus Production    | three_quarter (unsupported) | 0             |
+| `pexels_8401382`  | [8401382](https://www.pexels.com/video/a-woman-doing-push-ups-8401382/)                              | RDNE Stock project   | three_quarter (unsupported) | 0             |
+| `pexels_8402110`  | [8402110](https://www.pexels.com/video/a-man-doing-push-ups-in-an-urban-area-8402110/)               | RDNE Stock project   | front (unsupported)         | 0             |
+| `pexels_8435123`  | [8435123](https://www.pexels.com/video/a-person-working-out-on-the-grass-8435123/)                   | MART PRODUCTION      | side                        | 3             |
+| `pexels_8456661`  | [8456661](https://www.pexels.com/video/athlete-doing-push-ups-outdoors-8456661/)                     | Mikhail Nilov        | side                        | 4             |
+| `pexels_8520078`  | [8520078](https://www.pexels.com/video/a-fit-man-doing-push-ups-8520078/)                            | KoolShooters         | front (unsupported)         | 0             |
+| `pexels_8544666`  | [8544666](https://www.pexels.com/video/a-man-doing-push-ups-on-a-boardwalk-8544666/)                 | KoolShooters         | front (unsupported)         | 0             |
+| `pexels_10280888` | [10280888](https://www.pexels.com/video/man-doing-push-ups-10280888/)                                | Markofit Production  | three_quarter (unsupported) | 0             |
+| `pexels_10483840` | [10483840](https://www.pexels.com/video/a-man-doing-push-ups-while-wearing-white-tank-top-10483840/) | Ron Lach             | three_quarter (unsupported) | 0             |
+| `pexels_27727791` | [27727791](https://www.pexels.com/video/a-man-doing-push-ups-on-a-tennis-court-27727791/)            | Lola bertoncelli     | three_quarter (unsupported) | 0             |
+| `pexels_31035742` | [31035742](https://www.pexels.com/video/woman-performing-push-ups-in-modern-gym-31035742/)           | Aliaksei Masiukevich | three_quarter (unsupported) | 0             |
+| `pexels_37281098` | [37281098](https://www.pexels.com/video/young-athlete-performing-push-ups-in-gym-37281098/)          | Dishant Babariya     | three_quarter (unsupported) | 0             |
+| `pexels_38381343` | [38381343](https://www.pexels.com/video/outdoor-fitness-training-with-barbell-push-ups-38381343/)    | Marc Espejo          | side (unsupported)          | 0             |
+
+**How the labels were made.** Claude labelled every clip by eye from the 150 ms contact sheets, enlarging frames where the thumbnails were too small, before any landmark file was opened (`annotated_by: "claude-visual"`). The squat rules above apply, with a push-up rep running top → lowering → bottom → back to straight arms:
+
+- A rep is labelled when its **bottom and the return to straight arms are both visible**, even if the clip opens mid-descent or at the bottom. A rep still rising when the clip ends is not labelled.
+- `end_ms` is the first frame with the arms straight again. A walk-out or hands-walk into the plank is not a rep.
+- **Supported** means a side view with the whole body in frame, doing a floor push-up (low push-up handles count). Scope calls made before any analyzer existed: front and three-quarter views, close-ups that never show the whole body, incline (box, railing, ledge, table), decline (bed, wall, stability ball), knee push-ups, two overlapping people, burpees and side planks are all `supported: false`. Where the view was ambiguous the clip was marked unsupported.
+- `untrackable_ranges_ms` marks spans where the person is out of frame or hidden: `pexels_27727791` (walks in; the camera ends on the jacket) and `pexels_6146438` (behind a bench). Both are unsupported clips.
+
+**How the cue labels were made.**
+
+- `push_up.depth.shallow` is `from_rep_labels`. Every labelled rep was judged full depth by eye (chest near the floor or the handles), so all 57 reps are `not_expected`, and there is **no positive (shallow) example**.
+- `push_up.hips.sag` is `by_eye`: `not_expected` on the 47 reps whose body line looked straight on the sheets. It is `not_judged` on `pexels_8456661` (a hoodie hides the hips) and `pexels_5802475` (too small in frame). There is **no positive (sagging) example**, so the gate shows that the rules stay quiet, never that they fire.
+
+**Coverage and gaps:**
+
+- The supported set has 9 distinct people (three appear in two clips each), most of them men, one with a prosthetic leg. Settings are parks, a gym, a home, a home gym and an outdoor track, with backlit and dim light, loose and fitted clothing, slow tempo with long holds, and push-up handles. Older adults and most of the women in the set appear only in unsupported clips.
+- Three of the supported clips are filmed slightly from the front (`pexels_4964649`, `pexels_8435123`, `pexels_4945123`).
+- Missing: a phone on the floor in an ordinary room, shallow or sagging reps, and a "walks out of frame mid-set" clip on a supported view.
+- No held-out set: ruleset v1 was calibrated on these clips. Check new recordings against it before trusting it as general.
+
 ## ai/
 
 Versioned member profiles + requests + expected properties for the AI eval suite (blueprint §10). Synthetic people only — no real personal data.
