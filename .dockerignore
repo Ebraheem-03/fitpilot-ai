@@ -1,0 +1,13 @@
+# Context for services/api/Dockerfile (built from the repo root). Allowlist: everything is excluded
+# except what the API image copies, so node_modules, .next, .git, videos and fixtures never upload.
+*
+!services/api/pyproject.toml
+!services/api/uv.lock
+!services/api/alembic.ini
+!services/api/alembic/
+!services/api/app/
+!data/exercise-catalog/
+!data/nutrition/
+**/__pycache__
+**/*.pyc
+**/.DS_Store

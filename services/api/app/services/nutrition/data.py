@@ -13,6 +13,7 @@ from dataclasses import dataclass
 from functools import lru_cache
 from pathlib import Path
 
+from app.core.paths import DATA_ROOT
 from app.schemas.nutrition import (
     CostTier,
     DietTag,
@@ -22,7 +23,7 @@ from app.schemas.nutrition import (
     Recipe,
 )
 
-DATA_DIR = Path(__file__).resolve().parents[5] / "data" / "nutrition"
+DATA_DIR = DATA_ROOT / "nutrition"
 # An ingredient counts towards a recipe's cost tier when a serving uses at least this much of it
 # (a sprinkle of nuts doesn't make a dish expensive).
 MAIN_INGREDIENT_GRAMS = 20

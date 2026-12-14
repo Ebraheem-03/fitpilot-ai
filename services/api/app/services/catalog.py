@@ -2,9 +2,10 @@ import json
 from functools import lru_cache
 from pathlib import Path
 
+from app.core.paths import DATA_ROOT
 from app.schemas.exercise import ExerciseContract
 
-CATALOG_DIR = Path(__file__).resolve().parents[4] / "data" / "exercise-catalog"
+CATALOG_DIR = DATA_ROOT / "exercise-catalog"
 
 
 @lru_cache
