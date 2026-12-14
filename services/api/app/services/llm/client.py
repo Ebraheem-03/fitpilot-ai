@@ -10,7 +10,8 @@ Per call:
    rejection (Groq `json_validate_failed`, ADR-0006 §4) or a ValidationError is returned as
    issues, not raised: the caller decides whether to repair (repair.py).
 4. One `llm.call` event (FR-13): provider, model, prompt_version, schema, attempt, outcome,
-   latency, tokens, cost. Never messages, outputs, provider error text or fixture keys.
+   latency, tokens, cost. Never messages, outputs, provider error text or fixture keys. The same
+   point feeds the in-process counters (`app/core/metrics.py`, per feature) for system health.
 """
 
 import logging
@@ -21,6 +22,7 @@ from typing import Any
 from pydantic import BaseModel, ValidationError
 
 from app.core.logging import current_user_id, log_event
+from app.core.metrics import metrics
 from app.services.llm.budget import BudgetGuard, Reservation
 from app.services.llm.pricing import price_for
 from app.services.llm.providers import Provider
@@ -44,6 +46,9 @@ logger = logging.getLogger("fitpilot.llm")
 DEFAULT_RETRY_WAIT_S = 2.0
 _MAX_ISSUES = 50
 _MAX_ISSUE_CHARS = 300
+
+# schema name -> product feature, for the system-health counters (anything else is "other")
+FEATURE_BY_SCHEMA = {"training_plan": "plans", "meal_plan": "nutrition", "coach_turn": "coach"}
 
 
 def issues_from_validation_error(
@@ -276,4 +281,16 @@ class LLMClient:
             rate_limited_retries=record.rate_limited_retries,
             issue_codes=list(record.issue_codes),
             **{k: v for k, v in extra.items() if v is not None},
+        )
+        ok = record.outcome == "ok"
+        reason = extra.get("reason")
+        metrics.record_llm(
+            FEATURE_BY_SCHEMA.get(record.schema_name, "other"),
+            ok=ok,
+            code=None if ok else (reason if isinstance(reason, str) else record.outcome),
+            latency_ms=record.latency_ms,
+            tokens_in=record.tokens_in,
+            tokens_out=record.tokens_out,
+            billed_cost_usd=record.cost_usd,
+            estimated_cost_usd=record.list_cost_usd,
         )
