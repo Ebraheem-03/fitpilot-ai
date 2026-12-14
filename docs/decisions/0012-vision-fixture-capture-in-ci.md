@@ -1,6 +1,6 @@
 # ADR-0012: Vision fixture capture runs in GitHub Actions and lands on throwaway branches
 
-- **Status:** proposed (owner to accept: it needs a repository secret and puts contact sheets of Pexels footage on a public branch, see Consequences)
+- **Status:** accepted (owner, 2026-12-14), with the amendment that contact sheets of real people go only to a private repository and never to a public branch (see the 2026-12-15 amendment)
 - **Date:** 2026-12-12
 - **Requirements:** FR-05 (reproducible tests on representative recorded inputs), blueprint §14, principle 5 (no raw video stored)
 - **Builds on:** ADR-0010 (pose runtime: fixtures come from the runtime model, auto delegate), M2 S2/S3 capture practice (`data/evaluation-fixtures/README.md`)
