@@ -8,14 +8,18 @@ import {
   captureFps,
   clipIdFor,
   compareFixtures,
+  downloadPexelsVideo,
   fixturesBranch,
   fixturesReadme,
+  MAX_DOWNLOAD_REDIRECTS,
   parseExerciseId,
   parseModels,
   parseVideoIds,
   pexelsSourceFor,
+  pexelsVideoUrl,
   pickPexelsFile,
   planContactSheets,
+  readBodyCapped,
   type PexelsVideo,
 } from "./headless";
 
@@ -253,6 +257,157 @@ describe("fixturesReadme", () => {
     expect(withGate).toContain("Re-capture check");
     expect(withGate).toContain("capture/comparison.md");
     expect(withGate).toMatch(/test:vision.*pass/);
+  });
+
+  it("says contact sheets are not on the branch when the run rendered none (ADR-0012, 2026-12-15)", () => {
+    expect(readme).not.toMatch(/sheets are not on this branch/);
+    const noSheets = fixturesReadme(
+      { ...manifest, captures: manifest.captures.map((c) => ({ ...c, sheets: undefined })) },
+      { branch: "fixtures/push_up-42", runUrl: "u", commit: "c", gate: null },
+    );
+    expect(noSheets).not.toContain("capture/sheets/");
+    expect(noSheets).not.toMatch(/downscaled contact sheets are here/);
+    expect(noSheets).toMatch(/sheets are not on this branch/);
+  });
+});
+
+describe("pexelsVideoUrl: every download hop stays on Pexels' video host", () => {
+  it("accepts https links on videos.pexels.com and resolves a relative Location", () => {
+    expect(pexelsVideoUrl("https://videos.pexels.com/video-files/1/1-sd_640_360_30fps.mp4")).toBe(
+      "https://videos.pexels.com/video-files/1/1-sd_640_360_30fps.mp4",
+    );
+    expect(
+      pexelsVideoUrl("/video-files/1/b.mp4", "https://videos.pexels.com/video-files/1/a.mp4"),
+    ).toBe("https://videos.pexels.com/video-files/1/b.mp4");
+  });
+
+  it("refuses other hosts, plain http, look-alike hosts, credentials, ports and missing links", () => {
+    const base = "https://videos.pexels.com/video-files/1/a.mp4";
+    for (const bad of [
+      "https://evil.example/v.mp4",
+      "http://videos.pexels.com/v.mp4",
+      "https://videos.pexels.com.evil.example/v.mp4",
+      "https://videos.pexels.com@evil.example/v.mp4",
+      "https://user:pw@videos.pexels.com/v.mp4",
+      "https://videos.pexels.com:8443/v.mp4",
+      "//evil.example/v.mp4",
+      "",
+      null,
+    ]) {
+      expect(() => pexelsVideoUrl(bad, base), String(bad)).toThrow(/videos\.pexels\.com/);
+    }
+    // a relative link needs a base to resolve against
+    expect(() => pexelsVideoUrl("/video-files/1/b.mp4")).toThrow(/videos\.pexels\.com/);
+  });
+});
+
+describe("readBodyCapped", () => {
+  /** A pull stream of `chunks` chunks of `size` bytes that counts how many were pulled. */
+  const counted = (chunks: number, size: number) => {
+    const state = { pulled: 0, cancelled: false };
+    const body = new ReadableStream<Uint8Array>({
+      pull(controller) {
+        if (state.pulled === chunks) return controller.close();
+        state.pulled++;
+        controller.enqueue(new Uint8Array(size).fill(state.pulled));
+      },
+      cancel() {
+        state.cancelled = true;
+      },
+    });
+    return { body, state };
+  };
+
+  it("returns the whole body when it fits", async () => {
+    const { body } = counted(3, 4);
+    const bytes = await readBodyCapped(body, 12, "12");
+    expect(Array.from(bytes)).toEqual([1, 1, 1, 1, 2, 2, 2, 2, 3, 3, 3, 3]);
+  });
+
+  it("aborts as soon as the cap is passed, without reading the rest", async () => {
+    const { body, state } = counted(1000, 1024);
+    await expect(readBodyCapped(body, 4096, null)).rejects.toThrow(/more than 4096 bytes/);
+    expect(state.pulled).toBeLessThan(10);
+    expect(state.cancelled).toBe(true);
+  });
+
+  it("refuses a declared length over the cap before reading anything", async () => {
+    const { body, state } = counted(10, 10);
+    await expect(readBodyCapped(body, 50, "100")).rejects.toThrow(/100 bytes/);
+    expect(state.pulled).toBe(0);
+    expect(state.cancelled).toBe(true);
+  });
+
+  it("refuses a response without a body", async () => {
+    await expect(readBodyCapped(null, 50, null)).rejects.toThrow(/no body/);
+  });
+});
+
+describe("downloadPexelsVideo", () => {
+  const A = "https://videos.pexels.com/video-files/1/a.mp4";
+  /** A fake fetch answering from a table and recording every request. */
+  const fakeFetch = (routes: Record<string, () => Response>) => {
+    const calls: { url: string; redirect: RequestRedirect | undefined }[] = [];
+    const fn = async (url: string | URL | Request, init?: RequestInit) => {
+      calls.push({ url: String(url), redirect: init?.redirect });
+      const route = routes[String(url)];
+      if (!route) throw new Error(`unexpected request to ${String(url)}`);
+      return route();
+    };
+    return { fn: fn as typeof fetch, calls };
+  };
+  const redirect = (to: string) => () =>
+    new Response(null, { status: 302, headers: { location: to } });
+  const ok = (bytes: number) => () => new Response(new Uint8Array(bytes).fill(7));
+
+  it("downloads a direct link with redirects handled by hand", async () => {
+    const f = fakeFetch({ [A]: ok(10) });
+    const got = await downloadPexelsVideo(A, { fetch: f.fn, maxBytes: 100 });
+    expect(got).toMatchObject({ url: A, redirects: 0 });
+    expect(got.bytes.length).toBe(10);
+    expect(f.calls).toEqual([{ url: A, redirect: "manual" }]);
+  });
+
+  it("follows a redirect that stays on videos.pexels.com", async () => {
+    const B = "https://videos.pexels.com/video-files/1/b.mp4";
+    const f = fakeFetch({ [A]: redirect("/video-files/1/b.mp4"), [B]: ok(5) });
+    const got = await downloadPexelsVideo(A, { fetch: f.fn, maxBytes: 100 });
+    expect(got).toMatchObject({ url: B, redirects: 1 });
+    expect(f.calls.map((c) => c.redirect)).toEqual(["manual", "manual"]);
+  });
+
+  it("refuses a redirect off the host without requesting it", async () => {
+    const f = fakeFetch({ [A]: redirect("https://evil.example/v.mp4") });
+    await expect(downloadPexelsVideo(A, { fetch: f.fn, maxBytes: 100 })).rejects.toThrow(
+      /videos\.pexels\.com/,
+    );
+    expect(f.calls).toHaveLength(1);
+  });
+
+  it("refuses a starting link off the host without any request", async () => {
+    const f = fakeFetch({});
+    await expect(
+      downloadPexelsVideo("https://evil.example/v.mp4", { fetch: f.fn, maxBytes: 100 }),
+    ).rejects.toThrow(/videos\.pexels\.com/);
+    expect(f.calls).toHaveLength(0);
+  });
+
+  it("gives up after a few redirects", async () => {
+    const B = "https://videos.pexels.com/b.mp4";
+    const f = fakeFetch({ [A]: redirect(B), [B]: redirect(A) });
+    await expect(downloadPexelsVideo(A, { fetch: f.fn, maxBytes: 100 })).rejects.toThrow(
+      /redirects/,
+    );
+    expect(f.calls).toHaveLength(MAX_DOWNLOAD_REDIRECTS + 1);
+  });
+
+  it("fails on an HTTP error and on a body over the cap", async () => {
+    const err = fakeFetch({ [A]: () => new Response("no", { status: 404 }) });
+    await expect(downloadPexelsVideo(A, { fetch: err.fn, maxBytes: 100 })).rejects.toThrow(/404/);
+    const big = fakeFetch({ [A]: ok(101) });
+    await expect(downloadPexelsVideo(A, { fetch: big.fn, maxBytes: 100 })).rejects.toThrow(
+      /more than 100 bytes|101 bytes/,
+    );
   });
 });
 
