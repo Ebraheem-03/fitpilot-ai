@@ -23,6 +23,8 @@ from app.models import (
     EscalationStatus,
     GymMembership,
     MembershipStatus,
+    UserRole,
+    UserStatus,
 )
 from app.repositories import gym_operations as gym_repo
 from app.services.gym_operations.escalations import PAIN_COUNTER, QUEUE_LIMIT
@@ -466,3 +468,20 @@ def test_resolved_items_come_only_when_asked_newest_first_and_capped(
     assert len(done) == QUEUE_LIMIT
     assert {e["status"] for e in done} == {"resolved"}
     assert [e["id"] for e in done] == [str(i) for i in reversed(ids)][:QUEUE_LIMIT]
+
+
+@pytest.mark.parametrize("change", ["suspended", "no_longer_trainer"])
+def test_a_suspended_or_demoted_trainer_is_not_reachable(
+    api: TestClient, db: Session, world: World, change: str
+) -> None:
+    """Review finding: reachability checked memberships only; the trainer's own account must be an
+    active `trainer` too, as `access.trainer_members` requires to show them anything."""
+    coach = world.coach.user
+    if change == "suspended":
+        coach.status = UserStatus.suspended
+    else:
+        coach.role = UserRole.member
+    db.flush()
+    r = ask(api, world.member.headers)
+    assert r.status_code == 409 and r.json()["detail"]["code"] == "no_trainer"
+    assert count(db) == 0
