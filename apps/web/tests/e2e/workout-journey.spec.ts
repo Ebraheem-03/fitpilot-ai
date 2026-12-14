@@ -369,6 +369,32 @@ async function trackOneSet(
     await page.getByRole("button", { name: "Save my tracking data" }).click();
     await expect(consent).toBeHidden(); // the consent request has finished before the camera starts
   }
+  // Every non-GET request the page makes is also logged in the page itself, with whether a camera
+  // stream was live at the moment the request was initiated. Playwright only learns about a
+  // request after the fact, so on its own it cannot tell a request sent just before the camera
+  // stopped from the upload the outbox starts the instant the camera is off (ADR-0011 §2).
+  await page.evaluate(() => {
+    const w = window as unknown as { __nonGet?: { method: string; url: string; live: boolean }[] };
+    w.__nonGet = [];
+    if ((window.fetch as { __logged?: boolean }).__logged) return;
+    const original = window.fetch;
+    const logged = function (this: unknown, input: RequestInfo | URL, init?: RequestInit) {
+      const method = (
+        init?.method ?? (input instanceof Request ? input.method : "GET")
+      ).toUpperCase();
+      if (method !== "GET" && method !== "HEAD") {
+        const live = [...document.querySelectorAll("video")].some((v) => v.srcObject !== null);
+        w.__nonGet?.push({
+          method,
+          url: input instanceof Request ? input.url : String(input),
+          live,
+        });
+      }
+      return original.call(window, input, init);
+    };
+    (logged as { __logged?: boolean }).__logged = true;
+    window.fetch = logged as typeof window.fetch;
+  });
   w.cameraRunning = true;
   await page.getByRole("button", { name: "Start camera" }).click();
   await expect(coach(page)).toHaveAttribute("data-session", "running", { timeout: 60_000 });
@@ -401,11 +427,23 @@ async function trackOneSet(
     if (b.reps > a.reps) expect([a.issue, b.issue]).not.toEqual(["no_person", "no_person"]);
   }
 
-  await page.getByRole("button", { name: "Stop camera" }).click();
+  // The camera is certainly on until Stop is pressed. The upload that follows a stop is allowed,
+  // and may be initiated before Playwright's click() resolves, so the window ends here and the
+  // in-page log below covers the stop itself.
   w.cameraRunning = false;
+  await page.getByRole("button", { name: "Stop camera" }).click();
   await expect(page.getByTestId("final-reps")).toHaveText(`${expected} reps counted.`);
   expect(await page.locator("video").evaluate((v: HTMLVideoElement) => v.srcObject)).toBeNull();
   expect(w.duringCamera, "no non-GET request while the camera ran").toEqual([]);
+  const initiated = await page.evaluate(
+    () =>
+      (window as unknown as { __nonGet: { method: string; url: string; live: boolean }[] })
+        .__nonGet,
+  );
+  expect(
+    initiated.filter((r) => r.live),
+    "no non-GET request was initiated while a camera stream was live",
+  ).toEqual([]);
   expect(w.offOrigin, "nothing to another origin").toEqual([]);
 
   const save = runner(page).getByTestId("save-tracked-set");
