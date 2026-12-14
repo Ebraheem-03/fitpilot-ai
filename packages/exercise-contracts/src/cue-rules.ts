@@ -28,6 +28,16 @@ export const CUE_RULES: Readonly<Record<string, CueRuleDeclaration>> = {
     ruleset_version: 4,
     measurements: ["trunk_lean_deg", "min_knee_angle_deg"],
   },
+  "push_up.depth.shallow": {
+    exercise_id: "push_up",
+    ruleset_version: 1,
+    measurements: ["min_elbow_angle_deg"],
+  },
+  "push_up.hips.sag": {
+    exercise_id: "push_up",
+    ruleset_version: 1,
+    measurements: ["hip_sag_deg"],
+  },
 };
 
 /** Why a cue's (rule, exercise, ruleset version, measurement keys) is not allowed; null if it is. */
