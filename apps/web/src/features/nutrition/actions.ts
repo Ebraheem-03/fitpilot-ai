@@ -2,7 +2,11 @@
 
 import { revalidatePath } from "next/cache";
 import { unstable_rethrow } from "next/navigation";
-import { generateMealPlan, saveNutritionPreferences } from "@/lib/api-nutrition";
+import {
+  deleteNutritionPreferences,
+  generateMealPlan,
+  saveNutritionPreferences,
+} from "@/lib/api-nutrition";
 import type { MealGenerateState, PreferencesState } from "./state";
 
 const KEY = /^[A-Za-z0-9_.:-]{8,128}$/;
@@ -44,6 +48,18 @@ export async function savePreferencesAction(
   }
   revalidatePath(PAGE);
   return { status: "saved" };
+}
+
+/** Delete the member's saved food preferences, allergies included (FR-08). */
+export async function deletePreferencesAction(): Promise<{ ok: boolean }> {
+  try {
+    const ok = await deleteNutritionPreferences();
+    if (ok) revalidatePath(PAGE);
+    return { ok };
+  } catch (e) {
+    unstable_rethrow(e);
+    return { ok: false };
+  }
 }
 
 /**

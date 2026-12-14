@@ -7,7 +7,7 @@ import {
   type IngredientCategory,
   type NutritionPreferences,
 } from "@fitpilot/exercise-contracts";
-import { useActionState } from "react";
+import { useActionState, useState } from "react";
 import { savePreferencesAction } from "./actions";
 import { ALLERGEN_LABELS, BUDGET_LABELS, PATTERN_LABELS, capitalise } from "./labels";
 import { PREFERENCES_IDLE } from "./state";
@@ -16,14 +16,23 @@ const input = "rounded-md border border-border bg-background px-3 py-2 text-base
 
 export type IngredientOption = { id: string; name: string; category: IngredientCategory };
 
+type Props = { initial: NutritionPreferences | null; ingredients: IngredientOption[] };
+
 /** FR-08: food preferences, dietary pattern, allergies (as stated) and budget. */
-export function PreferencesForm({
-  initial,
-  ingredients,
-}: {
-  initial: NutritionPreferences | null;
-  ingredients: IngredientOption[];
-}) {
+export function PreferencesForm(props: Props) {
+  // Preferences deleted (DeletePreferences): start a fresh form with the empty defaults, not the
+  // values that were just removed (uncontrolled fields keep what they showed otherwise).
+  const saved = props.initial !== null;
+  const [wasSaved, setWasSaved] = useState(saved);
+  const [generation, setGeneration] = useState(0);
+  if (saved !== wasSaved) {
+    setWasSaved(saved); // adjusting state while rendering (react.dev "you might not need an effect")
+    if (!saved) setGeneration((g) => g + 1);
+  }
+  return <PreferencesFields key={generation} {...props} />;
+}
+
+function PreferencesFields({ initial, ingredients }: Props) {
   const [state, formAction, pending] = useActionState(savePreferencesAction, PREFERENCES_IDLE);
   const byCategory = new Map<string, IngredientOption[]>();
   for (const i of ingredients)

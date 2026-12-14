@@ -1,0 +1,14 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "confirm": {
+      "type": "string",
+      "const": "DELETE"
+    }
+  },
+  "required": [
+    "confirm"
+  ],
+  "additionalProperties": false
+}

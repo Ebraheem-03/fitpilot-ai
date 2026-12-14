@@ -113,3 +113,20 @@ test("nutrition page is keyboard operable, has no serious a11y issues and fits a
     )
     .toBeLessThanOrEqual(0);
 });
+
+test("M5 S7: a member can delete saved food preferences, allergies included", async ({ page }) => {
+  await signUp(page);
+  await savePreferences(page);
+  const del = visible(page, "delete-preferences");
+  await del.getByRole("button", { name: "Delete my food preferences" }).click();
+  await del.getByRole("alertdialog").getByRole("button", { name: "Delete", exact: true }).click();
+  await expect(visible(page, "no-preferences")).toBeVisible();
+  await expect(
+    page.getByRole("checkbox", { name: "Peanuts" }).filter({ visible: true }),
+  ).not.toBeChecked();
+  await page.reload();
+  await expect(visible(page, "no-preferences")).toBeVisible();
+  await expect(
+    page.getByRole("checkbox", { name: "Peanuts" }).filter({ visible: true }),
+  ).not.toBeChecked();
+});

@@ -2,6 +2,8 @@
 // export-jsonschema.ts; test/generated.test.ts fails when the committed files are stale.
 import { z } from "zod";
 import {
+  AccountDeletionRequest,
+  AccountExport,
   AdjustmentSuggestions,
   AuditEventView,
   CUE_RULES,
@@ -101,6 +103,9 @@ export const GENERATED: Record<string, unknown> = {
   "trainer-escalation-request.schema.json": z.toJSONSchema(TrainerEscalationRequest),
   "escalation-resolve-request.schema.json": z.toJSONSchema(EscalationResolveRequest),
   "member-escalation.schema.json": z.toJSONSchema(MemberEscalationView),
+  // FR-01 (ADR-0007): the account export document and the deletion confirmation
+  "account-export.schema.json": z.toJSONSchema(AccountExport),
+  "account-deletion-request.schema.json": z.toJSONSchema(AccountDeletionRequest),
   // rule_id -> { exercise_id, measurements }: the API rejects undeclared rules and keys with it
   "cue-rules.json": CUE_RULES,
 };

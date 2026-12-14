@@ -47,6 +47,13 @@ def upsert_preferences(
     return row
 
 
+def delete_preferences(db: Session, user_id: uuid.UUID) -> bool:
+    result = db.execute(
+        delete(MemberNutritionProfile).where(MemberNutritionProfile.user_id == user_id)
+    )
+    return bool(result.rowcount)  # type: ignore[attr-defined]
+
+
 # --- generation claim (one in flight per member) ------------------------------------------------
 
 

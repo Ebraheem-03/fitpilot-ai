@@ -1,5 +1,6 @@
 """SQLAlchemy models. Importing this package registers every table on `Base.metadata` (Alembic)."""
 
+from app.models.account import AccountTombstone
 from app.models.base import Base
 from app.models.coach import (
     CoachConversationRecord,
@@ -42,6 +43,7 @@ from app.models.session import (
 from app.models.user import User, UserRole, UserStatus
 
 __all__ = [
+    "AccountTombstone",
     "AuditActorRole",
     "AuditEvent",
     "Base",
