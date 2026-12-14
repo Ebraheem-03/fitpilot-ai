@@ -259,6 +259,10 @@ git checkout origin/fixtures/push_up-<run_id> -- data/evaluation-fixtures/vision
 - Missing: a phone on the floor in an ordinary room, shallow or sagging reps, and a "walks out of frame mid-set" clip on a supported view.
 - No held-out set: ruleset v1 was calibrated on these clips. Check new recordings against it before trusting it as general.
 
+### Biceps curl (M4 S1, deferred to M5)
+
+Live curl tracking is deferred to M5 (owner decision, 2026-12-15): with the runtime lite model, at most 74 of the 80 labelled reps can be tracked (recall ceiling 0.925 against the 0.95 gate). The curl fixtures (42 Pexels clips, lite and full), their by-eye labels, `gate.json` and the credit table are kept on the unmerged branch [`feat/fr-05-curl-analyzer`](https://github.com/Ebraheem-03/fitpilot-ai/tree/feat/fr-05-curl-analyzer). The camera-setup rules they follow, and the routes for M5, are in [ADR-0015](../../docs/decisions/0015-curl-camera-setup-scope.md).
+
 ## ai/
 
 Versioned member profiles + requests + expected properties for the AI eval suite (blueprint §10). Synthetic people only — no real personal data.
