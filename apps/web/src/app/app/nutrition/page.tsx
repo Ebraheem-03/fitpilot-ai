@@ -33,7 +33,6 @@ async function NutritionContent() {
           Your food preferences
         </h2>
         <PreferencesForm
-          key={preferences?.updated_at ?? "none"}
           initial={preferences}
           ingredients={ingredients.map(({ id, name, category }) => ({ id, name, category }))}
         />
