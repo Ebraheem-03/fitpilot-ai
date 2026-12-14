@@ -2,7 +2,7 @@
 
 - At API start the lifespan starts `purge_loop`: one purge straight away, then one every
   `CHAT_PURGE_INTERVAL_S` (24 h). It runs in a worker thread, so a slow purge never blocks
-  requests, and a failing one is logged (error class only) and retried at the next tick: the loop
+  requests, and a failing one is logged (error class only) and retried after an hour: the loop
   can't take the app down. `CHAT_PURGE_ENABLED=false` turns it off (tests, or when the host runs
   the CLI from a cron job instead).
 - Ops, any time: `uv run python -m app.jobs.purge_chats` (from services/api).
@@ -44,15 +44,20 @@ def purge_tick(sessions: SessionFactory = _default_sessions) -> Purged | None:
         return None
 
 
+# After a failed purge (the DB was down, or the API booted before `alembic upgrade head`), try
+# again sooner than a whole interval.
+RETRY_AFTER_FAILURE_S = 3600.0
+
+
 async def purge_loop(
     interval_s: float,
     tick: Callable[[], Purged | None] = purge_tick,
     sleep: Callable[[float], Awaitable[None]] = asyncio.sleep,
 ) -> None:
-    """Purge now, then every `interval_s`, until cancelled (at shutdown)."""
+    """Purge now, then every `interval_s` (sooner after a failure), until cancelled."""
     while True:
-        await asyncio.to_thread(tick)
-        await sleep(interval_s)
+        purged = await asyncio.to_thread(tick)
+        await sleep(interval_s if purged is not None else min(interval_s, RETRY_AFTER_FAILURE_S))
 
 
 def main() -> int:

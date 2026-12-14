@@ -1,0 +1,3 @@
+# Advisories pip-audit may ignore (scripts/pip-audit.sh). One per line:
+#   <ID>  # <package>: <reason>, <YYYY-MM-DD>
+# Only for advisories with no fixed release; anything with a fix is upgraded instead.

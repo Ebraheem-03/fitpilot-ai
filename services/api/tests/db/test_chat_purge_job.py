@@ -99,7 +99,7 @@ def test_the_loop_purges_at_once_then_every_interval_and_survives_failures() -> 
     with pytest.raises(asyncio.CancelledError):
         asyncio.run(purge_chats.purge_loop(86_400, tick=tick, sleep=fake_sleep))
     assert ticks == ["tick"] * 3  # the first one before any sleep: at start
-    assert sleeps == [86_400] * 3
+    assert sleeps == [86_400, purge_chats.RETRY_AFTER_FAILURE_S, 86_400]  # sooner after a failure
 
 
 def test_the_default_tick_never_raises_into_the_loop(monkeypatch: pytest.MonkeyPatch) -> None:
@@ -122,7 +122,7 @@ def test_the_default_tick_never_raises_into_the_loop(monkeypatch: pytest.MonkeyP
         asyncio.run(
             purge_chats.purge_loop(60, tick=lambda: purge_chats.purge_tick(no_db), sleep=fake_sleep)
         )
-    assert sleeps == [60, 60]
+    assert sleeps == [60, 60]  # failures retry after min(interval, an hour)
 
 
 @pytest.mark.parametrize("enabled", [True, False])
