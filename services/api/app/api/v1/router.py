@@ -6,6 +6,7 @@ from app.api.v1 import (
     nutrition,
     profiles,
     progress,
+    system_health,
     training_plans,
     users,
     workout_sessions,
@@ -26,6 +27,7 @@ api_router.include_router(
 )
 api_router.include_router(coach.router, prefix="/coach", tags=["coach"])
 api_router.include_router(progress.router, prefix="/progress", tags=["progress"])
+api_router.include_router(system_health.router, prefix="/admin", tags=["admin"])
 
 # Blueprint §7 — add routers here as milestones land:
 #   trainer / admin (FR-11, M5)
