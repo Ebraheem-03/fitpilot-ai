@@ -1,0 +1,15 @@
+{
+  "format_version": 1,
+  "clip_id": "pexels_7875577_full",
+  "exercise_id": "dumbbell_biceps_curl",
+  "camera_view": "side",
+  "supported": false,
+  "conditions": {
+    "lighting": "normal",
+    "clothing": "fitted",
+    "notes": "single-arm row on a bench, close-up (not a curl)"
+  },
+  "reps": [],
+  "untrackable_ranges_ms": [],
+  "annotated_by": "claude-visual"
+}

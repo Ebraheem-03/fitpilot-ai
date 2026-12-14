@@ -1,0 +1,15 @@
+{
+  "format_version": 1,
+  "clip_id": "pexels_5319430_full",
+  "exercise_id": "dumbbell_biceps_curl",
+  "camera_view": "side",
+  "supported": false,
+  "conditions": {
+    "lighting": "dim",
+    "clothing": "fitted",
+    "notes": "upper-arm close-up throughout"
+  },
+  "reps": [],
+  "untrackable_ranges_ms": [],
+  "annotated_by": "claude-visual"
+}

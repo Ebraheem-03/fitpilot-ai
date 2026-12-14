@@ -111,6 +111,7 @@ class PrivacyCounters:
         self._clock = clock
         self._lock = threading.Lock()
         self._counts: Counter[str] = Counter()
+        self._last: dict[str, int] = {}
         self._window_start = clock()
 
     def increment(self, name: str) -> None:
@@ -124,6 +125,12 @@ class PrivacyCounters:
         with self._lock:
             return dict(self._counts)
 
+    def last_window(self) -> dict[str, int]:
+        """The counts of the last FINISHED window: what the `privacy.counts` line already logged.
+        System health (FR-13) shows only this; the live window would time-stamp single events."""
+        with self._lock:
+            return dict(self._last)
+
     def flush(self) -> None:
         """Log what is pending now (e.g. at shutdown)."""
         with self._lock:
@@ -132,6 +139,8 @@ class PrivacyCounters:
 
     def _take(self) -> dict[str, int]:
         finished = dict(self._counts)
+        if finished:
+            self._last = finished
         self._counts.clear()
         self._window_start = self._clock()
         return finished

@@ -1,0 +1,82 @@
+{
+  "format_version": 1,
+  "clip_id": "pexels_5319094",
+  "exercise_id": "dumbbell_biceps_curl",
+  "camera_view": "front",
+  "facing": "camera",
+  "supported": true,
+  "conditions": {
+    "lighting": "dim",
+    "clothing": "fitted",
+    "notes": "Pexels 5319094: dark gym, low angle, thighs up, alternating hammer curls with holds"
+  },
+  "reps": [
+    {
+      "start_ms": 450,
+      "bottom_ms": 1575,
+      "end_ms": 2850,
+      "full_depth": true
+    },
+    {
+      "start_ms": 3900,
+      "bottom_ms": 5175,
+      "end_ms": 6600,
+      "full_depth": true
+    },
+    {
+      "start_ms": 7500,
+      "bottom_ms": 8925,
+      "end_ms": 10350,
+      "full_depth": true
+    },
+    {
+      "start_ms": 11100,
+      "bottom_ms": 12450,
+      "end_ms": 13800,
+      "full_depth": true
+    },
+    {
+      "start_ms": 14850,
+      "bottom_ms": 16050,
+      "end_ms": 17400,
+      "full_depth": true
+    },
+    {
+      "start_ms": 18300,
+      "bottom_ms": 19500,
+      "end_ms": 20700,
+      "full_depth": true
+    },
+    {
+      "start_ms": 21900,
+      "bottom_ms": 22950,
+      "end_ms": 24150,
+      "full_depth": true
+    },
+    {
+      "start_ms": 25350,
+      "bottom_ms": 26400,
+      "end_ms": 27600,
+      "full_depth": true
+    },
+    {
+      "start_ms": 29100,
+      "bottom_ms": 29925,
+      "end_ms": 31200,
+      "full_depth": true
+    }
+  ],
+  "untrackable_ranges_ms": [],
+  "annotated_by": "claude-visual",
+  "cue_labels": {
+    "rules": [
+      {
+        "rule_id": "curl.range.partial",
+        "method": "from_rep_labels",
+        "expected_reps": [],
+        "not_expected_reps": [0, 1, 2, 3, 4, 5, 6, 7, 8],
+        "notes": "From the by-eye full_depth rep labels (contact sheets, M4 S1): every labelled rep reached the top and returned to a straight arm, so none warrants 'bring the weight higher'."
+      }
+    ]
+  }
+}

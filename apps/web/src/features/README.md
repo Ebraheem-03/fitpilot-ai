@@ -13,6 +13,7 @@ One folder per product area (blueprint §12). Each feature owns its components, 
 | nutrition        | FR-08               | M4        |
 | coach            | FR-09               | M4        |
 | dashboard        | FR-10, FR-11        | M4–M5     |
+| ops              | FR-13               | M5        |
 
 Rules: no feature imports another feature's internals — share via `src/lib` or a workspace package.
 Camera + pose inference run in a Web Worker (NFR: pose estimation must not block the UI).

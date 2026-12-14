@@ -28,6 +28,7 @@ import {
   SessionEvent,
   SessionEventBatch,
   SessionSummary,
+  SystemHealth,
   TrainingPlan,
   TrainerAssignmentView,
   TrainingPlanResource,
@@ -77,6 +78,8 @@ export const GENERATED: Record<string, unknown> = {
   "join-code.schema.json": z.toJSONSchema(gymAdmin.JoinCodeView),
   "admin-audit-event-page.schema.json": z.toJSONSchema(gymAdmin.AdminAuditEventPage),
   "gym-analytics.schema.json": z.toJSONSchema(gymAdmin.GymAnalytics),
+  // FR-13 (M5 S6): platform-admin system health, aggregates only
+  "system-health.schema.json": z.toJSONSchema(SystemHealth),
   // FR-11 (ADR-0016): gym operations shared by the admin, trainer and escalation endpoints
   "gym-join-request.schema.json": z.toJSONSchema(GymJoinRequest),
   "gym-membership.schema.json": z.toJSONSchema(GymMembershipView),

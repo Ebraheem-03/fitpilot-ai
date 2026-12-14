@@ -26,6 +26,7 @@ values, prompts, plan text or idempotency keys.
 
 import logging
 import math
+import time
 import uuid
 from collections.abc import Mapping
 from dataclasses import dataclass
@@ -55,6 +56,7 @@ from app.services.llm import LLMBusy, LLMClient, LLMUnavailable
 from app.services.plans import fake_planner  # noqa: F401  (registers the fake responder)
 from app.services.plans.generator import PlanDraft, generate_plan
 from app.services.plans.inputs import PlanInputs
+from app.services.plans.prompts import PROMPT_VERSION
 
 logger = logging.getLogger("fitpilot.plans")
 
@@ -166,6 +168,7 @@ def generate_for_member(
     db.commit()  # the claim is now visible; no transaction or connection is held past here
 
     # Phase 2: the provider call, with no database session in use.
+    started = time.perf_counter()
     try:
         draft = generate_plan(inputs, catalogue or load_catalog(), client)
     except (LLMBusy, LLMUnavailable) as e:
@@ -178,6 +181,24 @@ def generate_for_member(
             cause=e.reason,
             provider=client.provider_name,
             model=client.model,
+            prompt_version=PROMPT_VERSION,
+            latency_ms=_ms_since(started),
+        )
+        raise
+    except Exception as e:
+        # FR-13: an unexpected failure is diagnosable too; the exception TYPE only (its message
+        # could echo model output or profile values).
+        _release_claim(db, user_id, idempotency_key, claimed_at)
+        log_event(
+            logger,
+            "plan.generation_failed",
+            logging.ERROR,
+            reason="internal_error",
+            cause=type(e).__name__,
+            provider=client.provider_name,
+            model=client.model,
+            prompt_version=PROMPT_VERSION,
+            latency_ms=_ms_since(started),
         )
         raise
     except BaseException:
@@ -186,6 +207,10 @@ def generate_for_member(
 
     # Phase 3, short transaction: persist the result, supersede the old plan, drop the claim.
     return _persist(db, user_id, idempotency_key, claimed_at, draft)
+
+
+def _ms_since(started: float) -> float:
+    return round((time.perf_counter() - started) * 1000, 1)
 
 
 def _replayed(plan: TrainingPlanRecord) -> Generated:

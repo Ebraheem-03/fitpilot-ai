@@ -1,0 +1,16 @@
+{
+  "format_version": 1,
+  "clip_id": "pexels_7319943_full",
+  "exercise_id": "dumbbell_biceps_curl",
+  "camera_view": "front",
+  "facing": "camera",
+  "supported": false,
+  "conditions": {
+    "lighting": "backlit",
+    "clothing": "loose",
+    "notes": "lateral raise with bent elbows (not a curl)"
+  },
+  "reps": [],
+  "untrackable_ranges_ms": [],
+  "annotated_by": "claude-visual"
+}
