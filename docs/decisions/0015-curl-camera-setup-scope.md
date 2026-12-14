@@ -1,6 +1,6 @@
 # ADR-0015: Biceps curl camera setup: near arm only from the side, and a phone that stays still
 
-- **Status:** accepted (owner decision, 2026-12-14). Curl tracking deferred to M5 (owner decision, 2026-12-14): see [Status / follow-up](#status--follow-up-2026-12-14)
+- **Status:** accepted (owner decision, 2026-12-14). Curl tracking deferred to M5 (owner decision, 2026-12-14): see [Status / follow-up](#status--follow-up-2026-12-14). Full-model retry (M5 S10): see [Amendment 2026-12-14](#amendment-2026-12-14-full-model-retry-m5-s10)
 - **Date:** 2026-12-14
 - **Requirements:** FR-04 (guide the member into a camera position), FR-05 (defined response to missing or unreliable landmarks; tested against annotated examples), principle 3 (unreliable tracking ⇒ say so)
 - **Builds on:** ADR-0012 (fixture capture in CI, labels by eye from contact sheets), the M2 squat practice in `data/evaluation-fixtures/README.md`
@@ -61,3 +61,28 @@ The owner reviewed both questions with the options and trade-offs on 2026-12-14.
 3. **More stock footage**, labelled the same way. Four batches suggest this is the slowest route.
 
 **Preserved work:** branch [`feat/fr-05-curl-analyzer`](https://github.com/Ebraheem-03/fitpilot-ai/tree/feat/fr-05-curl-analyzer) holds the 42 kept clips (lite and full landmarks), their by-eye labels with both rules applied, `gate.json` (same shape as the squat's: ≥ 20 recorded clips, counting P/R ≥ 0.95, refusal ≥ 0.8, cue false-positive rate ≤ 0.05 on ≥ 50 judged reps), and the fixtures README section with credits and the rule-2 exclusion list. It is not merged. M5 continues from it.
+
+## Amendment 2026-12-14: full-model retry (M5 S10)
+
+Route 2 above, tried and measured. The runtime model was **not** changed.
+
+**What was done.** The curl analyzer was written (`packages/exercise-rules/src/exercises/curl.ts`, ruleset v1) and fitted on the 42 kept clips with both models' landmarks. Labels, the rule-1 and rule-2 exclusions and the gate thresholds are unchanged: counting precision and recall ≥ 0.95 on the 18 supported clips (80 labelled reps), refusal ≥ 0.8 on the 24 unsupported clips, cue false-positive rate ≤ 0.05 on ≥ 50 judged reps, 400 ms match tolerance. The one gate field that changed is `runtime_model` in `gate.json`, from `pose_landmarker_lite` to `pose_landmarker_full`: the gate now runs on the full model's landmarks, because that is the only model the analyzer passes with. The lite fixtures are reported next to it, not gated (`test/vision/regression.test.ts`).
+
+| Model (same analyzer, same labels)      | Precision     | Recall                 | Refusal      | False cues (80 judged reps) | Gate    |
+| --------------------------------------- | ------------- | ---------------------- | ------------ | --------------------------- | ------- |
+| `pose_landmarker_full`                  | 0.987 (76/77) | **0.950 (76/80)**      | 22/24 (0.92) | 0                           | passes  |
+| `pose_landmarker_lite` (runtime, today) | 1.000 (71/71) | 0.887 (71/80)          | 21/24 (0.88) | 0                           | fails R |
+| Trackability ceiling (from above)       |               | full 79/80, lite 74/80 |              |                             |         |
+
+Per-clip, full: misses are the first rep of `pexels_33515007`, two reps of `pexels_33515010` (dim, cropped at the waist: the arm never reads straighter than about 142° between reps, so those reps never arm) and the single rep of `pexels_4159059` (the far forearm shows at the top of the curl, the shoulders read wider and the view check calls it three-quarter). The false count is a near-arm curl at the start of `pexels_33515011` that the labels leave out. Leaks: a side-on cable curl (`pexels_4367641`, 1 count) and single-arm curls with the body rotating (`pexels_6293009`, 1 count). Lite: all six reps of `pexels_33515010` (untrackable, as measured before), plus the first rep of `pexels_33515007`, the first of `pexels_41614520` and one of `pexels_6455343`; leaks in `pexels_4367641` (2), `pexels_6293009` (1) and `pexels_6326722` (2).
+
+**No cue rule in ruleset v1.** The labels' `curl.range.partial` ("bring the weight higher") has no room: on full-range side-view reps judged by eye, the full model reads the top at up to 106° (lite up to 103°, `pexels_33515011`), and counting needs a 110° limit to count those reps at all. No partial rep exists to calibrate a threshold in that window. The "0 false cues" in the table is therefore met trivially. A rule also has to be in the contract's `CUE_RULES`, which needs the catalogue to list the curl as camera-tracked, and the product doesn't claim that yet. A partial-range rule waits for recorded partial reps (ruleset v2).
+
+**How strong the pass is: weak.** Recall sits exactly on the bar: one more missed rep fails it. The thresholds were chosen on these same 42 clips, and there is no held-out set. In a one-at-a-time sweep (13 thresholds, one step each way), 8 of 26 changes fail the gate on full-model recall (0.875–0.938), and `straightElbowAngle` 150 fails too (0.912). Lite fails at every setting tried (best recall 0.90). So the full model lifts the ceiling enough to pass as defined, but the evidence that the analyzer generalises is thin.
+
+**Decision.**
+
+1. **Curl live tracking needs the full model.** With the lite runtime model the gate can't be met (ceiling 0.925, measured 0.887).
+2. **The runtime model stays lite (ADR-0010 §3) and the curl stays a 3D demo with manual sets.** ADR-0010 kept lite because the phone is unmeasured. Curl tracking waits for the owner's phone benchmark of the full model (`make bench-phone`, full model in the worker). If the mid-range phone runs the full model at a usable rate (ADR-0010 treats 15 fps in the worker as the point where cheaper levers are needed), the owner decides whether to switch, for the curl only or for every exercise; that switch is an ADR-0010 change.
+3. **Before enabling, check on held-out footage.** Because the pass has no margin and is in-sample, the owner recordings of route 1 (phone on a stand, front and side, about 10 reps per clip) should be run through the unchanged analyzer and gate first. If recall drops below 0.95 there, curl tracking stays deferred.
+4. **Kept, wired for a small switch later.** The analyzer and its gate are in the repo; the full-model gate runs in CI with the vision regression. Enabling curl tracking later: switch the model (ADR-0010 change), register `CurlAnalyzer` in `apps/web/src/features/live-coaching/analyzers.ts`, mark the curl tracked in the catalogue (front and side views, landmarks, `ruleset_version` 1), placement copy, a mannequin feed and a `live-curl.spec.ts` (the steps are listed in that file's comment). Until then a test pins that the curl isn't tracked: not in the catalogue, not in `CUE_RULES`, not in the web registry.

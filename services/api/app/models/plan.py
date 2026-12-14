@@ -49,6 +49,8 @@ class PlanSource(StrEnum):
     member_modification = "member_modification"
     adjustment_rule = "adjustment_rule"
     assistant = "assistant"
+    # the member's assigned trainer (ADR-0016 §4): applied at once, with a reason and an audit row
+    trainer = "trainer"
 
 
 class Weekday(StrEnum):

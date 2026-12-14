@@ -1,0 +1,15 @@
+{
+  "format_version": 1,
+  "clip_id": "pexels_6293009",
+  "exercise_id": "dumbbell_biceps_curl",
+  "camera_view": "three_quarter",
+  "supported": false,
+  "conditions": {
+    "lighting": "normal",
+    "clothing": "loose",
+    "notes": "single-arm curls, body turned 30-45 deg and rotating; side vs three-quarter unclear"
+  },
+  "reps": [],
+  "untrackable_ranges_ms": [],
+  "annotated_by": "claude-visual"
+}

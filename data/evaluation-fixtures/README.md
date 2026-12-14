@@ -259,9 +259,111 @@ git checkout origin/fixtures/push_up-<run_id> -- data/evaluation-fixtures/vision
 - Missing: a phone on the floor in an ordinary room, shallow or sagging reps, and a "walks out of frame mid-set" clip on a supported view.
 - No held-out set: ruleset v1 was calibrated on these clips. Check new recordings against it before trusting it as general.
 
-### Biceps curl (M4 S1, deferred to M5)
+### Pexels biceps curl clips (M4 S1)
 
-Live curl tracking is deferred to M5 (owner decision, 2026-12-14): with the runtime lite model, at most 74 of the 80 labelled reps can be tracked (recall ceiling 0.925 against the 0.95 gate). The curl fixtures (42 Pexels clips, lite and full), their by-eye labels, `gate.json` and the credit table are kept on the unmerged branch [`feat/fr-05-curl-analyzer`](https://github.com/Ebraheem-03/fitpilot-ai/tree/feat/fr-05-curl-analyzer). The camera-setup rules they follow, and the routes for M5, are in [ADR-0015](../../docs/decisions/0015-curl-camera-setup-scope.md).
+Captured in CI by the **Vision capture** workflow in runs 49176062480 (21 clips), 49183081529 (21 clips chosen from preview frames: standing, static camera, shoulders, elbows and hands in frame) 49190422724 (18 clips: refusal cases a member could produce, and side-on standing curls) and 49194481570 (12 clips chosen from preview frames as well-lit, static standing curls; most turned out to be other exercises or moving cameras), with both models (`pexels_<id>` = lite, `pexels_<id>_full` = full). Only landmark numbers and labels are committed. The videos and contact sheets stayed on the throwaway branches.
+
+**How the labels were made.** Claude labelled every clip by eye from the 150 ms contact sheets (`annotated_by: "claude-visual"`), before any landmark file was opened or analyzer code written. The rules:
+
+- A rep is the elbow going from a near-straight arm up to the top and back to a near-straight arm. It is labelled when its top and its return are both visible, even if the lift began before the clip. A lowering that stops around forearm-horizontal and curls again isn't a completed rep.
+- The schema's `bottom_ms` holds the **top** of the curl (maximum elbow flexion). `full_depth: true` means full range: the top was reached and the arm came back straight.
+- Both arms together count as one rep. With alternating arms, each arm's curl is a rep.
+- Unsupported (`supported: false`): another exercise (barbell, EZ bar, cable, band, preacher, seated machine or concentration curl; raises; presses), a working arm or the shoulders out of frame, a three-quarter view, or unsure.
+- A hand cut by the image edge at the bottom of a rep makes that span untrackable (`pexels_33515011`), or the clip unsupported when it happens throughout.
+- A supported view where no curl happens (standing with the dumbbells, putting gloves on) is `supported: true` with no reps, so any count there is a false positive.
+
+**Camera setup rules, [ADR-0015](../../docs/decisions/0015-curl-camera-setup-scope.md), owner decision 2026-12-14.** Applied to the labels as rules, after the by-eye labels were made:
+
+1. **Side view counts the near arm only.** In a `side` clip a far-arm rep isn't trackable (the model reports the far elbow at a visibility of about 0.2–0.4), so it isn't a labelled rep. Its span goes into `untrackable_ranges_ms`, so counting or cueing it fails the gate. Front view counts both arms. Applied to `pexels_6980128`, `pexels_33515007` and `pexels_41614520`: their far-arm reps are untrackable spans.
+2. **The app assumes a phone that stays still.** Unsupported clips whose label-time notes describe a moving camera are excluded from the gate set, decided mechanically from those notes, however slight the motion. Their fixture files aren't committed. The third and fourth batches were labelled under both rules from the start. Rule 2 covers the refusal set only: supported clips with slight camera motion (`pexels_6547797`, `pexels_7187456`, `pexels_6389563`, `pexels_6980128`, `pexels_4259076`, `pexels_33515007`, `pexels_33515010`, `pexels_33515011`) stay in the counting set.
+
+Excluded by rule 2:
+
+| Clip              | Creator                 | Camera motion in the label-time notes                                         |
+| ----------------- | ----------------------- | ----------------------------------------------------------------------------- |
+| `pexels_7187424`  | RDNE Stock project      | handheld camera moving; torso close-up, hands leave the frame                 |
+| `pexels_6455077`  | Julia Larson            | camera orbits from side to three-quarter and back                             |
+| `pexels_6547801`  | Andres Ayrton           | camera pans; three-quarter, waist-up crop                                     |
+| `pexels_4367577`  | Pavel Danilyuk          | camera orbits; barbell curl, upper-body crop                                  |
+| `pexels_5837657`  | RDNE Stock project      | moving camera; torso and arm close-up                                         |
+| `pexels_6980346`  | Monstera Production     | camera tilts up from the arms to the face                                     |
+| `pexels_15528204` | Markofit Production     | handheld camera orbits; waist-up crop                                         |
+| `pexels_35075300` | Instituto Alpha Fitness | handheld camera keeps orbiting and changing distance                          |
+| `pexels_34957899` | Instituto Alpha Fitness | handheld camera orbits and comes closer                                       |
+| `pexels_35181463` | Instituto Alpha Fitness | handheld camera moves around and in and out                                   |
+| `pexels_37281095` | Dishant Babariya        | camera pulls back slightly near the end; EZ-bar curl, torso crop              |
+| `pexels_4259068`  | Michelangelo Buonarroti | slow camera drift; turned about 60° from the camera                           |
+| `pexels_16368952` | Instituto Alpha Fitness | high camera keeps drifting from side to three-quarter                         |
+| `pexels_10483844` | Ron Lach                | edited sequence: tracking wide shot, rows, close-ups                          |
+| `pexels_8893526`  | Jill Burrow             | camera pans; no curl                                                          |
+| `pexels_6293130`  | cottonbro studio        | camera pushes in to a close-up; hands leave the frame                         |
+| `pexels_6293121`  | cottonbro studio        | camera pushes in from the whole body to a close-up; seated concentration curl |
+| `pexels_10077831` | Markofit Production     | camera travels past machines and around the bench; seated incline curl        |
+| `pexels_6892965`  | Kampus Production       | camera tracks past foreground pillars; lateral raise                          |
+| `pexels_7699782`  | Mikhail Nilov           | camera tilts up at the start; seated, close crop                              |
+| `pexels_4920823`  | Antoni Shkraba          | handheld camera; seated single-arm curl                                       |
+| `pexels_5319426`  | Tima Miroshnichenko     | handheld camera; seated curls, torso close-up                                 |
+| `pexels_41614517` | JULLIAN PRODUCTION      | camera moves to a wider shot and a new angle; hand leaves the bottom edge     |
+| `pexels_41614781` | JULLIAN PRODUCTION      | camera pans and pulls back; hand leaves the bottom edge                       |
+| `pexels_6293011`  | cottonbro studio        | handheld close-ups moving around him                                          |
+| `pexels_6496173`  | Gustavo Fring           | slow camera drift; chest-up crop                                              |
+| `pexels_6892963`  | Kampus Production       | camera pans slowly; two people                                                |
+| `pexels_6893317`  | Kampus Production       | camera drifts slowly; hold/press pose                                         |
+| `pexels_35585647` | khezez                  | خزاز                                                                          | handheld camera pushes in and moves |
+| `pexels_8026866`  | MART PRODUCTION         | edited sequence with a drifting camera; close-ups                             |
+
+**Cue labels.** `curl.range.partial` is `from_rep_labels`: derived from the by-eye `full_depth` field, so every labelled rep is `not_expected`. All labelled reps are full range, so the set has **no positive example**, and the rule stays uncalibrated. Clips without reps carry a `not_judged` entry, so a stray cue there is scored as wrong.
+
+Kept clips (credit):
+
+| Fixture           | Pexels video                                                                                  | Creator                 | View                        | Labelled reps |
+| ----------------- | --------------------------------------------------------------------------------------------- | ----------------------- | --------------------------- | ------------- |
+| `pexels_4108254`  | [4108254](https://www.pexels.com/video/a-man-doing-exercise-for-biceps-4108254/)              | Cliff Booth             | front (unsupported)         | 0             |
+| `pexels_4159059`  | [4159059](https://www.pexels.com/video/a-man-doing-dumbbell-curls-4159059/)                   | Michelangelo Buonarroti | side                        | 1             |
+| `pexels_4159061`  | [4159061](https://www.pexels.com/video/man-fitness-exercise-awareness-4159061/)               | Michelangelo Buonarroti | front                       | 2             |
+| `pexels_4159116`  | [4159116](https://www.pexels.com/video/a-man-doing-dumbbell-curls-4159116/)                   | Michelangelo Buonarroti | three_quarter (unsupported) | 0             |
+| `pexels_4259076`  | [4259076](https://www.pexels.com/video/man-holding-dumbells-4259076/)                         | Michelangelo Buonarroti | front                       | 0             |
+| `pexels_4367638`  | [4367638](https://www.pexels.com/video/a-man-doing-cable-biceps-curls-4367638/)               | Pavel Danilyuk          | side (unsupported)          | 0             |
+| `pexels_4367641`  | [4367641](https://www.pexels.com/video/a-man-doing-cable-biceps-curls-4367641/)               | Pavel Danilyuk          | side (unsupported)          | 0             |
+| `pexels_4393138`  | [4393138](https://www.pexels.com/video/a-man-exercising-using-dumbbells-4393138/)             | kaboompics              | front                       | 4             |
+| `pexels_5319094`  | [5319094](https://www.pexels.com/video/a-man-working-out-using-dumbbell-5319094/)             | Tima Miroshnichenko     | front                       | 9             |
+| `pexels_5319430`  | [5319430](https://www.pexels.com/video/a-man-working-out-using-dumbbell-5319430/)             | Tima Miroshnichenko     | side (unsupported)          | 0             |
+| `pexels_5837705`  | [5837705](https://www.pexels.com/video/man-lifting-weights-5837705/)                          | RDNE Stock project      | front (unsupported)         | 0             |
+| `pexels_6286162`  | [6286162](https://www.pexels.com/video/woman-doing-bicep-curls-6286162/)                      | Gustavo Fring           | three_quarter (unsupported) | 0             |
+| `pexels_6293009`  | [6293009](https://www.pexels.com/video/elderly-man-exercising-biceps-6293009/)                | cottonbro studio        | three_quarter (unsupported) | 0             |
+| `pexels_6326722`  | [6326722](https://www.pexels.com/video/man-lifting-a-dumbbells-6326722/)                      | Pavel Danilyuk          | side (unsupported)          | 0             |
+| `pexels_6388424`  | [6388424](https://www.pexels.com/video/a-woman-lifting-weights-6388424/)                      | Tima Miroshnichenko     | front                       | 5             |
+| `pexels_6389045`  | [6389045](https://www.pexels.com/video/woman-doing-alternating-bicep-curls-6389045/)          | Tima Miroshnichenko     | front (unsupported)         | 0             |
+| `pexels_6389563`  | [6389563](https://www.pexels.com/video/a-woman-working-out-using-barbells-6389563/)           | Tima Miroshnichenko     | front                       | 9             |
+| `pexels_6455343`  | [6455343](https://www.pexels.com/video/a-man-using-dumbbells-6455343/)                        | Julia Larson            | front                       | 4             |
+| `pexels_6496176`  | [6496176](https://www.pexels.com/video/man-holding-dumbbells-6496176/)                        | Gustavo Fring           | front (unsupported)         | 0             |
+| `pexels_6547797`  | [6547797](https://www.pexels.com/video/man-lifting-dumbbells-in-front-of-the-mirror-6547797/) | Andres Ayrton           | front                       | 4             |
+| `pexels_6547799`  | [6547799](https://www.pexels.com/video/man-training-in-gym-6547799/)                          | Andres Ayrton           | front (unsupported)         | 0             |
+| `pexels_6548005`  | [6548005](https://www.pexels.com/video/woman-lifting-dumbbell-while-sitting-6548005/)         | Andres Ayrton           | front (unsupported)         | 0             |
+| `pexels_6815482`  | [6815482](https://www.pexels.com/video/senior-people-doing-exercise-6815482/)                 | Yan Krukau              | front (unsupported)         | 0             |
+| `pexels_6815562`  | [6815562](https://www.pexels.com/video/an-old-man-using-dumbbells-6815562/)                   | Yan Krukau              | three_quarter (unsupported) | 0             |
+| `pexels_6893302`  | [6893302](https://www.pexels.com/video/an-elderly-man-doing-a-dumbbell-exercise-6893302/)     | Kampus Production       | front                       | 2             |
+| `pexels_6980128`  | [6980128](https://www.pexels.com/video/man-lifting-barbells-6980128/)                         | Monstera Production     | side                        | 4             |
+| `pexels_6980330`  | [6980330](https://www.pexels.com/video/a-man-wearing-his-gloves-in-the-gym-6980330/)          | Monstera Production     | side                        | 0             |
+| `pexels_7187436`  | [7187436](https://www.pexels.com/video/a-man-lifting-dumbbells-7187436/)                      | RDNE Stock project      | front (unsupported)         | 0             |
+| `pexels_7187456`  | [7187456](https://www.pexels.com/video/a-man-lifting-dumbbells-7187456/)                      | RDNE Stock project      | front                       | 4             |
+| `pexels_7319943`  | [7319943](https://www.pexels.com/video/elderly-man-lifting-dumbbells-7319943/)                | Alena Darmel            | front (unsupported)         | 0             |
+| `pexels_7801965`  | [7801965](https://www.pexels.com/video/woman-working-out-7801965/)                            | Pavel Danilyuk          | side (unsupported)          | 0             |
+| `pexels_7875577`  | [7875577](https://www.pexels.com/video/woman-lifting-weights-7875577/)                        | Ojyrai Films            | side (unsupported)          | 0             |
+| `pexels_8401288`  | [8401288](https://www.pexels.com/video/man-exercising-outdoors-8401288/)                      | RDNE Stock project      | front                       | 4             |
+| `pexels_8836764`  | [8836764](https://www.pexels.com/video/woman-doing-workout-8836764/)                          | MART PRODUCTION         | front (unsupported)         | 0             |
+| `pexels_9058235`  | [9058235](https://www.pexels.com/video/an-elderly-man-exercising-9058235/)                    | SHVETS production       | front (unsupported)         | 0             |
+| `pexels_32239227` | [32239227](https://www.pexels.com/video/woman-lifting-weights-in-modern-gym-32239227/)        | Igor Vieira             | three_quarter (unsupported) | 0             |
+| `pexels_33515007` | [33515007](https://www.pexels.com/video/intense-dumbbell-workout-in-indoor-gym-33515007/)     | JULLIAN PRODUCTION      | side                        | 4             |
+| `pexels_33515010` | [33515010](https://www.pexels.com/video/intense-dumbbell-workout-in-dimly-lit-gym-33515010/)  | JULLIAN PRODUCTION      | side                        | 6             |
+| `pexels_33515011` | [33515011](https://www.pexels.com/video/focused-workout-session-with-dumbbells-33515011/)     | JULLIAN PRODUCTION      | side                        | 4             |
+| `pexels_36519964` | [36519964](https://www.pexels.com/video/young-man-performing-bicep-curl-in-gym-36519964/)     | NoomaN YolchU           | three_quarter (unsupported) | 0             |
+| `pexels_41237531` | [41237531](https://www.pexels.com/video/female-gym-workout-with-curling-weights-41237531/)    | Oksana Kyzyma           | three_quarter (unsupported) | 0             |
+| `pexels_41614520` | [41614520](https://www.pexels.com/video/intense-dumbbell-workout-in-home-gym-41614520/)       | JULLIAN PRODUCTION      | side                        | 14            |
+
+**Coverage and gaps:** front and side views; home, gym, outdoor and industrial settings; dim and backlit light; an older adult; alternating, together and hammer-grip curls with holds at the top. Side views are few distinct people (two men make up four of the seven side clips), and there are few women overall. The third batch's refusal cases cover seated concentration curls, a front raise, an overhead press, a row and a cable curl. There is no held-out set yet.
+
+**Analyzer and gate (M5 S10, [ADR-0015 amendment](../../docs/decisions/0015-curl-camera-setup-scope.md#amendment-2026-12-14-full-model-retry-m5-s10)).** `gate.json` gates the **full** model's landmarks (`runtime_model: pose_landmarker_full`); thresholds unchanged. Curl ruleset v1 on the full model: counting P 0.987 (76/77), R 0.950 (76/80), refusal 22/24, no cue rule. On lite (report only): P 1.000, R 0.887 (71/80), refusal 21/24. The pass has no margin and was fitted on these clips; live curl tracking stays off until the owner's full-model phone benchmark and a held-out check on recorded clips.
 
 ## ai/
 

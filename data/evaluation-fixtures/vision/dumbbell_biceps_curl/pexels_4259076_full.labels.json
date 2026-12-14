@@ -1,0 +1,27 @@
+{
+  "format_version": 1,
+  "clip_id": "pexels_4259076_full",
+  "exercise_id": "dumbbell_biceps_curl",
+  "camera_view": "front",
+  "facing": "camera",
+  "supported": true,
+  "conditions": {
+    "lighting": "normal",
+    "clothing": "fitted",
+    "notes": "Pexels 4259076: stands holding dumbbells, no curl; any count is wrong"
+  },
+  "reps": [],
+  "untrackable_ranges_ms": [],
+  "annotated_by": "claude-visual",
+  "cue_labels": {
+    "rules": [
+      {
+        "rule_id": "curl.range.partial",
+        "method": "not_judged",
+        "expected_reps": [],
+        "not_expected_reps": [],
+        "notes": "No curl in this clip: any curl.range.partial cue here is a stray and scored as wrong."
+      }
+    ]
+  }
+}

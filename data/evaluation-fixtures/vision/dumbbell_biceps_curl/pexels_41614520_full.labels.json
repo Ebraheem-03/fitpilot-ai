@@ -1,0 +1,119 @@
+{
+  "format_version": 1,
+  "clip_id": "pexels_41614520_full",
+  "exercise_id": "dumbbell_biceps_curl",
+  "camera_view": "side",
+  "facing": "left",
+  "supported": true,
+  "conditions": {
+    "lighting": "backlit",
+    "clothing": "fitted",
+    "notes": "Pexels 41614520: mid-thigh up, together to 11 s then alternating. ADR-0015 rule 1 (2026-12-14): far-arm reps not trackable, spans untrackable"
+  },
+  "reps": [
+    {
+      "start_ms": 0,
+      "bottom_ms": 300,
+      "end_ms": 1050,
+      "full_depth": true
+    },
+    {
+      "start_ms": 1200,
+      "bottom_ms": 1725,
+      "end_ms": 2400,
+      "full_depth": true
+    },
+    {
+      "start_ms": 2700,
+      "bottom_ms": 3225,
+      "end_ms": 3900,
+      "full_depth": true
+    },
+    {
+      "start_ms": 4350,
+      "bottom_ms": 4725,
+      "end_ms": 5250,
+      "full_depth": true
+    },
+    {
+      "start_ms": 5700,
+      "bottom_ms": 6150,
+      "end_ms": 6900,
+      "full_depth": true
+    },
+    {
+      "start_ms": 7350,
+      "bottom_ms": 7725,
+      "end_ms": 8250,
+      "full_depth": true
+    },
+    {
+      "start_ms": 8700,
+      "bottom_ms": 9150,
+      "end_ms": 9900,
+      "full_depth": true
+    },
+    {
+      "start_ms": 10350,
+      "bottom_ms": 10725,
+      "end_ms": 11250,
+      "full_depth": true
+    },
+    {
+      "start_ms": 13500,
+      "bottom_ms": 14025,
+      "end_ms": 14700,
+      "full_depth": true
+    },
+    {
+      "start_ms": 16500,
+      "bottom_ms": 17025,
+      "end_ms": 17700,
+      "full_depth": true
+    },
+    {
+      "start_ms": 19500,
+      "bottom_ms": 20025,
+      "end_ms": 20700,
+      "full_depth": true
+    },
+    {
+      "start_ms": 22500,
+      "bottom_ms": 23025,
+      "end_ms": 23700,
+      "full_depth": true
+    },
+    {
+      "start_ms": 25650,
+      "bottom_ms": 26175,
+      "end_ms": 26850,
+      "full_depth": true
+    },
+    {
+      "start_ms": 28650,
+      "bottom_ms": 29175,
+      "end_ms": 29850,
+      "full_depth": true
+    }
+  ],
+  "untrackable_ranges_ms": [
+    [12150, 13050],
+    [15150, 16050],
+    [18150, 19050],
+    [21150, 22050],
+    [24300, 25050],
+    [27300, 28050]
+  ],
+  "annotated_by": "claude-visual",
+  "cue_labels": {
+    "rules": [
+      {
+        "rule_id": "curl.range.partial",
+        "method": "from_rep_labels",
+        "expected_reps": [],
+        "not_expected_reps": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13],
+        "notes": "From the by-eye full_depth rep labels (contact sheets, M4 S1): every labelled rep reached the top and returned to a straight arm, so none warrants 'bring the weight higher'."
+      }
+    ]
+  }
+}

@@ -8,3 +8,4 @@ export * from "./nutrition";
 export * from "./coach";
 export * from "./progress";
 export * from "./system-health";
+export * from "./gym";

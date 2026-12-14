@@ -1,0 +1,15 @@
+{
+  "format_version": 1,
+  "clip_id": "pexels_36519964",
+  "exercise_id": "dumbbell_biceps_curl",
+  "camera_view": "three_quarter",
+  "supported": false,
+  "conditions": {
+    "lighting": "normal",
+    "clothing": "fitted",
+    "notes": "preacher-bench barbell curl"
+  },
+  "reps": [],
+  "untrackable_ranges_ms": [],
+  "annotated_by": "claude-visual"
+}
