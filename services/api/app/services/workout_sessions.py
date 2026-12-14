@@ -24,7 +24,13 @@ from app.models import (
     WorkoutSession,
 )
 from app.repositories import workout_sessions as repo
-from app.schemas.session import SessionEvent, SessionEventBatch, SessionSummary
+from app.schemas.session import (
+    RepCompletedEvent,
+    SessionEvent,
+    SessionEventBatch,
+    SessionSummary,
+    TrackingDegradedEvent,
+)
 from app.schemas.workout_session import (
     CompleteSession,
     EventIngestResult,
@@ -383,6 +389,7 @@ def complete(
         ),
     )
     db.commit()
+    _log_tracking_failure(session_id, events)
     log_event(
         logger,
         "session.completed",
@@ -394,3 +401,23 @@ def complete(
         duration_ms=round((time.perf_counter() - started) * 1000, 2),
     )
     return SessionSummary.model_validate(stored)
+
+
+def _log_tracking_failure(session_id: uuid.UUID, events: list[SessionEvent]) -> None:
+    """FR-13 acceptance: a pose-tracking failure is a diagnosable event. One per completed session
+    with any span of unreliable tracking: catalogue exercise ids, reason codes, span count and
+    duration, and how many reps the camera still counted. Never measurement values or notes."""
+    spans = [e for e in events if isinstance(e, TrackingDegradedEvent)]
+    if not spans:
+        return
+    log_event(
+        logger,
+        "session.tracking_unreliable",
+        logging.WARNING,
+        session_id=str(session_id),
+        spans=len(spans),
+        degraded_ms=sum(e.duration_ms for e in spans),
+        reasons=dict(sorted(Counter(e.reason for e in spans).items())),
+        exercise_ids=sorted({e.exercise_id for e in spans}),
+        counted_reps=sum(1 for e in events if isinstance(e, RepCompletedEvent)),
+    )
