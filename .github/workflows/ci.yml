@@ -60,6 +60,87 @@ jobs:
       - run: uv run mypy app
       - run: uv run pytest
 
+  # M5 S0 (NFR-Portability, FR-13; ADR-0005): the API as the production container. Builds the image
+  # from the repo root, boots it against an empty Postgres (readiness must say "not at head"),
+  # migrates with the image's own alembic, then requires /health/ready and the catalogue to answer.
+  container-smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      db:
+        image: pgvector/pgvector:pg17
+        env:
+          POSTGRES_USER: fitpilot
+          POSTGRES_PASSWORD: fitpilot
+          POSTGRES_DB: fitpilot
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U fitpilot"
+          --health-interval 5s
+          --health-retries 10
+    env:
+      IMAGE: fitpilot-api:ci
+      DATABASE_URL: postgresql+psycopg://fitpilot:fitpilot@localhost:5432/fitpilot
+      # Not 8000: proves the image honours $PORT (Render sets it).
+      API_PORT: "8080"
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - name: Build the image from the repo root
+        run: docker build -f services/api/Dockerfile -t "$IMAGE" .
+      - name: Image runs as a non-root user
+        run: |
+          uid=$(docker run --rm "$IMAGE" id -u)
+          echo "uid=$uid"
+          test "$uid" != "0"
+      # Production settings with no LLM key: the Groq provider stays unconfigured and the budget is
+      # 0, so nothing calls out. SUPABASE_URL is a placeholder nobody listens on (no token is sent).
+      - name: Start the API container
+        run: |
+          docker run -d --name api --network host \
+            -e PORT="$API_PORT" \
+            -e DATABASE_URL="$DATABASE_URL" \
+            -e FITPILOT_ENV=production \
+            -e LLM_PROVIDER=groq \
+            -e LLM_MONTHLY_BUDGET_USD=0 \
+            -e CORS_ORIGINS=http://localhost:3000 \
+            -e SUPABASE_URL=http://127.0.0.1:54321 \
+            "$IMAGE"
+      - name: Liveness answers
+        run: |
+          for i in $(seq 1 30); do
+            if curl -fsS "http://127.0.0.1:$API_PORT/health"; then echo; exit 0; fi
+            sleep 2
+          done
+          echo "::error::/health did not answer within 60 s"; exit 1
+      - name: Not ready before migrations
+        run: |
+          code=$(curl -s -o body.json -w '%{http_code}' "http://127.0.0.1:$API_PORT/health/ready")
+          cat body.json; echo
+          test "$code" = "503"
+          grep -q '"migrations_not_at_head"' body.json
+      - name: Migrate with the image's alembic
+        run: docker run --rm --network host -e DATABASE_URL="$DATABASE_URL" "$IMAGE" alembic upgrade head
+      - name: Ready after migrations
+        run: |
+          for i in $(seq 1 30); do
+            code=$(curl -s -o body.json -w '%{http_code}' "http://127.0.0.1:$API_PORT/health/ready" || true)
+            if [ "$code" = "200" ]; then cat body.json; echo; grep -q '"migrations":"head"' body.json; exit 0; fi
+            sleep 2
+          done
+          echo "::error::/health/ready not 200 within 60 s (last: $code)"; cat body.json; exit 1
+      - name: Catalogue loads from the image's data
+        run: |
+          curl -fsS "http://127.0.0.1:$API_PORT/api/v1/exercises" -o exercises.json
+          served=$(python3 -c 'import json; print(len(json.load(open("exercises.json"))))')
+          expected=$(ls data/exercise-catalog/*.json | wc -l)
+          echo "served=$served expected=$expected"
+          test "$served" = "$expected"
+          curl -fsS "http://127.0.0.1:$API_PORT/api/v1/exercises/bodyweight_squat" > /dev/null
+      - name: Container logs
+        if: failure()
+        run: docker logs api || true
+
   e2e:
     needs: web-and-packages
     runs-on: ubuntu-latest
