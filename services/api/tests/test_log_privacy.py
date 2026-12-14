@@ -121,3 +121,16 @@ def test_flush_logs_what_is_pending_once(caplog: pytest.LogCaptureFixture) -> No
 
 def test_the_process_wide_counters_are_exposed() -> None:
     assert isinstance(app_logging.privacy_counters, PrivacyCounters)
+
+
+def test_last_window_exposes_only_a_finished_window() -> None:
+    """System health (FR-13) may show what `privacy.counts` already logged, not the live window."""
+    clock = Clock()
+    counters = PrivacyCounters(window_s=3600, clock=clock)
+    counters.increment("coach.not_answered")
+    assert counters.last_window() == {}  # still live
+    clock.now += 3601
+    counters.increment("nutrition.referred")
+    assert counters.last_window() == {"coach.not_answered": 1}
+    counters.flush()
+    assert counters.last_window() == {"nutrition.referred": 1}

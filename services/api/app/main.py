@@ -6,6 +6,7 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI, Request, Response
 from fastapi.middleware.cors import CORSMiddleware
 
+from app import __version__
 from app.api.health import router as readiness_router
 from app.api.v1.router import api_router
 from app.core.config import get_settings
@@ -19,6 +20,7 @@ from app.core.logging import (
     route_template,
     start_request,
 )
+from app.core.metrics import metrics
 from app.services import readiness
 
 logger = logging.getLogger("fitpilot.http")
@@ -34,7 +36,7 @@ async def lifespan(_: FastAPI) -> AsyncIterator[None]:
 def create_app() -> FastAPI:
     settings = get_settings()
     configure_logging()
-    app = FastAPI(title="FitPilot AI API", version="0.1.0", lifespan=lifespan)
+    app = FastAPI(title="FitPilot AI API", version=__version__, lifespan=lifespan)
     app.add_middleware(
         CORSMiddleware,
         allow_origins=settings.cors_origin_list,
@@ -57,19 +59,22 @@ def create_app() -> FastAPI:
             response.headers["X-Request-ID"] = current_request_id() or ""
             return response
         finally:
+            # Unmatched paths are attacker/bug controlled and may carry PII: never log them.
+            route = (
+                route_template(request.url.path, request.path_params)
+                if request.scope.get("route") is not None
+                else "unmatched"
+            )
+            duration_ms = round((time.perf_counter() - start) * 1000, 2)
             log_event(
                 logger,
                 "http.request",
                 method=request.method,
-                # Unmatched paths are attacker/bug controlled and may carry PII: never log them.
-                route=(
-                    route_template(request.url.path, request.path_params)
-                    if request.scope.get("route") is not None
-                    else "unmatched"
-                ),
+                route=route,
                 status=status,
-                duration_ms=round((time.perf_counter() - start) * 1000, 2),
+                duration_ms=duration_ms,
             )
+            metrics.record_http(request.method, route, status, duration_ms)  # FR-13, no ids
             end_request(ctx_token)
 
     @app.get("/health", tags=["ops"])
