@@ -153,9 +153,18 @@ describe("CaptureTool (M2 S2)", () => {
     const labels = ClipLabels.parse(window.__capture?.labels);
     expect(labels.exercise_id).toBe("push_up");
     expect(labels.reps).toHaveLength(1);
-    // no push-up rules are declared yet, so there is nothing to judge and no cue block
-    expect(labels.cue_labels).toBeUndefined();
-    expect(screen.queryByLabelText(/^Rep 1 cue /)).toBeNull();
+    // only the push-up's own declared rules (M4 S2) get a control, defaulting to "not judged"
+    expect(labels.cue_labels?.rules.map((r) => [r.rule_id, r.method])).toEqual([
+      ["push_up.depth.shallow", "not_judged"],
+      ["push_up.hips.sag", "not_judged"],
+    ]);
+    expect(screen.queryByLabelText("Rep 1 cue squat.depth.shallow")).toBeNull();
+    judge(1, "push_up.hips.sag", "not_expected");
+    expect(
+      ClipLabels.parse(window.__capture?.labels).cue_labels?.rules.find(
+        (r) => r.rule_id === "push_up.hips.sag",
+      ),
+    ).toMatchObject({ method: "by_eye", expected_reps: [], not_expected_reps: [0] });
     // the generated mannequin only performs the squat
     const source = screen.getByLabelText("Source") as HTMLSelectElement;
     expect(source.querySelector<HTMLOptionElement>('option[value="mannequin"]')?.disabled).toBe(
