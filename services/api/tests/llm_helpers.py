@@ -18,6 +18,7 @@ def fake_client(
     model: str = "openai/gpt-oss-120b",
     monthly_budget_usd: float = 0.0,
     daily_token_budget: int = 0,
+    member_daily_token_share: int = 0,
     max_retry_wait_s: float = 10.0,
     **fake_kwargs: Any,
 ) -> tuple[LLMClient, FakeProvider, Sleeps]:
@@ -27,7 +28,9 @@ def fake_client(
         provider or fake,
         model=model,
         budget=BudgetGuard(
-            monthly_budget_usd=monthly_budget_usd, daily_token_budget=daily_token_budget
+            monthly_budget_usd=monthly_budget_usd,
+            daily_token_budget=daily_token_budget,
+            member_daily_token_share=member_daily_token_share,
         ),
         max_retry_wait_s=max_retry_wait_s,
         sleep=sleeps,

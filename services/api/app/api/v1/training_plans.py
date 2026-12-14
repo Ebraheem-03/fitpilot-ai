@@ -16,6 +16,7 @@ from typing import Annotated, Any
 from fastapi import APIRouter, Depends, Header, HTTPException, Query, Response, status
 
 from app.api.deps import CurrentUser, DbSession
+from app.api.limits import limited_route
 from app.core.config import Settings, get_settings
 from app.models import PlanSource
 from app.schemas.plan import PlanModificationRequest, TrainingPlanOut
@@ -24,7 +25,11 @@ from app.services.llm import LLMBusy, LLMClient, LLMUnavailable, get_llm_client
 from app.services.plans import modification
 from app.services.plans import service as plans
 
-router = APIRouter()
+# The largest valid request is 8 edits with a 200-character progression and reason each, which is
+# about 12 KB with every character written as a six-byte unicode escape. Anything larger is
+# refused before parsing.
+MAX_BODY_BYTES = 16 * 1024
+router = APIRouter(route_class=limited_route(MAX_BODY_BYTES))
 
 LLM = Annotated[LLMClient, Depends(get_llm_client)]
 # Required: plan generation is the expensive, retried-by-clients call (blueprint §7).
