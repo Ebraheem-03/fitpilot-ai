@@ -1,6 +1,6 @@
 # ADR-0005: Hosting — Vercel (web), container host (API), Supabase (data), GitHub Actions (CI)
 
-- **Status:** proposed (confirm before M5)
+- **Status:** accepted (2026-12-14, M5 kickoff; API host chosen: Render free web service)
 - **Date:** 2026-10-27
 - **Requirements:** NFR-Portability, NFR-Availability, FR-13
 
@@ -18,3 +18,19 @@
 ## Consequences
 
 Free API hosts sleep when idle → first request is slow; acceptable for a portfolio demo, documented in the runbook. Re-evaluate before any pilot.
+
+## Decision (2026-12-14)
+
+The API host is **Render, free web service, Docker** (`render.yaml` Blueprint at the repo root). Checked on 2026-12-14 against the hosts' own pages:
+
+| Host    | Free terms for a new account                                                  | Verdict                                        |
+| ------- | ----------------------------------------------------------------------------- | ---------------------------------------------- |
+| Render  | 750 instance hours a month, no card, sleeps after 15 min idle, ~1 min wake-up | **chosen**: runs our Dockerfile as is, no card |
+| Railway | 30-day trial, then a small monthly credit, sleeps after 5–10 min              | credit-based; the trial ends                   |
+| Fly.io  | trial of 2 machine hours or 7 days, then pay as you go with a card            | not free                                       |
+
+The web app stays on **Vercel Hobby** (project root `apps/web`). Sentry and Langfuse stay optional: the API logs JSON to stdout (Render keeps it) and reports health and aggregate operational numbers itself (M5 S6), so nothing needs a third account to be observable.
+
+Deploys run from `.github/workflows/deploy.yml` after CI passes on `main`: apply migrations to the hosted database, trigger the Render deploy hook, then smoke-test `/health/ready`. The workflow skips (and says so) while its secrets are missing, so CI stays green before the owner creates the accounts.
+
+Cold starts of about a minute are accepted for a portfolio demo and stated on the site; a scheduled smoke check (`ops-smoke.yml`) fails loudly if the deployed API is down.
