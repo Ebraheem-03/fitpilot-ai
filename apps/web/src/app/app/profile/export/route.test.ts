@@ -1,6 +1,8 @@
 import { describe, expect, it, vi } from "vitest";
 
 vi.mock("server-only", () => ({}));
+const connection = vi.fn(async () => undefined);
+vi.mock("next/server", () => ({ connection: () => connection() }));
 const exportAccount = vi.fn();
 vi.mock("@/lib/api-account", () => ({ exportAccount: () => exportAccount() }));
 
@@ -17,5 +19,6 @@ describe("GET /app/profile/export", () => {
     );
     expect(res.headers.get("cache-control")).toBe("no-store");
     expect(JSON.parse(await res.text())).toEqual(doc);
+    expect(connection).toHaveBeenCalled(); // rendered per request, never at build time
   });
 });
