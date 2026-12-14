@@ -7,9 +7,11 @@
 #   deploy     Render deploy hook for the exact commit CI tested, then waits for that release to be
 #              live and ready (/health/ready at the migrations head) and smoke-tests the catalogue
 #
-# Secrets (Settings > Secrets and variables > Actions): HOSTED_DATABASE_URL, RENDER_DEPLOY_HOOK_URL,
-# RENDER_API_URL. The migration runs with only HOSTED_DATABASE_URL set, so the database can be
-# prepared before the Render service exists (runbook step order).
+# Secrets: HOSTED_DATABASE_URL is a secret of the `production` ENVIRONMENT (Settings >
+# Environments > production), so only the jobs that run in that environment (preflight, migrate,
+# deploy) can read it. RENDER_DEPLOY_HOOK_URL and RENDER_API_URL are repository or environment
+# secrets. The migration runs with only HOSTED_DATABASE_URL set, so the database can be prepared
+# before the Render service exists (runbook step order).
 name: Deploy
 
 on:
@@ -32,6 +34,12 @@ concurrency:
   group: deploy-production
   cancel-in-progress: false
 
+# Every run step uses bash with pipefail (`shell: bash` is `bash -eo pipefail`; GitHub's implicit
+# default has no pipefail, so `script | tee out` would pass when the script fails).
+defaults:
+  run:
+    shell: bash
+
 jobs:
   preflight:
     # workflow_run fires for every CI run on main: only a successful push run deploys.
@@ -40,6 +48,8 @@ jobs:
       (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push')
     runs-on: ubuntu-latest
     timeout-minutes: 5
+    # the HOSTED_DATABASE_URL secret lives in this environment
+    environment: production
     outputs:
       sha: ${{ steps.check.outputs.sha }}
       migrate: ${{ steps.check.outputs.migrate }}
@@ -87,7 +97,7 @@ jobs:
             if [ ${#missing[@]} -eq 0 ]; then
               echo "All deploy secrets are set: migrate, deploy and smoke-test."
             else
-              echo "Missing repository secrets: ${missing[*]}."
+              echo "Missing secrets: ${missing[*]}."
               echo
               if [ "$migrate" = true ]; then
                 echo "The hosted database will be migrated; the Render deploy is **skipped**."
@@ -108,6 +118,7 @@ jobs:
     timeout-minutes: 10
     defaults:
       run:
+        shell: bash
         working-directory: services/api
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
@@ -130,8 +141,11 @@ jobs:
     needs: [preflight, nutrition-gate]
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    # the HOSTED_DATABASE_URL secret lives in this environment
+    environment: production
     defaults:
       run:
+        shell: bash
         working-directory: services/api
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0

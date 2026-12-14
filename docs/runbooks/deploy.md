@@ -40,8 +40,9 @@ postgresql+psycopg://postgres.jpotdwvedljsablnzlot:<password>@aws-0-eu-west-1.po
 
 ## 2. Prepare the database from GitHub
 
-1. GitHub repo > **Settings > Secrets and variables > Actions > New repository secret**:
+1. GitHub repo > **Settings > Environments**: open **production** (or **New environment**, name `production`) > **Environment secrets > Add environment secret**:
    `HOSTED_DATABASE_URL` = the session pooler URL (either form; the workflow adds `+psycopg`).
+   It must be an **environment** secret, not a repository secret: only the jobs that run in the `production` environment (`Deploy`'s preflight, migrate and deploy jobs, and `Hosted admin`) can read it, so no other workflow or job, such as CI on a pull request, ever sees the database password. Leave the environment without required reviewers, or every automatic deploy waits for your approval.
 2. **Actions > Deploy > Run workflow**, branch `main`, tick **allow_unverified_nutrition** only if you haven't verified the values, **Run workflow**.
 3. Open the run. `migrate` prints `revision before` and `revision after` (it never prints the URL). The summary says the Render deploy was skipped: expected, Render doesn't exist yet.
 
@@ -95,11 +96,11 @@ Email confirmation is off in the local stack but may be on in the hosted project
 
 ## 6. The remaining GitHub secrets
 
-Repo > **Settings > Secrets and variables > Actions**:
+Repo > **Settings > Secrets and variables > Actions** (repository secrets; they may also live in the `production` environment):
 
 | Secret                   | Value                                                        |
 | ------------------------ | ------------------------------------------------------------ |
-| `HOSTED_DATABASE_URL`    | (done in step 2)                                             |
+| `HOSTED_DATABASE_URL`    | (done in step 2, as a `production` **environment** secret)   |
 | `RENDER_DEPLOY_HOOK_URL` | the deploy hook from step 3.5                                |
 | `RENDER_API_URL`         | the Render address, e.g. `https://fitpilot-api.onrender.com` |
 | `WEB_URL`                | the Vercel address                                           |

@@ -3,6 +3,7 @@ hosted database with a script, never by editing rows in a dashboard. Audited, id
 gym staff and unknown ids, and refuses hosted environments without `--allow-hosted`."""
 
 import uuid
+from collections.abc import Iterator
 
 import pytest
 from sqlalchemy import select
@@ -69,3 +70,38 @@ def test_the_cli_refuses_hosted_environments_without_the_flag(
     monkeypatch.setattr("app.core.db.get_db", no_db)
     assert cli.main(["--user", str(uuid.uuid4())]) == 2
     assert "refusing" in capsys.readouterr().err
+
+
+LEAKY = (
+    "connection to server at aws-0-eu-west-1.pooler.supabase.com, user postgres.secretref failed"
+)
+
+
+@pytest.mark.parametrize("fail_at", ["session", "grant"])
+def test_the_cli_prints_only_the_exception_type_on_failure(
+    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str], fail_at: str
+) -> None:
+    """The hosted-admin workflow's log is public: a database error can name the pooler host and
+    user, so the script prints the exception type only (like migrate_hosted)."""
+    from sqlalchemy.exc import OperationalError
+
+    monkeypatch.setattr(cli, "get_settings", lambda: Settings(fitpilot_env="local"))
+
+    class FakeDb:
+        def commit(self) -> None: ...
+        def rollback(self) -> None: ...
+
+    def fake_get_db() -> Iterator[FakeDb]:
+        if fail_at == "session":
+            raise OperationalError("SELECT 1", {}, Exception(LEAKY))
+        yield FakeDb()
+
+    def failing_grant(db: object, user_id: uuid.UUID) -> bool:
+        raise OperationalError("SELECT 1", {}, Exception(LEAKY))
+
+    monkeypatch.setattr("app.core.db.get_db", fake_get_db)
+    monkeypatch.setattr(cli, "grant_platform_admin", failing_grant)
+    assert cli.main(["--user", str(uuid.uuid4())]) == 1
+    out = capsys.readouterr()
+    assert "OperationalError" in out.err
+    assert "pooler" not in out.err + out.out and "secretref" not in out.err + out.out

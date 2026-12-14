@@ -3,7 +3,8 @@
 #   grant_platform_admin  make an account platform admin (app/scripts/grant_platform_admin.py)
 #   seed_demo_gym         create or complete the demo gym (app/scripts/seed_demo_gym.py)
 # Both are audited and idempotent; the ids are Supabase user ids (Authentication > Users), and each
-# account must have signed in to the deployed app once. Needs the HOSTED_DATABASE_URL secret.
+# account must have signed in to the deployed app once. Needs the HOSTED_DATABASE_URL secret of the
+# `production` environment (the job runs in it; no other job can read it).
 # Steps and examples: docs/runbooks/deploy.md.
 name: Hosted admin
 
@@ -30,12 +31,21 @@ concurrency:
   group: deploy-production
   cancel-in-progress: false
 
+# Every run step uses bash with pipefail (`shell: bash` is `bash -eo pipefail`; GitHub's implicit
+# default has no pipefail, so `script | tee out` would pass when the script fails).
+defaults:
+  run:
+    shell: bash
+
 jobs:
   run:
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    # the HOSTED_DATABASE_URL secret lives in this environment
+    environment: production
     defaults:
       run:
+        shell: bash
         working-directory: services/api
     steps:
       - name: Needs the hosted database secret
@@ -48,7 +58,7 @@ jobs:
             exit 1
           fi
           if [ -z "$HOSTED_DATABASE_URL" ]; then
-            echo "::error::Add the HOSTED_DATABASE_URL repository secret first (docs/runbooks/deploy.md)."
+            echo "::error::Add the HOSTED_DATABASE_URL secret to the production environment first (docs/runbooks/deploy.md)."
             exit 1
           fi
         working-directory: .

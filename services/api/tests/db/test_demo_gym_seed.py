@@ -202,3 +202,37 @@ def test_the_cli_records_consent_only_on_local_runs(monkeypatch: pytest.MonkeyPa
         argv = ["--admin", str(uuid.uuid4())] + (["--allow-hosted"] if allow else [])
         assert cli.main(argv) == 0
         assert seen[-1] is expected
+
+
+LEAKY = (
+    "connection to server at aws-0-eu-west-1.pooler.supabase.com, user postgres.secretref failed"
+)
+
+
+@pytest.mark.parametrize("fail_at", ["session", "seed"])
+def test_the_cli_prints_only_the_exception_type_on_failure(
+    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str], fail_at: str
+) -> None:
+    """The hosted-admin workflow's log is public: never the pooler host or user."""
+    from sqlalchemy.exc import OperationalError
+
+    monkeypatch.setattr(cli, "get_settings", lambda: Settings(fitpilot_env="local"))
+
+    class FakeDb:
+        def commit(self) -> None: ...
+        def rollback(self) -> None: ...
+
+    def fake_get_db() -> Iterator[FakeDb]:
+        if fail_at == "session":
+            raise OperationalError("SELECT 1", {}, Exception(LEAKY))
+        yield FakeDb()
+
+    def failing_seed(db: object, **kwargs: object) -> SeedResult:
+        raise OperationalError("SELECT 1", {}, Exception(LEAKY))
+
+    monkeypatch.setattr("app.core.db.get_db", fake_get_db)
+    monkeypatch.setattr(cli, "seed_demo_gym", failing_seed)
+    assert cli.main(["--admin", str(uuid.uuid4())]) == 1
+    out = capsys.readouterr()
+    assert "OperationalError" in out.err
+    assert "pooler" not in out.err + out.out and "secretref" not in out.err + out.out
