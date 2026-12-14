@@ -17,10 +17,12 @@ Proposed versus confirmed:
   supersedes the plan it was based on; `decline_proposal` closes it. At most one proposal is
   pending per member (409 `ProposalPending` otherwise). A proposal whose base plan is replaced
   first (regeneration) becomes `expired`.
-- `apply=True` is only for the member's own edit: it saves the version as `active` at once.
-  Rules and the assistant can only propose (ValueError), so nothing but the member's own request
-  ever changes the plan they follow, and the assistant can't claim a change happened that the
-  member hasn't confirmed.
+- `apply=True` is only for the member's own edit and for their assigned trainer's change
+  (`source=trainer`, ADR-0016 §4; the caller checks the assignment with
+  `services/gym_operations/access.require_trainer_access` and writes the audit event): it saves the
+  version as `active` at once. Rules and the assistant can only propose (ValueError), so nothing
+  but the member or a human trainer ever changes the plan they follow, and the assistant can't
+  claim a change happened that the member hasn't confirmed.
 
 Validation is the generated plans' validator (`validation.validate_plan`: catalogue, equipment,
 session length, medical wording) plus what an edit needs (target exists, prescription kind, no
@@ -86,6 +88,9 @@ __all__ = [
 ]
 
 logger = logging.getLogger("fitpilot.plans")
+
+# Sources whose change may be applied at once (`apply=True`); everyone else only proposes.
+APPLYING_SOURCES = frozenset({PlanSource.member_modification, PlanSource.trainer})
 
 PROMPT_VERSION = "modification-v1"  # the "who made it" columns for versions no model produced
 NO_PROVIDER = "none"
@@ -360,8 +365,9 @@ def propose_modification(
 
     Returns the saved version: `proposed` (the default; not active until `confirm_proposal`) or,
     with `apply=True`, `active` straight away. `source` must not be `generated`; `apply=True` is
-    only for `member_modification` (the member's own request). A rule or assistant proposal needs
-    a non-empty `reason` (shown to the member).
+    only for `member_modification` (the member's own request) and `trainer` (ADR-0016 §4). A
+    change from anyone but the member (rule, assistant, trainer) needs a non-empty `reason` (shown
+    to the member).
 
     The same `idempotency_key` replays the stored version (`replayed=True`), whatever happened to
     it since; a key that made another kind of version raises `IdempotencyKeyReused`.
@@ -374,11 +380,13 @@ def propose_modification(
     """
     if source is PlanSource.generated:
         raise ValueError("a plan change can't have the source 'generated'")
-    if apply and source is not PlanSource.member_modification:
-        raise ValueError("only the member can apply a change; rules and the assistant propose")
+    if apply and source not in APPLYING_SOURCES:
+        raise ValueError(
+            "only the member or their trainer can apply a change; rules and the assistant propose"
+        )
     reason = (reason or "").strip() or None
     if source is not PlanSource.member_modification and reason is None:
-        raise ValueError("a proposal from a rule or the assistant needs a reason")
+        raise ValueError("a change from a rule, the assistant or a trainer needs a reason")
 
     user_id = user.id
     fingerprint = request_hash(edits, reason, apply)

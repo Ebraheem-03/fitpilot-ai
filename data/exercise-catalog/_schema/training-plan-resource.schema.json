@@ -199,7 +199,8 @@
         "generated",
         "member_modification",
         "adjustment_rule",
-        "assistant"
+        "assistant",
+        "trainer"
       ]
     },
     "reason": {

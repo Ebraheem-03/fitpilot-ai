@@ -43,12 +43,13 @@ ExerciseId = Annotated[str, StringConstraints(pattern=r"^[a-z0-9_]+$", max_lengt
 
 PlanStatus = Literal["active", "needs_review", "superseded", "proposed", "declined", "expired"]
 # Who made a version. Everything but `generated` is a change to the parent version.
-PlanSource = Literal["generated", "member_modification", "adjustment_rule", "assistant"]
+PlanSource = Literal["generated", "member_modification", "adjustment_rule", "assistant", "trainer"]
 PLAN_SOURCES: tuple[PlanSource, ...] = (
     "generated",
     "member_modification",
     "adjustment_rule",
     "assistant",
+    "trainer",
 )
 PlanIssueCode = Literal[
     "generation_failed",

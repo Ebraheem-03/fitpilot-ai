@@ -165,14 +165,16 @@ export const MAX_PLAN_ISSUES = 50;
 /**
  * Who a plan version came from. `generated`: the plan generator. `member_modification`: the
  * member changed it. `adjustment_rule`: a rule-based adjustment from recorded history (FR-10).
- * `assistant`: the coaching assistant (FR-09). Everything but `generated` is a change to the
- * parent version, and only the member can make it active.
+ * `assistant`: the coaching assistant (FR-09). `trainer`: the member's assigned trainer (FR-11,
+ * ADR-0016 §4). Everything but `generated` is a change to the parent version; only the member's
+ * own change and their trainer's are applied at once, the rest wait for the member to confirm.
  */
 export const PLAN_SOURCES = [
   "generated",
   "member_modification",
   "adjustment_rule",
   "assistant",
+  "trainer",
 ] as const;
 export const PlanSource = z.enum(PLAN_SOURCES);
 

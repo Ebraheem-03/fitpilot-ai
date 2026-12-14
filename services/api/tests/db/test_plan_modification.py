@@ -862,6 +862,29 @@ def test_rules_and_the_assistant_cannot_apply_a_change_themselves(
     assert count(db, sub, status=PlanStatus.proposed) == 0
 
 
+def test_a_trainer_change_applies_at_once_with_its_reason(api: TestClient, db: Session) -> None:
+    """ADR-0016 §4: `source=trainer` may pass `apply=True` (the trainer endpoint, M5 S3, checks
+    the assignment first); the result is a new active version, the old one superseded."""
+    sub, h = with_plan(api)
+    result = proposals_as(
+        db, sub, PlanSource.trainer, "Four sets suit your progress.", "trainer-key-0001", apply=True
+    )
+    record = result.plan
+    assert (record.status, record.source, record.version) == (
+        PlanStatus.active,
+        PlanSource.trainer,
+        2,
+    )
+    assert record.reason == "Four sets suit your progress."
+    assert record.decided_at is not None
+    current = api.get(CURRENT, headers=h).json()
+    assert (current["id"], current["source"]) == (str(record.id), "trainer")
+    assert count(db, sub, status=PlanStatus.superseded) == 1
+    # still needs a reason, like every change the member didn't make
+    with pytest.raises(ValueError, match="reason"):
+        proposals_as(db, sub, PlanSource.trainer, " ", "trainer-key-0002", apply=True)
+
+
 def test_a_proposal_from_a_rule_or_the_assistant_needs_a_reason(
     api: TestClient, db: Session
 ) -> None:

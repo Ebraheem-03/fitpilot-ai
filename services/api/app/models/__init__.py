@@ -7,7 +7,15 @@ from app.models.coach import (
     CoachOutcome,
     CoachRole,
 )
-from app.models.gym import Gym, GymMembership, MembershipStatus
+from app.models.gym import Gym, GymMembership, MembershipStatus, generate_join_code
+from app.models.gym_operations import (
+    AuditActorRole,
+    AuditEvent,
+    Escalation,
+    EscalationSource,
+    EscalationStatus,
+    TrainerAssignment,
+)
 from app.models.nutrition import (
     BudgetLevel,
     DietaryPattern,
@@ -34,6 +42,8 @@ from app.models.session import (
 from app.models.user import User, UserRole, UserStatus
 
 __all__ = [
+    "AuditActorRole",
+    "AuditEvent",
     "Base",
     "BudgetLevel",
     "CoachConversationRecord",
@@ -41,6 +51,9 @@ __all__ = [
     "CoachOutcome",
     "CoachRole",
     "DietaryPattern",
+    "Escalation",
+    "EscalationSource",
+    "EscalationStatus",
     "ExperienceLevel",
     "Goal",
     "Gym",
@@ -58,10 +71,12 @@ __all__ = [
     "SessionEventRow",
     "SessionEventType",
     "SessionStatus",
+    "TrainerAssignment",
     "TrainingPlanRecord",
     "User",
     "UserRole",
     "UserStatus",
     "Weekday",
     "WorkoutSession",
+    "generate_join_code",
 ]
