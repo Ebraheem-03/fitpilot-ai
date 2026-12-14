@@ -1,7 +1,7 @@
 # Progress
 
-Current milestone: **M5 — Gym operations + hardening** (not planned yet; run `/kickoff-milestone`).
-Next up: (1) plan M5 with `/kickoff-milestone`, carrying the M4 deferrals below; (2) apply migrations 0008–0010 to the hosted DB (still at `0007`); (3) live curl tracking route (owner recordings, full model via ADR-0010, or more footage; ADR-0015). Your actions: enable **Zero Data Retention** in the Groq console (ADR-0006 §1) and then run the live evals (`make eval-ai`, `make eval-ai-nutrition`, `make eval-ai-assistant`); spot-check `data/nutrition/ingredients.json` against USDA FoodData Central; `make bench-phone` on a mid-range phone (ADR-0010); record shallow and forward-lean squats so the cue thresholds can be calibrated.
+Current milestone: **M5 — Gym operations + hardening** (planned 2026-12-14, slices S0–S10 below).
+Next up: build the slices in order of their dependencies; deploy is the owner's last step (Render and Vercel accounts). Your actions: enable **Zero Data Retention** in the Groq console (ADR-0006 §1) and then run the live evals (`make eval-ai`, `make eval-ai-nutrition`, `make eval-ai-assistant`); spot-check `data/nutrition/ingredients.json` against USDA FoodData Central; `make bench-phone` on a mid-range phone (ADR-0010); record shallow and forward-lean squats so the cue thresholds can be calibrated.
 
 > Claude: read this file at the start of a session (the SessionStart hook prints the top of it).
 > Update it with `/handoff` at the end of a session. Keep it short — history lives in git.
@@ -41,11 +41,33 @@ Deferred to M5: live curl tracking (ADR-0015) · schedule the 90-day chat purge 
 
 ### M5 — Gym operations + hardening (wk 11–12)
 
+**Exit (§11, verbatim):** "an administrator can manage the demo gym, a trainer can review assigned members, and the core system is deployed with observable operational behavior."
+
+Already there (checked in code, 2026-12-14): roles enum and `require_role` (ADR-0007), `gyms` and `gym_memberships` tables only (no assignments, audit or escalations), `/app/trainer` and `/app/admin` are placeholders, a Dockerfile that can't see `data/`, `/health` only, plan `needs_review` status with no human queue, chat purge code not scheduled. Access model: **ADR-0016**. Hosting: **ADR-0005 accepted** (Render free for the API, Vercel Hobby for web).
+
+Riskiest unknown: whether the API runs as a production container at all (the image doesn't contain `data/exercise-catalog` or `data/nutrition`, and nothing has ever booted it). S0 answers it first, in CI.
+
+- [ ] **S0 spike: production container in CI** (NFR-Portability, FR-13) — Docker build from the repo root with catalogue and nutrition data, `alembic upgrade head` on an empty Postgres, boot, `/health` and new `/health/ready` (DB reachable, migrations at head) pass; CI job `container-smoke`. backend-engineer · S
+- [ ] **S1 gym data model and access** (FR-11, FR-01; ADR-0016) — migration 0011 (`trainer_assignments`, append-only `audit_events`, `escalations`, `gyms.join_code`, membership `display_name` and `sharing_consented_at`, `plan_source.trainer`); `services/gym_operations/access.py` (scope checks, 404 on no access); audit writer; zod contracts plus parity; demo gym seed script. Tests: scope matrix (member, unrelated trainer, other gym's admin all 404), audit rows append-only, migration up and down. backend-engineer · M · after S0
+- [ ] **S2 admin API** (FR-11) — join and leave a gym by code with sharing consent; admin: members with status and engagement (sessions last 30 days, last workout), set membership status, assign and unassign trainers, make a member a trainer, rotate the join code, read the audit trail; `GET /admin/analytics` (gym aggregates). Every action audited. Tests: each action works for its gym's admin and 404s for another gym's admin, a trainer and a member. backend-engineer · M · after S1
+- [ ] **S3 trainer API** (FR-11, FR-10, FR-02) — `GET /trainer/members`, member detail (plan versions, workout summaries, progress), trainer plan change (`source=trainer`, `apply=True`, reason, audit). Tests: assigned trainer reads and changes, the change is a new version with an audit row, unrelated trainer 404, consent withdrawn (member left) 404, no nutrition or chat fields in responses. backend-engineer · M · after S1
+- [ ] **S4 escalations** (FR-11, FR-06, FR-02) — raised by a gym member's `needs_review` plan, by the member ("ask my trainer") and by the trainer; trainer queue, acknowledge, resolve; notes never logged, removed with the membership. Tests: each source creates one escalation, only the assigned trainer sees it, idempotent member request, resolve audited. backend-engineer · M · after S3
+- [ ] **S5 web: admin, trainer and member screens** (FR-11) — `/app/admin` (members table, status, trainer assignment, make trainer, join code, audit trail, analytics), `/app/trainer` (assigned members, member detail with plan, sessions and progress, change plan, escalation queue), member side (join a gym, see your trainer, "changed by your trainer" note, ask my trainer, leave the gym); role-aware nav, Nutrition and Progress added to the nav. Component tests, axe, keyboard, phone width. test-engineer · L · after S2–S4
+- [ ] **S6 operational visibility** (FR-13) — rolling in-process counters: requests and errors per route with p50/p95 latency, LLM calls, failures, tokens and estimated cost per feature, tracking reliability from saved sessions; `GET /admin/system-health` for platform admins (no member data); `/app/admin/system` page. Tests: counters, privacy (no ids or text), role gate. backend-engineer · M · after S0
+- [ ] **S7 hardening and M4 deferrals** (FR-01, FR-08, FR-09, NFR-Security) — account export (`GET /users/me/export`) and deletion (`DELETE /users/me`, our rows, tombstone so provisioning never resurrects the user); 90-day chat purge run at API start and daily; delete path for saved nutrition allergies; `ci.yml` actions pinned by SHA; dependency audit job (pnpm and pip-audit); Next.js upgrade past the 16.4.3 advisory. backend-engineer · M · after S1
+- [ ] **S8 deployment pipeline** (NFR-Portability, FR-13; ADR-0005) — `render.yaml`, Vercel settings for `apps/web`, `deploy.yml` (gate: nutrition `values_source` must not say "transcribed"; migrations, deploy hook, smoke `/health/ready`; skips with a notice while secrets are missing), `ops-smoke.yml` scheduled check, `docs/runbooks/deploy.md` (owner steps for Mac and iPhone). backend-engineer · M · after S0, S6
+- [ ] **S9 EXIT e2e and reviews** — `gym-operations.spec.ts` EXIT: platform admin seeds the demo gym and its admin → two members join by code → admin sees them, assigns trainer A to member 1, pauses member 2, audit trail lists every action → trainer A sees only member 1, opens plan and progress, changes the plan (new version, audited) → member 1 sees "changed by your trainer", asks for review → trainer A resolves it → trainer B sees nothing and gets 404 → member 2 sees nothing of member 1. Milestone code review and security audit. test-engineer · M · last
+- [ ] **S10 curl tracking retry with the full pose model** (FR-05, ADR-0015 follow-up, ADR-0010) — timeboxed: re-run the curl gate on branch `feat/fr-05-curl-analyzer` with `pose_landmarker_full`; ship only if counting P and R ≥ 0.95 and refusal ≥ 0.8, and only behind a phone benchmark (owner). vision-engineer · M · independent
+
+Out of scope for M5: per-gym exercise approval and coaching policies (FR-11, P1), FR-12 notifications, payments and bookings (P2), Sentry and Langfuse accounts (optional, ADR-0005).
+
 ## Open decisions
 
-- API host (Render vs Railway vs Fly) — decide at M5 (ADR-0005)
+- Trainer changes apply at once (ADR-0016 §4); confirm-first is one flag if the owner prefers it
 
 ## Session log (newest first, 1 line each)
+
+- 2026-12-14 — M5 planned (S0–S10), ADR-0016 (gym access model), ADR-0005 accepted (Render + Vercel).
 
 - 2026-12-14 — M4 done (#75–#92): nutrition, plan changes, progress + adjustments, coaching assistant, push-up analyzer, live tracking by exercise, EXIT e2e; curl tracking deferred to M5 (ADR-0015); milestone reviews fixed; main protected. Blocked on owner: Groq ZDR + live evals, FDC spot-check.
 
