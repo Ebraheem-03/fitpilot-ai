@@ -63,6 +63,21 @@ async function manage(page: Page, name: string) {
   return panel;
 }
 
+const PHONE = { width: 390, height: 844 };
+const DESKTOP = { width: 1280, height: 720 };
+
+async function expectNoHorizontalScroll(page: Page, where: string) {
+  await expect
+    .poll(
+      () =>
+        page.evaluate(
+          () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+        ),
+      { message: `${where}: the page scrolls sideways` },
+    )
+    .toBeLessThanOrEqual(0);
+}
+
 const audit = (page: Page, action: string) =>
   visible(page, "audit-event").and(page.locator(`[data-action="${action}"]`));
 
@@ -169,13 +184,36 @@ test("EXIT: an administrator manages the demo gym, a trainer reviews assigned me
 
     // trainer A gets both members, then member 2 is paused: paused members are hidden from
     // their trainer while the assignment stays (ADR-0016)
-    for (const name of [names.m1, names.m2]) {
-      const panel = await manage(admin, name);
-      await panel.getByLabel("Trainer", { exact: true }).selectOption({ label: names.a });
-      await panel.getByRole("button", { name: "Assign trainer", exact: true }).click();
-      await expect(panel.getByRole("status")).toHaveText("Trainer assigned.");
-      await expect(memberRow(admin, name).getByRole("cell").nth(2)).toHaveText(names.a);
+    // member 1 at phone width, with the keyboard only: Enter opens the panel, the trainer is
+    // chosen with the arrow keys, Tab reaches "Assign trainer" and Enter presses it
+    await admin.setViewportSize(PHONE);
+    await expectNoHorizontalScroll(admin, "gym admin page at phone width");
+    const toggle = admin.getByRole("button", { name: `Manage ${names.m1}`, exact: true });
+    await toggle.focus();
+    await admin.keyboard.press("Enter");
+    const m1Panel = admin.getByRole("group", { name: `Manage ${names.m1}`, exact: true });
+    await expect(m1Panel).toBeVisible();
+    const trainerSelect = m1Panel.getByLabel("Trainer", { exact: true });
+    await trainerSelect.focus();
+    await expect(trainerSelect).toBeFocused();
+    for (let i = 0; i < 3 && (await trainerSelect.inputValue()) !== who.a.userId; i++) {
+      await admin.keyboard.press("ArrowDown");
     }
+    await expect(trainerSelect).toHaveValue(who.a.userId);
+    await admin.keyboard.press("Tab");
+    const assign = m1Panel.getByRole("button", { name: "Assign trainer", exact: true });
+    await expect(assign).toBeFocused();
+    await admin.keyboard.press("Enter");
+    await expect(m1Panel.getByRole("status")).toHaveText("Trainer assigned.");
+    await expect(memberRow(admin, names.m1).getByRole("cell").nth(2)).toHaveText(names.a);
+    await expectNoHorizontalScroll(admin, "gym admin page with a member panel open at phone width");
+    await admin.setViewportSize(DESKTOP);
+
+    const m2Panel = await manage(admin, names.m2);
+    await m2Panel.getByLabel("Trainer", { exact: true }).selectOption({ label: names.a });
+    await m2Panel.getByRole("button", { name: "Assign trainer", exact: true }).click();
+    await expect(m2Panel.getByRole("status")).toHaveText("Trainer assigned.");
+    await expect(memberRow(admin, names.m2).getByRole("cell").nth(2)).toHaveText(names.a);
     const panel = await manage(admin, names.m2);
     await panel.getByLabel("Membership status").selectOption({ label: "Paused" });
     await panel.getByRole("button", { name: "Change status", exact: true }).click();
@@ -281,12 +319,28 @@ test("EXIT: an administrator manages the demo gym, a trainer reviews assigned me
     await expect(item).toContainText(askNote);
     await expect(visible(trainerA, "trainer-member-row").getByRole("cell").nth(3)).toHaveText("1");
 
-    await item.getByRole("button", { name: "Acknowledge" }).click();
+    // at phone width, with the keyboard only: Space acknowledges, the resolution is chosen with
+    // the arrow keys, the note is typed, and Enter on "Resolve" sends it
+    await trainerA.setViewportSize(PHONE);
+    await expectNoHorizontalScroll(trainerA, "trainer page at phone width");
+    const acknowledge = item.getByRole("button", { name: "Acknowledge" });
+    await acknowledge.focus();
+    await trainerA.keyboard.press("Space");
     await expect(item).toHaveAttribute("data-status", "acknowledged");
-    await expect(item.getByRole("button", { name: "Acknowledge" })).toHaveCount(0);
-    await item.getByLabel("Resolution").selectOption({ label: "Advice given" });
-    await item.getByLabel("Note for the member (optional)").fill(answer);
-    await item.getByRole("button", { name: "Resolve" }).click();
+    await expect(acknowledge).toHaveCount(0);
+    const resolution = item.getByLabel("Resolution");
+    await resolution.focus();
+    for (let i = 0; i < 5 && (await resolution.inputValue()) !== "advice_given"; i++) {
+      await trainerA.keyboard.press("ArrowDown");
+    }
+    await expect(resolution).toHaveValue("advice_given");
+    await trainerA.keyboard.press("Tab");
+    const note = item.getByLabel("Note for the member (optional)");
+    await expect(note).toBeFocused();
+    await trainerA.keyboard.type(answer);
+    await trainerA.keyboard.press("Tab");
+    await expect(item.getByRole("button", { name: "Resolve" })).toBeFocused();
+    await trainerA.keyboard.press("Enter");
     await expect(visible(trainerA, "no-escalations")).toBeVisible();
   });
 
