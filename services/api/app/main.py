@@ -89,8 +89,10 @@ def create_app() -> FastAPI:
             end_request(ctx_token)
 
     @app.get("/health", tags=["ops"])
-    def health() -> dict[str, str]:
-        return {"status": "ok", "env": settings.fitpilot_env}
+    def health() -> dict[str, str | None]:
+        # `release` is the deployed commit (public repo), so deploy.yml can tell the new build
+        # from the old one; None locally.
+        return {"status": "ok", "env": settings.fitpilot_env, "release": settings.release}
 
     app.include_router(readiness_router)
     app.include_router(api_router, prefix="/api/v1")

@@ -23,6 +23,12 @@ class Settings(BaseSettings):
         default=None, validation_alias=AliasChoices("SUPABASE_URL", "NEXT_PUBLIC_SUPABASE_URL")
     )
 
+    # The deployed commit, reported by `/health` so the deploy workflow can wait for the new release
+    # (M5 S8). Render sets RENDER_GIT_COMMIT itself; unset locally.
+    release: str | None = Field(
+        default=None, validation_alias=AliasChoices("FITPILOT_RELEASE", "RENDER_GIT_COMMIT")
+    )
+
     # ADR-0006: zero-cost default. Tests/CI use the "fake" provider; budget 0 blocks paid calls.
     llm_provider: str = "groq"  # groq | fake | ollama (app/services/llm/factory.py)
     llm_model: str = "openai/gpt-oss-120b"
