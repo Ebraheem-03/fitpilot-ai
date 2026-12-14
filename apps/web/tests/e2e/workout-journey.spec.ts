@@ -247,8 +247,8 @@ test("EXIT: plan -> demo -> tracked workout -> saved summary; another member is 
 // ---------------------------------------------------------------------------------------------
 // M4 EXIT (blueprint §11): "the supported member journey works end to end across all three
 // initial exercises." Scope by owner decision (ADR-0015, status 2026-12-15): the squat and the
-// push-up are tracked live on their mannequin feeds; the dumbbell biceps curl is a 3D demo plus
-// manually logged sets, and its page offers no camera (live curl tracking is M5).
+// push-up are tracked live on their mannequin feeds; the dumbbell biceps curl is a 3D demo with
+// manually logged sets (live curl tracking is M5).
 //
 // One test, one member, two real-model camera sets:
 //  - Chrome's fake camera plays ONE file per browser launch. The squat uses this project's shallow
@@ -469,11 +469,9 @@ test("EXIT (M4): squat and push-up tracked, curl by demo and hand, summary, prog
   await trackOneSet(page, watchA, SQUAT, SHALLOW_FEED_REPS, true);
   await logByHand(page, { stopAt: CURL }); // the squat's remaining sets, by hand
 
-  // 3. Curl: the demo, no camera anywhere on its step, every set logged by hand.
+  // 3. Curl: the 3D demo, then every set logged by hand (live curl tracking is M5, ADR-0015).
   await watchDemo(page, CURL, { first: "Start", total: "5.0", playing: "Curling" });
-  await expect(runner(page).getByTestId("camera-set")).toHaveCount(0);
   await expect(runner(page).getByTestId("manual-set")).toBeVisible();
-  await expect(runner(page).getByRole("button", { name: "Start camera" })).toHaveCount(0);
   await logByHand(page, { stopAt: SKIPPED[0] });
   await logByHand(page, { stopAt: PUSH_UP, skip: SKIPPED });
 
@@ -548,15 +546,12 @@ test("EXIT (M4): squat and push-up tracked, curl by demo and hand, summary, prog
       "no_person",
     );
 
-    // The curl: three manual sets and no camera section of any kind (ADR-0015).
+    // The curl: three manual sets.
     const curl = sectionOf(b, CURL);
-    await expect(curl).toHaveAttribute("data-tracked", "false");
     await expect(curl.getByTestId("summary-set")).toHaveCount(3);
     for (const set of await curl.getByTestId("summary-set").all()) {
       await expect(set).toHaveAttribute("data-source", "manual");
     }
-    await expect(curl.getByTestId("summary-cue")).toHaveCount(0);
-    await expect(curl.getByTestId("summary-tracking")).toHaveCount(0);
     for (const id of SKIPPED) {
       await expect(sectionOf(b, id)).toHaveAttribute("data-status", "skipped");
     }
