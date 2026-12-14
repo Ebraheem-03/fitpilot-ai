@@ -2204,6 +2204,234 @@
           "link": "https://videos.pexels.com/video-files/41614781/17841909_640_360_25fps.mp4"
         }
       ]
+    },
+    {
+      "id": 6293009,
+      "exercise_id": "dumbbell_biceps_curl",
+      "url": "https://www.pexels.com/video/elderly-man-exercising-biceps-6293009/",
+      "duration": 15,
+      "user": {
+        "name": "cottonbro studio"
+      },
+      "video_files": [
+        {
+          "quality": "sd",
+          "file_type": "video/mp4",
+          "width": 506,
+          "height": 960,
+          "fps": 25,
+          "link": "https://videos.pexels.com/video-files/6293009/6293009-sd_506_960_25fps.mp4"
+        }
+      ]
+    },
+    {
+      "id": 6293011,
+      "exercise_id": "dumbbell_biceps_curl",
+      "url": "https://www.pexels.com/video/elderly-man-exercising-biceps-6293011/",
+      "duration": 13,
+      "user": {
+        "name": "cottonbro studio"
+      },
+      "video_files": [
+        {
+          "quality": "sd",
+          "file_type": "video/mp4",
+          "width": 506,
+          "height": 960,
+          "fps": 25,
+          "link": "https://videos.pexels.com/video-files/6293011/6293011-sd_506_960_25fps.mp4"
+        }
+      ]
+    },
+    {
+      "id": 6455343,
+      "exercise_id": "dumbbell_biceps_curl",
+      "url": "https://www.pexels.com/video/a-man-using-dumbbells-6455343/",
+      "duration": 10,
+      "user": {
+        "name": "Julia Larson"
+      },
+      "video_files": [
+        {
+          "quality": "sd",
+          "file_type": "video/mp4",
+          "width": 360,
+          "height": 640,
+          "fps": 23.98,
+          "link": "https://videos.pexels.com/video-files/6455343/6455343-sd_360_640_24fps.mp4"
+        }
+      ]
+    },
+    {
+      "id": 6496173,
+      "exercise_id": "dumbbell_biceps_curl",
+      "url": "https://www.pexels.com/video/person-doing-exercise-6496173/",
+      "duration": 19,
+      "user": {
+        "name": "Gustavo Fring"
+      },
+      "video_files": [
+        {
+          "quality": "sd",
+          "file_type": "video/mp4",
+          "width": 640,
+          "height": 360,
+          "fps": 29.97,
+          "link": "https://videos.pexels.com/video-files/6496173/6496173-sd_640_360_30fps.mp4"
+        }
+      ]
+    },
+    {
+      "id": 6815482,
+      "exercise_id": "dumbbell_biceps_curl",
+      "url": "https://www.pexels.com/video/senior-people-doing-exercise-6815482/",
+      "duration": 12,
+      "user": {
+        "name": "Yan Krukau"
+      },
+      "video_files": [
+        {
+          "quality": "sd",
+          "file_type": "video/mp4",
+          "width": 640,
+          "height": 360,
+          "fps": 25,
+          "link": "https://videos.pexels.com/video-files/6815482/6815482-sd_640_360_25fps.mp4"
+        }
+      ]
+    },
+    {
+      "id": 6815562,
+      "exercise_id": "dumbbell_biceps_curl",
+      "url": "https://www.pexels.com/video/an-old-man-using-dumbbells-6815562/",
+      "duration": 16,
+      "user": {
+        "name": "Yan Krukau"
+      },
+      "video_files": [
+        {
+          "quality": "sd",
+          "file_type": "video/mp4",
+          "width": 360,
+          "height": 640,
+          "fps": 25,
+          "link": "https://videos.pexels.com/video-files/6815562/6815562-sd_360_640_25fps.mp4"
+        }
+      ]
+    },
+    {
+      "id": 6892963,
+      "exercise_id": "dumbbell_biceps_curl",
+      "url": "https://www.pexels.com/video/elderly-man-doing-exercise-at-the-gym-6892963/",
+      "duration": 9,
+      "user": {
+        "name": "Kampus Production"
+      },
+      "video_files": [
+        {
+          "quality": "sd",
+          "file_type": "video/mp4",
+          "width": 640,
+          "height": 360,
+          "fps": 25,
+          "link": "https://videos.pexels.com/video-files/6892963/6892963-sd_640_360_25fps.mp4"
+        }
+      ]
+    },
+    {
+      "id": 6893317,
+      "exercise_id": "dumbbell_biceps_curl",
+      "url": "https://www.pexels.com/video/elderly-man-lifting-dumbbells-6893317/",
+      "duration": 9,
+      "user": {
+        "name": "Kampus Production"
+      },
+      "video_files": [
+        {
+          "quality": "sd",
+          "file_type": "video/mp4",
+          "width": 640,
+          "height": 360,
+          "fps": 25,
+          "link": "https://videos.pexels.com/video-files/6893317/6893317-sd_640_360_25fps.mp4"
+        }
+      ]
+    },
+    {
+      "id": 8026866,
+      "exercise_id": "dumbbell_biceps_curl",
+      "url": "https://www.pexels.com/video/man-working-out-8026866/",
+      "duration": 31,
+      "user": {
+        "name": "MART PRODUCTION"
+      },
+      "video_files": [
+        {
+          "quality": "sd",
+          "file_type": "video/mp4",
+          "width": 960,
+          "height": 506,
+          "fps": 25,
+          "link": "https://videos.pexels.com/video-files/8026866/8026866-sd_960_506_25fps.mp4"
+        }
+      ]
+    },
+    {
+      "id": 9058235,
+      "exercise_id": "dumbbell_biceps_curl",
+      "url": "https://www.pexels.com/video/an-elderly-man-exercising-9058235/",
+      "duration": 12,
+      "user": {
+        "name": "SHVETS production"
+      },
+      "video_files": [
+        {
+          "quality": "sd",
+          "file_type": "video/mp4",
+          "width": 640,
+          "height": 360,
+          "fps": 25,
+          "link": "https://videos.pexels.com/video-files/9058235/9058235-sd_640_360_25fps.mp4"
+        }
+      ]
+    },
+    {
+      "id": 8836764,
+      "exercise_id": "dumbbell_biceps_curl",
+      "url": "https://www.pexels.com/video/woman-doing-workout-8836764/",
+      "duration": 16,
+      "user": {
+        "name": "MART PRODUCTION"
+      },
+      "video_files": [
+        {
+          "quality": "sd",
+          "file_type": "video/mp4",
+          "width": 960,
+          "height": 506,
+          "fps": 25,
+          "link": "https://videos.pexels.com/video-files/8836764/8836764-sd_960_506_25fps.mp4"
+        }
+      ]
+    },
+    {
+      "id": 35585647,
+      "exercise_id": "dumbbell_biceps_curl",
+      "url": "https://www.pexels.com/video/intense-workout-session-with-dumbbells-in-gym-35585647/",
+      "duration": 7,
+      "user": {
+        "name": "khezez | خزاز"
+      },
+      "video_files": [
+        {
+          "quality": null,
+          "file_type": "video/mp4",
+          "width": 360,
+          "height": 640,
+          "fps": 30,
+          "link": "https://videos.pexels.com/video-files/35585647/15079832_360_640_30fps.mp4"
+        }
+      ]
     }
   ]
 }
