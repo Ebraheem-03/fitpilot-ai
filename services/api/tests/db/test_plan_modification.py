@@ -441,6 +441,105 @@ def test_a_replayed_proposal_stays_whatever_happened_since(api: TestClient, db: 
     assert count(db, sub) == 2
 
 
+@pytest.mark.parametrize(
+    ("first", "second"),
+    [
+        (
+            {"edits": [adjust(sets=4)]},
+            {"edits": [adjust(sets=3)]},
+        ),
+        (
+            {"edits": [adjust(sets=4)]},
+            {"edits": [adjust(sets=4), adjust(rest_s=60)]},
+        ),
+        (
+            {"edits": [adjust(sets=4)]},
+            {"edits": [swap("reverse_lunge")]},
+        ),
+        (
+            {"edits": [adjust(sets=4)], "reason": "More volume."},
+            {"edits": [adjust(sets=4)], "reason": "Less volume."},
+        ),
+        (
+            {"edits": [adjust(sets=4)], "reason": "More volume."},
+            {"edits": [adjust(sets=4)]},
+        ),
+        (
+            {"edits": [adjust(sets=4)]},
+            {"edits": [adjust(sets=4)], "apply": True},
+        ),
+    ],
+    ids=["other-value", "extra-edit", "other-kind", "other-reason", "no-reason", "other-apply"],
+)
+def test_a_key_reused_with_a_different_request_is_409_and_changes_nothing(
+    api: TestClient, db: Session, first: dict[str, Any], second: dict[str, Any]
+) -> None:
+    sub, h = with_plan(api)
+    original = modify(api, h, *first["edits"], key="mod-key-0100", **_options(first))
+    assert original.status_code == 201
+    r = modify(api, h, *second["edits"], key="mod-key-0100", **_options(second))
+    assert r.status_code == 409 and r.json()["detail"]["code"] == "idempotency_key_reused"
+    assert "idempotent-replayed" not in r.headers
+    assert count(db, sub) == 2  # the generated plan and the first change only
+    stored = api.get(f"{PLANS}/{original.json()['id']}", headers=h).json()
+    assert stored["id"] == original.json()["id"]
+
+
+def _options(body: dict[str, Any]) -> dict[str, Any]:
+    return {"reason": body.get("reason"), "apply": body.get("apply", False)}
+
+
+def test_the_same_request_replays_however_it_is_spelled(api: TestClient, db: Session) -> None:
+    sub, h = with_plan(api)
+    first = modify(api, h, adjust(sets=4), key="mod-key-0101", reason="More volume.")
+    # an explicit null and surrounding space are the same request
+    spelled = {**adjust(sets=4), "reps": None}
+    again = modify(api, h, spelled, key="mod-key-0101", reason="  More volume.  ")
+    assert again.status_code == 200 and again.headers["idempotent-replayed"] == "true"
+    assert again.json()["id"] == first.json()["id"]
+    assert count(db, sub) == 2
+
+
+def test_a_version_saved_before_the_request_hash_existed_still_replays(
+    api: TestClient, db: Session
+) -> None:
+    _, h = with_plan(api)
+    first = modify(api, h, adjust(sets=4), key="mod-key-0102")
+    record = db.get(TrainingPlanRecord, uuid.UUID(first.json()["id"]))
+    assert record is not None
+    record.generation_metadata = {
+        k: v for k, v in record.generation_metadata.items() if k != "request_hash"
+    }
+    db.flush()
+    again = modify(api, h, adjust(sets=4), key="mod-key-0102")
+    assert again.status_code == 200 and again.headers["idempotent-replayed"] == "true"
+
+
+def test_the_service_refuses_a_key_reused_with_other_edits(api: TestClient, db: Session) -> None:
+    sub, _ = with_plan(api)
+    proposals_as(db, sub, PlanSource.adjustment_rule, "Rule reason.", "adj-key-0100")
+    from app.models import User
+
+    user = db.get(User, sub)
+    assert user is not None
+    with pytest.raises(modification.IdempotencyKeyReused):
+        modification.propose_modification(
+            db,
+            user,
+            edits=[
+                PlanEdit(
+                    kind="adjust", day_of_week="monday", exercise_id="bodyweight_squat", sets=3
+                )
+            ],
+            source=PlanSource.adjustment_rule,
+            reason="Rule reason.",
+            idempotency_key="adj-key-0100",
+        )
+    # the same edits and reason replay
+    again = proposals_as(db, sub, PlanSource.adjustment_rule, "Rule reason.", "adj-key-0100")
+    assert again.replayed
+
+
 def test_a_key_that_made_a_generated_plan_cannot_be_reused_for_a_change(api: TestClient) -> None:
     _, h = member(api)
     with llm(FakeReply.ok(VALID_PLAN)):
