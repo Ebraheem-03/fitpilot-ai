@@ -6,6 +6,7 @@ structure: type, nullability, enum/const, string/number/array bounds, properties
 whether extra properties are forbidden. Anything not listed here is deliberately not compared.
 """
 
+import json
 from typing import Any
 
 # zod exposes unbounded integers as +-(2**53 - 1); pydantic leaves them unbounded.
@@ -38,8 +39,14 @@ def facets(node: dict[str, Any], defs: dict[str, Any]) -> dict[str, Any]:
     if "anyOf" in node:
         branches = [b for b in node["anyOf"] if b.get("type") != "null"]
         nullable = len(branches) != len(node["anyOf"])
-        if len(branches) != 1:
-            raise AssertionError(f"unsupported union: {node['anyOf']}")
+        if len(branches) > 1:
+            # a plain union (audit metadata values): compare the set of branches, since zod keeps
+            # the declared order and pydantic moves null last
+            alternatives = [facets(b, defs) for b in branches]
+            return {
+                "nullable": nullable,
+                "anyOf": sorted(alternatives, key=lambda f: json.dumps(f, sort_keys=True)),
+            }
         node = _resolve(branches[0], defs)
 
     out: dict[str, Any] = {"nullable": nullable}
