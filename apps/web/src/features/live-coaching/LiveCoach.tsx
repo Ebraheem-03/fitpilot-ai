@@ -1,5 +1,5 @@
 "use client";
-import type { LandmarkName, SessionEvent } from "@fitpilot/exercise-contracts";
+import type { CameraView, LandmarkName, SessionEvent } from "@fitpilot/exercise-contracts";
 import Link from "next/link";
 import {
   type ReactNode,
@@ -17,6 +17,7 @@ import { browserDeps } from "./engine/browser";
 import { type EngineSnapshot, LiveEngine } from "./engine/engine";
 import { initialSession } from "./engine/session";
 import { announcement, count, FAILURE_MESSAGES, guidance } from "./labels";
+import { placementFor } from "./positioning";
 import { type EventSink, SessionRecorder } from "./recording/recorder";
 import { type SetSummary, summariseSet } from "./recording/summary";
 import { SetSummaryView } from "./SetSummaryView";
@@ -26,6 +27,8 @@ export interface LiveExercise {
   id: string;
   name: string;
   required_landmarks: readonly LandmarkName[];
+  /** the catalogue's camera views; they decide the placement wording (positioning.ts) */
+  camera_views?: readonly CameraView[];
 }
 
 declare global {
@@ -110,7 +113,7 @@ const primary =
   "rounded-md bg-brand px-4 py-2 font-medium text-brand-foreground hover:bg-brand-hover";
 
 /**
- * Live squat tracking and coaching (FR-04, FR-05 rep counting, FR-06 cues): explain → camera
+ * Live tracking and coaching for any exercise with an analyzer (FR-04, FR-05 rep counting, FR-06 cues): explain → camera
  * permission → preview with skeleton, tracking status, placement guidance, a rep counter that
  * visibly pauses when tracking isn't reliable (principle 3), the one cue the cue selector chose
  * with its measurement and explanation, and a post-set summary from the recorded events.
@@ -155,6 +158,15 @@ export function LiveCoach({
   }, [consent]);
   const consentPending = sessionId !== undefined && consent === "unknown";
   const requiredKey = exercise.required_landmarks.join(",");
+  const viewsKey = (exercise.camera_views ?? []).join(",");
+  const placement = useMemo(
+    () =>
+      placementFor({
+        id: exercise.id,
+        camera_views: viewsKey ? (viewsKey.split(",") as CameraView[]) : undefined,
+      }),
+    [exercise.id, viewsKey],
+  );
 
   useEffect(() => {
     const video = videoRef.current!;
@@ -277,7 +289,7 @@ export function LiveCoach({
     if (landmarks && live) drawSkeleton(ctx, landmarks, { minVisibility: 0.6, mirrored: true });
   }, [landmarks, live]);
 
-  const hint = guidance(tracking, landmarks, exercise.required_landmarks);
+  const hint = guidance(tracking, landmarks, exercise.required_landmarks, placement);
   const reliable = tracking.status === "tracking";
   const percent = Math.round(tracking.confidence * 100);
   // the engine already withdraws cues when unreliable; never render one regardless
@@ -312,7 +324,9 @@ export function LiveCoach({
               derived from them (rep counts and cue measurements) is saved only if you agree, and
               only after the camera stops.
             </li>
-            <li>Stand side-on to the camera, 2–3 m away, with your whole body in the picture.</li>
+            {placement.setup.map((line) => (
+              <li key={line}>{line}</li>
+            ))}
             <li>Good, even light in front of you helps tracking.</li>
             <li>
               Reps are only counted while tracking is reliable. If it isn&apos;t, we say so and

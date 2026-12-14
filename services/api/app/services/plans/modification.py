@@ -36,6 +36,8 @@ Logging (FR-13): ids, version, source, status, counts, issue codes. Never reason
 text, plan text or idempotency keys.
 """
 
+import hashlib
+import json
 import logging
 import uuid
 from collections.abc import Mapping, Sequence
@@ -88,6 +90,8 @@ logger = logging.getLogger("fitpilot.plans")
 PROMPT_VERSION = "modification-v1"  # the "who made it" columns for versions no model produced
 NO_PROVIDER = "none"
 MODIFICATION_WINDOW = timedelta(hours=24)
+# Stored in generation_metadata: what the request asked for, so a reused key can be told apart.
+REQUEST_HASH_KEY = "request_hash"
 
 # A swapped-in exercise needs a measure when the one it replaces had the other kind.
 DEFAULT_REPS = 10
@@ -377,11 +381,13 @@ def propose_modification(
         raise ValueError("a proposal from a rule or the assistant needs a reason")
 
     user_id = user.id
-    replay = _replay(db, user_id, idempotency_key, source)
+    fingerprint = request_hash(edits, reason, apply)
+    replay = _replay(db, user_id, idempotency_key, source, fingerprint)
     if replay is not None:
         return replay
     repo.lock_member(db, user_id)
-    replay = _replay(db, user_id, idempotency_key, source)  # a twin finished while we waited
+    # a twin finished while we waited
+    replay = _replay(db, user_id, idempotency_key, source, fingerprint)
     if replay is not None:
         return replay
 
@@ -396,7 +402,7 @@ def propose_modification(
             apply,
             catalogue,
             max_per_day,
-            metadata or {},
+            {**(metadata or {}), REQUEST_HASH_KEY: fingerprint},
         )
     except BaseException:
         db.rollback()  # also releases the member lock
@@ -415,12 +421,32 @@ def propose_modification(
     return Proposed(record, replayed=False)
 
 
-def _replay(db: Session, user_id: uuid.UUID, key: str, source: PlanSource) -> Proposed | None:
+def request_hash(edits: Sequence[PlanEdit], reason: str | None, apply: bool) -> str:
+    """A stable fingerprint of what a request asks for: the edits in order (unset fields left
+    out, so an explicit null equals an omitted field), the trimmed reason and the apply flag."""
+    canonical = json.dumps(
+        {
+            "v": 1,
+            "edits": [e.model_dump(mode="json", exclude_none=True) for e in edits],
+            "reason": (reason or "").strip() or None,
+            "apply": apply,
+        },
+        sort_keys=True,
+        separators=(",", ":"),
+    )
+    return hashlib.sha256(canonical.encode()).hexdigest()
+
+
+def _replay(
+    db: Session, user_id: uuid.UUID, key: str, source: PlanSource, fingerprint: str
+) -> Proposed | None:
     existing = repo.get_by_idempotency_key(db, user_id, key)
     if existing is None:
         return None
     db.commit()  # release the member lock, if we hold it
-    if existing.source is not source:
+    # A version saved before the fingerprint existed has none: it replays on the source alone.
+    stored = existing.generation_metadata.get(REQUEST_HASH_KEY)
+    if existing.source is not source or (stored is not None and stored != fingerprint):
         log_event(logger, "plan.modification_rejected", logging.WARNING, reason="key_reused")
         raise IdempotencyKeyReused
     log_event(

@@ -24,7 +24,52 @@ export type FeedMotion =
       loopMs: number;
     };
 
+/** Which exercise's mannequin clip a feed shows; the squat when a plan says nothing. */
+export type FeedExercise = "bodyweight_squat" | "push_up";
+
+/** Camera for a feed: side-on at `distance`, `height` above the floor, aimed at `targetHeight`. */
+export interface FeedCamera {
+  distance: number;
+  height: number;
+  targetHeight: number;
+  /** shifts the camera along the body axis (z), to look at the body a little from the head or feet */
+  lateral?: number;
+}
+
+export interface FeedSource {
+  glb: string;
+  camera: FeedCamera;
+}
+
+/** The squat camera is the long-standing default (it also frames the capture and bench tools). */
+export const STANDING_CAMERA: FeedCamera = { distance: 3.4, height: 1.0, targetHeight: 0.85 };
+
+/**
+ * Per exercise: the generated clip (packages/avatar) and the camera that frames it. The push-up
+ * body lies along the floor (z, ~1.7 m long, ≤ 0.65 m high), so its camera is low and close: it
+ * fills about 70 % of the width of a 4:3 picture instead of a quarter of its height.
+ *
+ * The push-up camera also sits 0.65 m towards the head (about 13° off dead side-on). Measured
+ * with the lite model on this mannequin (320×240): from exactly side-on the elbows' flare makes
+ * the bottom read 111–120° at best (the rule needs ≤ 110°) and the left wrist's visibility dips
+ * to ~0.5 at the bottom (< 0.6, so a rep is abandoned); 13°–20° off, the bottom reads 85–90°
+ * and tracking never drops. Elevating the camera or enlarging the picture did not help. That is
+ * a property of this rendered arm, not of the analyzer's thresholds (calibrated on real clips).
+ */
+const FEED_SOURCES: Record<FeedExercise, FeedSource> = {
+  bodyweight_squat: { glb: "/exercises/bodyweight_squat/squat.glb", camera: STANDING_CAMERA },
+  push_up: {
+    glb: "/exercises/push_up/push_up.glb",
+    camera: { distance: 2.7, height: 0.45, targetHeight: 0.3, lateral: 0.65 },
+  },
+};
+
+export const feedSourceOf = (plan: Pick<FeedPlan, "exercise">): FeedSource =>
+  FEED_SOURCES[plan.exercise ?? "bodyweight_squat"];
+
 export interface FeedPlan {
+  /** default `bodyweight_squat` */
+  exercise?: FeedExercise;
   width: number;
   height: number;
   fps: number;

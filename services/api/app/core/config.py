@@ -40,6 +40,10 @@ class Settings(BaseSettings):
     llm_max_retry_wait_s: float = 10.0
     # Tokens per UTC day this process may spend (Groq free tier: 200K TPD per model). 0 = no cap.
     llm_daily_token_budget: int = 180_000
+    # Security audit M4: tokens per UTC day ONE member may use, across plans, nutrition and the
+    # coach, so a single member can't use up the shared budget above (a quarter of it). Counted
+    # per process, like the budget. 0 = no per-member cap.
+    llm_member_daily_token_share: int = Field(default=45_000, ge=0)
 
     # Security M2: plan generations a member may start per rolling 24 h (replays don't count).
     plan_generations_per_day: int = Field(default=5, ge=1)

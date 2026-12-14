@@ -1,9 +1,17 @@
-# Vision fixture capture in CI (FR-05, M4 S0, ADR-0012).
+# Vision fixture capture in CI (FR-05, M4 S0, ADR-0012 and its amendments).
 # Downloads Pexels videos by id, runs /dev/capture headless in Chromium (the same page, worker and
-# model as live coaching) and pushes the derived landmark files plus small contact sheets to a
-# throwaway branch `fixtures/<exercise_id>-<run_id>`. Videos stay in the runner's temp folder and
-# are never committed. Run it from the Actions tab or:
+# model as live coaching) and pushes the derived landmark files to a throwaway branch
+# `fixtures/<exercise_id>-<run_id>`. Videos stay in the runner's temp folder and are never
+# committed. Contact sheets (frames of real people) never go to a public branch or artifact
+# (ADR-0012 amendment of 2026-12-15). Run it from the Actions tab or:
 #   gh workflow run vision-capture.yml -f exercise_id=push_up -f video_ids=123,456
+#
+# Two jobs, so no write token is ever in reach of untrusted code (ADR-0012 amendment of 2026-12-14):
+# - `capture` (contents: read) runs everything that executes repo or third-party code: pnpm
+#   install scripts, next dev, Chromium decoding downloaded videos. It uploads its output folder.
+# - `publish` (contents: write) checks nothing out and runs no repo code, node or pnpm: inline shell
+#   only. It downloads that folder, allow-lists it and pushes it.
+# Actions are pinned by full commit SHA (the tag in the comment is what the SHA resolved from).
 name: Vision capture
 
 on:
@@ -23,6 +31,11 @@ on:
         required: false
         default: lite,full
         type: string
+      publish_sheets:
+        description: Contact sheets to a private repository (needs the SHEETS_REPO secret; not implemented yet)
+        required: false
+        default: false
+        type: boolean
 
 permissions:
   contents: read
@@ -32,8 +45,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 120
     permissions:
-      # only to push the fixtures/<exercise_id>-<run_id> branch (never main; see the push step)
-      contents: write
+      contents: read
     env:
       # Inputs reach scripts only through env, and the driver validates them before use.
       EXERCISE_ID: ${{ inputs.exercise_id }}
@@ -43,11 +55,30 @@ jobs:
       # the driver runs apps/web/src/…/headless.ts directly (Node type stripping)
       NODE_OPTIONS: --disable-warning=MODULE_TYPELESS_PACKAGE_JSON
     steps:
-      - uses: actions/checkout@v4
+      # Before any code runs. Sheets of real people go only to a private repository; an artifact
+      # of a public repo is downloadable by any signed-in user, so it isn't private either.
+      - name: Contact sheets stay private
+        env:
+          PUBLISH_SHEETS: ${{ inputs.publish_sheets }}
+          SHEETS_REPO: ${{ secrets.SHEETS_REPO }}
+        run: |
+          set -euo pipefail
+          if [ "$PUBLISH_SHEETS" != "true" ]; then
+            echo "Contact sheets: not rendered, not published (ADR-0012, 2026-12-15)."
+            exit 0
+          fi
+          if [ -z "$SHEETS_REPO" ]; then
+            echo "::error::publish_sheets needs a SHEETS_REPO secret naming a private repository; refusing to run."
+            exit 1
+          fi
+          echo "::error::publish_sheets: the push to the private sheets repository is not implemented yet; refusing to run."
+          exit 1
+
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           persist-credentials: false
-      - uses: pnpm/action-setup@v4
-      - uses: actions/setup-node@v4
+      - uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1 # v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: 22
           cache: pnpm
@@ -59,7 +90,6 @@ jobs:
           mkdir -p "$work/videos" "$work/out"
           branch="$(node apps/web/scripts/vision-capture.mjs branch --exercise "$EXERCISE_ID" --run-id "$GITHUB_RUN_ID")"
           echo "WORK=$work" >> "$GITHUB_ENV"
-          echo "BRANCH=$branch" >> "$GITHUB_ENV"
           echo "Will push $branch"
 
       - run: pnpm install --frozen-lockfile
@@ -89,11 +119,12 @@ jobs:
           cat "$WORK/next.log"
           exit 1
 
-      - name: Capture landmarks and contact sheets
+      # --no-sheets: the step above refuses publish_sheets until the private repository push exists.
+      - name: Capture landmarks
         run: >-
           node apps/web/scripts/vision-capture.mjs capture --base http://localhost:3200
           --exercise "$EXERCISE_ID" --clips "$WORK/videos/clips.json" --models "$MODELS"
-          --out "$WORK/out"
+          --out "$WORK/out" --no-sheets
 
       # Clips that already have committed fixtures (e.g. the M2 squat set) are compared with them,
       # and the regression gate runs with the re-captures in place. Report only: never fails the job.
@@ -120,27 +151,79 @@ jobs:
             cat "$WORK/out/capture/comparison.md"
           } >> "$GITHUB_STEP_SUMMARY"
 
-      - name: Push the fixtures branch (never main, never video)
+      - name: Write the branch README
+        run: |
+          set -euo pipefail
+          node apps/web/scripts/vision-capture.mjs readme --out "$WORK/out" --run-id "$GITHUB_RUN_ID" \
+            --run-url "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" \
+            --commit "$GITHUB_SHA" ${GATE:+--gate "$GATE"}
+
+      - name: Delete the videos
+        if: always()
+        run: rm -rf "$RUNNER_TEMP/vision-capture/videos"
+
+      # Landmark numbers, manifest, README and the re-capture report only: no video, no sheets.
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: vision-capture-out
+          path: ${{ env.WORK }}/out
+          if-no-files-found: error
+          retention-days: 1
+
+  publish:
+    needs: capture
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      # only to push the fixtures/<exercise_id>-<run_id> branch (never main; see the push step)
+      contents: write
+    env:
+      EXERCISE_ID: ${{ inputs.exercise_id }}
+    # No checkout, no repo code, no node, no pnpm: the capture job's output is untrusted data here.
+    steps:
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: vision-capture-out
+          path: ${{ runner.temp }}/fixtures-out
+
+      - name: Check and push the fixtures branch (never main, never video, never sheets)
         env:
           GITHUB_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          out="$WORK/out"
-          node apps/web/scripts/vision-capture.mjs readme --out "$out" --run-id "$GITHUB_RUN_ID" \
-            --run-url "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" \
-            --commit "$GITHUB_SHA" ${GATE:+--gate "$GATE"}
-          # Allow-list what may be pushed: landmark JSON, the manifest/report, JPEG sheets.
-          bad="$(find "$out" -type f ! -name '*.landmarks.json' ! -path "$out/capture/*" ! -name README.md)"
-          bad+="$(find "$out/capture" -type f ! -name '*.jpg' ! -name '*.json' ! -name '*.md' ! -name '*.txt')"
-          bad+="$(find "$out" -type f -size +5M)"
-          # by content too, so a renamed video can't slip through
+          export LC_ALL=C
+          case "$EXERCISE_ID" in
+            bodyweight_squat | dumbbell_biceps_curl | push_up) ;;
+            *) echo "bad exercise $EXERCISE_ID"; exit 1 ;;
+          esac
+          case "$GITHUB_RUN_ID" in '' | *[!0-9]*) echo "bad run id"; exit 1 ;; esac
+          branch="fixtures/$EXERCISE_ID-$GITHUB_RUN_ID"
+          case "$branch" in fixtures/*) ;; *) echo "bad branch $branch"; exit 1 ;; esac
+          out="$RUNNER_TEMP/fixtures-out"
+          refuse() { if [ -n "$2" ]; then echo "refusing to push ($1):"; echo "$2"; exit 1; fi; }
+
+          # Contact sheets never go to a public branch (ADR-0012, 2026-12-15).
+          if [ -e "$out/capture/sheets" ] || [ -L "$out/capture/sheets" ]; then
+            echo "::warning::contact sheets found in the capture output; excluded from the push"
+            rm -rf -- "$out/capture/sheets"
+          fi
+          # Allow-list what may be pushed: regular files with plain names at known paths, landmark
+          # JSON, the manifest and the re-capture report, nothing over 5 MB.
+          refuse "not a regular file or folder" "$(find "$out" -mindepth 1 ! -type f ! -type d)"
+          refuse "hidden or unusual name" \
+            "$(find "$out" -mindepth 1 \( -name '.*' -o -name '*[!A-Za-z0-9._-]*' \))"
+          allowed="^(README\.md|data/evaluation-fixtures/vision/$EXERCISE_ID/[a-z0-9_]+\.landmarks\.json|capture/(manifest\.json|comparison\.md|gate\.txt))\$"
+          refuse "path not on the allow-list" \
+            "$(find "$out" -type f -printf '%P\n' | grep -Ev "$allowed" || true)"
+          refuse "over 5 MB" "$(find "$out" -type f -size +5M)"
+          # by content too, so a renamed video or image can't slip through
           command -v file > /dev/null
-          bad+="$(find "$out" -type f -exec file --mime-type -F '|' {} + \
-            | grep -Ev '\| *(image/jpeg|application/json|text/plain)$' || true)"
-          if [ -n "$bad" ]; then echo "refusing to push:"; echo "$bad"; exit 1; fi
-          case "$BRANCH" in fixtures/*) ;; *) echo "bad branch $BRANCH"; exit 1 ;; esac
+          refuse "content type" "$(find "$out" -type f -exec file --mime-type -F '|' {} + \
+            | grep -Ev '\| *(application/json|text/plain)$' || true)"
+          [ -n "$(find "$out" -type f -name '*.landmarks.json')" ] || { echo "no landmark files"; exit 1; }
+
           cd "$out"
-          git init -q -b "$BRANCH"
+          git init -q -b "$branch"
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A
@@ -149,13 +232,9 @@ jobs:
           auth="$(printf 'x-access-token:%s' "$GITHUB_TOKEN" | base64 -w0)"
           echo "::add-mask::$auth"
           git -c http.extraheader="AUTHORIZATION: basic $auth" push -q \
-            "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY.git" "HEAD:refs/heads/$BRANCH"
+            "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY.git" "HEAD:refs/heads/$branch"
           {
-            echo "## Pushed \`$BRANCH\`"
+            echo "## Pushed \`$branch\`"
             echo
             find . -path ./.git -prune -o -type f -print | sort | sed 's/^/- /'
           } >> "$GITHUB_STEP_SUMMARY"
-
-      - name: Delete the videos
-        if: always()
-        run: rm -rf "$RUNNER_TEMP/vision-capture/videos"

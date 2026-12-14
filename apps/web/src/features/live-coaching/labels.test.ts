@@ -1,8 +1,10 @@
 import { describe, expect, it } from "vitest";
 import type { TrackingSnapshot } from "./engine/tracking";
 import { announcement, guidance } from "./labels";
+import { placementFor } from "./positioning";
 import { LANDMARK_STRIDE, POSE_LANDMARK_COUNT } from "./worker/protocol";
 
+const SQUAT = placementFor({ id: "bodyweight_squat" });
 const REQUIRED = ["left_hip", "left_knee", "left_ankle", "left_shoulder"] as const;
 const tracking = (patch: Partial<TrackingSnapshot> = {}): TrackingSnapshot => ({
   status: "tracking",
@@ -31,14 +33,14 @@ describe("guidance (FR-04 placement)", () => {
     ["slow_device", "This device is too slow to count reliably"],
     ["unsupported_view", "Turn side-on"],
   ] as const)("%s → %s", (issue, title) => {
-    const g = guidance(tracking({ status: "unreliable", issue }), null, REQUIRED);
+    const g = guidance(tracking({ status: "unreliable", issue }), null, REQUIRED, SQUAT);
     expect(g.title).toBe(title);
     expect(g.tone).not.toBe("ok");
   });
 
   it("suggests moving closer when the body is small in the frame", () => {
-    expect(guidance(tracking(), body(0.4, 0.6), REQUIRED).title).toMatch(/closer/);
-    expect(guidance(tracking(), body(0.2, 0.85), REQUIRED).title).toBe("Tracking");
+    expect(guidance(tracking(), body(0.4, 0.6), REQUIRED, SQUAT).title).toMatch(/closer/);
+    expect(guidance(tracking(), body(0.2, 0.85), REQUIRED, SQUAT).title).toBe("Tracking");
   });
 
   it("never diagnoses the person, only the view", () => {
@@ -49,7 +51,7 @@ describe("guidance (FR-04 placement)", () => {
       "low_visibility",
       "slow_device",
     ] as const) {
-      const { title, detail } = guidance(tracking({ issue }), null, REQUIRED);
+      const { title, detail } = guidance(tracking({ issue }), null, REQUIRED, SQUAT);
       expect(`${title} ${detail}`).not.toMatch(/injur|pain|wrong|bad form|unsafe/i);
     }
   });

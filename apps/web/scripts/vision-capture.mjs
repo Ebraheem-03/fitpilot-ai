@@ -3,7 +3,7 @@
 // and fixture builder as a person using the tool, so a landmarks.json written here is the one the
 // "Download landmarks.json" button would save. Used by .github/workflows/vision-capture.yml.
 //
-//   fetch      --exercise <id> --ids "1,2" --out <dir>          Pexels API → <dir>/pexels_<id>.mp4 + clips.json
+//   fetch      --exercise <id> --ids "1,2" --out <dir>          Pexels → <dir>/pexels_<id>.mp4 + clips.json
 //   capture    --base <url> --exercise <id> --clips <clips.json> --models lite,full --out <dir> [--no-sheets]
 //   file       --base <url> --exercise <id> --video <file> --clip-id <id> --model lite --fps 30 --out <dir> [--no-sheets]
 //   mannequin  --base <url> --view side|front --loops 6 --hidden 3 --model lite --clip-id <id> --out <dir>
@@ -27,6 +27,7 @@ import {
   captureFps,
   clipIdFor,
   compareFixtures,
+  downloadPexelsVideo,
   fixturesBranch,
   fixturesReadme,
   parseExerciseId,
@@ -111,10 +112,15 @@ async function fetchPexels() {
       ? JSON.parse(readFileSync(existing, "utf8")).source
       : undefined;
     const file = pickPexelsFile(video, prefer);
-    const dl = await fetch(file.link, { signal: AbortSignal.timeout(180_000) });
-    if (!dl.ok) throw new Error(`download of video ${id} → HTTP ${dl.status}`);
-    const buf = Buffer.from(await dl.arrayBuffer());
-    if (buf.length > MAX_VIDEO_BYTES) throw new Error(`video ${id} is ${buf.length} bytes`);
+    // every redirect hop is checked against videos.pexels.com, and the body is capped while read
+    const dl = await downloadPexelsVideo(file.link, {
+      fetch,
+      maxBytes: MAX_VIDEO_BYTES,
+      signal: AbortSignal.timeout(180_000),
+    }).catch((error) => {
+      throw new Error(`video ${id}: ${error instanceof Error ? error.message : String(error)}`);
+    });
+    const buf = Buffer.from(dl.bytes.buffer, dl.bytes.byteOffset, dl.bytes.byteLength);
     const path = join(out, `pexels_${id}.mp4`);
     writeFileSync(path, buf);
     clips.push({
@@ -128,7 +134,9 @@ async function fetchPexels() {
       ),
       path,
     });
-    log(`fetched ${id}: ${file.width}×${file.height} @ ${file.fps} fps, ${buf.length} bytes`);
+    log(
+      `fetched ${id}: ${file.width}×${file.height} @ ${file.fps} fps, ${buf.length} bytes, ${dl.redirects} redirect(s)`,
+    );
   }
   writeFileSync(join(out, "clips.json"), JSON.stringify({ exercise_id: exercise, clips }, null, 2));
 }

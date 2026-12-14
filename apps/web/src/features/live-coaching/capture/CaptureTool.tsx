@@ -248,7 +248,7 @@ export function CaptureTool() {
           >
             <option value="file">Local video file</option>
             <option value="mannequin" disabled={!hasMannequin}>
-              Synthetic mannequin (squat only)
+              Synthetic mannequin (squat and push-up feeds)
             </option>
           </select>
         </label>

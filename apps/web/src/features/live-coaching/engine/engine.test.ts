@@ -6,6 +6,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { feedFrameAt, type FeedPlan, SHALLOW_MOTION } from "../bench/feed-timeline";
 import { SessionRecorder } from "../recording/recorder";
 import {
+  type Analyzer,
   type EngineDeps,
   type EngineOptions,
   LiveEngine,
@@ -37,6 +38,7 @@ function harness(
     frameMs?: number;
     camera?: () => Promise<MediaStream>;
     options?: EngineOptions;
+    analyzer?: () => Analyzer;
   } = {},
 ) {
   const track = new FakeTrack();
@@ -56,7 +58,7 @@ function harness(
       sources.push(s);
       return s;
     },
-    createAnalyzer: () => new SquatAnalyzer(),
+    createAnalyzer: opts.analyzer ?? (() => new SquatAnalyzer()),
     grabFrame: async () => ({ close() {} }) as ImageBitmap,
     sampleLuma: () => 0.5,
     scheduleFrame: (cb) => {
@@ -369,6 +371,101 @@ describe("LiveEngine (FR-04 live session, ADR-0010 §8)", () => {
     expect(h.snap().tracking).toMatchObject({ status: "unreliable", issue: "slow_device" });
     // the fps window needs ~2 s to fill; the lead-in is standing, so nothing can be counted
     expect(h.snap().reps).toBe(0);
+  });
+});
+
+describe("LiveEngine: the count and the status the member sees (FR-04, principle 3)", () => {
+  it("never moves the count on a frame the analyzer called unreliable; the shown status may lag by its settle time", async () => {
+    // scripted analyzer: unreliable for 1.5 s, then reliable. It misbehaves on purpose: on an
+    // unreliable frame (n === 10) it reports a completed rep and a higher count. The engine must
+    // not show that count; the rep is shown once a reliable frame reports it (n === 45).
+    let n = 0;
+    const scripted = (): Analyzer => ({
+      reset: () => {},
+      step: () => {
+        const reliable = n >= 45;
+        const reps = n >= 10 ? 1 : 0;
+        const result = {
+          phase: "top",
+          reps,
+          repCompleted: n === 10 || n === 45,
+          tracking: { reliable, confidence: reliable ? 0.9 : 0.3 },
+          features: null,
+          cues: [],
+        };
+        n += 1;
+        return result;
+      },
+    });
+    const h = harness({ analyzer: scripted });
+    await h.engine.start();
+    const seen: { reps: number; status: string; analyzed: number }[] = [];
+    await h.play(3000, () =>
+      seen.push({ reps: h.snap().reps, status: h.snap().tracking.status, analyzed: n }),
+    );
+    // the analyzer claimed the rep at frame 10 (unreliable): nothing was shown until frame 45
+    const unreliableFrames = seen.filter((f) => f.analyzed > 10 && f.analyzed <= 45);
+    expect(unreliableFrames.length).toBeGreaterThan(0);
+    for (const f of unreliableFrames) expect(f.reps).toBe(0);
+    expect(seen.find((f) => f.reps === 1)!.analyzed).toBeGreaterThan(45);
+    // the frame that completed the rep: the member was still shown "unreliable" (the monitor
+    // waits 300 ms before changing what it shows), and it settles to "tracking" soon after
+    const at = seen.findIndex((f) => f.reps === 1);
+    expect(at).toBeGreaterThan(0);
+    expect(seen[at]!.status).toBe("unreliable");
+    expect(seen.slice(at).some((f) => f.status === "tracking")).toBe(true);
+  });
+});
+
+describe("LiveEngine: the recorded set agrees with the count shown (FR-06/07, principle 3)", () => {
+  it("records no rep and no cue for a rep the analyzer claimed on an unreliable frame; count, events and summary agree", async () => {
+    // scripted analyzer: on unreliable frame 10 it claims a rep and offers a cue; from frame 45 it
+    // is reliable, still reporting reps 1 (it never reports that rep again as completed), and
+    // genuinely completes a second rep at frame 90
+    let n = 0;
+    const scripted = (): Analyzer => ({
+      reset: () => {},
+      step: () => {
+        const reliable = n >= 45;
+        const reps = n >= 90 ? 2 : n >= 10 ? 1 : 0;
+        const claimed = n === 10;
+        const result = {
+          phase: "top",
+          reps,
+          repCompleted: claimed || n === 90,
+          tracking: { reliable, confidence: reliable ? 0.9 : 0.3 },
+          features: null,
+          cues: claimed
+            ? [
+                {
+                  rule_id: "squat.depth.shallow",
+                  ruleset_version: 4,
+                  message_id: "squat_depth_shallow_v1",
+                  message: "Try sitting a little deeper if it feels comfortable.",
+                  measurements: { min_knee_angle: 130 },
+                  priority: 1,
+                },
+              ]
+            : [],
+        };
+        n += 1;
+        return result;
+      },
+    });
+    const recorder = new SessionRecorder({ exerciseId: "bodyweight_squat" });
+    const h = harness({ analyzer: scripted, options: { recorder } });
+    await h.engine.start();
+    await h.play(4000);
+    // the displayed count only gained the rep a reliable frame completed
+    expect(h.snap().reps).toBe(1);
+    h.engine.stop();
+    const events = recorder.events;
+    const reps = events.filter((e) => e.type === "rep_completed");
+    expect(reps).toHaveLength(1);
+    expect(reps[0]).toMatchObject({ rep_index: 0 });
+    expect(events.filter((e) => e.type === "feedback_shown")).toEqual([]);
+    // the saved set says what the member was shown
+    expect(events.find((e) => e.type === "set_completed")).toMatchObject({ reps: 1 });
   });
 });
 

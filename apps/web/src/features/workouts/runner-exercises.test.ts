@@ -1,4 +1,6 @@
-import type { ExerciseContract, PlannedExercise } from "@fitpilot/exercise-contracts";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+import { ExerciseContract, type PlannedExercise } from "@fitpilot/exercise-contracts";
 import { describe, expect, it } from "vitest";
 import { resolveRunnerExercises } from "./runner-exercises";
 
@@ -28,5 +30,33 @@ describe("resolveRunnerExercises", () => {
     );
     expect(missing).toEqual(["retired_move"]);
     expect(exercises.map((e) => e.id)).toEqual(["bodyweight_squat"]);
+  });
+});
+
+describe("resolveRunnerExercises with the real catalogue (M4 S4)", () => {
+  const load = (id: string) =>
+    ExerciseContract.parse(
+      JSON.parse(
+        readFileSync(join(__dirname, `../../../../../data/exercise-catalog/${id}.json`), "utf8"),
+      ),
+    );
+  const catalogue = ["bodyweight_squat", "push_up", "dumbbell_biceps_curl", "plank"].map(load);
+
+  it("tracks exactly the exercises that have an analyzer, picked by exercise_id", () => {
+    const { exercises } = resolveRunnerExercises(
+      catalogue.map((e) => planned(e.id)),
+      catalogue,
+    );
+    expect(Object.fromEntries(exercises.map((e) => [e.id, e.tracked]))).toEqual({
+      bodyweight_squat: true,
+      push_up: true,
+      dumbbell_biceps_curl: false, // curl tracking is deferred to M5 (owner decision 2026-12-14, ADR-0015)
+      plank: false,
+    });
+  });
+
+  it("carries the catalogue's camera views to the live page, not a hard-coded view", () => {
+    const { exercises } = resolveRunnerExercises([planned("push_up")], catalogue);
+    expect(exercises[0]!.camera_views).toEqual(["side"]);
   });
 });

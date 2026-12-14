@@ -1,6 +1,7 @@
 "use client";
 
 import type {
+  CameraView,
   LandmarkName,
   PlannedExercise,
   SessionEvent,
@@ -44,6 +45,8 @@ export interface RunnerExercise {
   prescription: "reps" | "duration";
   instructions: string[];
   required_landmarks: readonly LandmarkName[];
+  /** the catalogue's camera views (placement guidance) */
+  camera_views?: readonly CameraView[];
   planned: PlannedExercise;
 }
 
@@ -89,7 +92,7 @@ function usePendingCount(userId: string, sessionId: string): number {
 
 /**
  * Today's workout (FR-07): the current exercise and set, its target, the rest between sets, the
- * instructions and a link to the demo. Camera-tracked exercises (the squat) are counted live by
+ * instructions and a link to the demo. Camera-tracked exercises (the squat and the push-up) are counted live by
  * `LiveCoach`; everything else is logged by hand, and any exercise can be skipped. The member
  * can rate each set and the workout, then complete it. Everything is recorded as `SessionEvent`s
  * in the on-device outbox, which sends them in the background and before completing.
@@ -559,6 +562,7 @@ function SetEntry({
           id: exercise.id,
           name: exercise.name,
           required_landmarks: exercise.required_landmarks,
+          camera_views: exercise.camera_views,
         }}
         userId={userId}
         sessionId={sessionId}

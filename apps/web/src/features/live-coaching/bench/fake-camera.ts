@@ -1,10 +1,10 @@
 import { AvatarSource } from "./avatar-source";
-import { feedDurationMs, feedFrameAt, type FeedPlan } from "./feed-timeline";
+import { feedDurationMs, feedFrameAt, type FeedPlan, feedSourceOf } from "./feed-timeline";
 
 export type { FeedPlan } from "./feed-timeline";
 
 /**
- * Builds the e2e camera feed (ADR-0010 §8): the mannequin squatting, as raw I420 frames that
+ * Builds the e2e camera feed (ADR-0010 §8): the mannequin doing the plan's exercise (squat or push-up), as raw I420 frames that
  * Playwright writes to a .y4m for Chrome's --use-file-for-fake-video-capture. Ground truth is
  * known: a standing lead-in, then one rep per loop (full or shallow, `feed-timeline.ts`), with
  * "hidden" loops showing an empty room.
@@ -23,8 +23,9 @@ export class FakeCameraFeed {
   }
 
   static async create(canvas: HTMLCanvasElement, plan: FeedPlan) {
-    const avatar = new AvatarSource(canvas, plan.width, plan.height);
-    await avatar.load("/exercises/bodyweight_squat/squat.glb");
+    const source = feedSourceOf(plan);
+    const avatar = new AvatarSource(canvas, plan.width, plan.height, "side", source.camera);
+    await avatar.load(source.glb);
     return new FakeCameraFeed(avatar, plan);
   }
 

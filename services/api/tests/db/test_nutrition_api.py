@@ -293,7 +293,8 @@ def test_screening_refers_to_a_professional_without_a_plan(
     assert fake.calls == [] and rows(db, sub) == 0
     logged = "\n".join(JsonFormatter().format(x) for x in caplog.records if x.name != "httpx")
     assert reason not in logged and "screening" not in logged
-    assert '"event": "nutrition.referred"' in logged
+    # a referral is not logged at all (it is only counted), so no record says one happened
+    assert "referred" not in logged and "referral" not in logged
 
 
 @pytest.mark.parametrize("target", [1000, 4000])

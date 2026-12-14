@@ -1,6 +1,6 @@
 # ADR-0012: Vision fixture capture runs in GitHub Actions and lands on throwaway branches
 
-- **Status:** proposed (owner to accept: it needs a repository secret and puts contact sheets of Pexels footage on a public branch, see Consequences)
+- **Status:** accepted (owner, 2026-12-14), with the amendment that contact sheets of real people go only to a private repository and never to a public branch (see the 2026-12-15 amendment)
 - **Date:** 2026-12-12
 - **Requirements:** FR-05 (reproducible tests on representative recorded inputs), blueprint §14, principle 5 (no raw video stored)
 - **Builds on:** ADR-0010 (pose runtime: fixtures come from the runtime model, auto delegate), M2 S2/S3 capture practice (`data/evaluation-fixtures/README.md`)
@@ -59,3 +59,25 @@ Coordinates are normalised image units. The full model's largest jump is on the 
 ## Amendment, 2026-12-13: capture without a Pexels API key
 
 Pexels paused issuing new API keys, so the repository has no `PEXELS_API_KEY`. The API was only used to look up each video's download address; the files on `videos.pexels.com` are public. Without the secret, `vision-capture.mjs fetch` now reads `data/evaluation-fixtures/pexels-sources.json`, which records for each clip the same fields the API returns (page URL, creator, duration, and one mp4 rendition: the smallest with a short side of at least 360 px, or the rendition of an existing fixture), read from the clip's public Pexels page. Each id must be listed under the exercise being captured, and `pickPexelsFile` still only accepts https links on `videos.pexels.com`. The file holds addresses and credits only, never video. Adding clips means adding entries to that file in a PR. If a key becomes available, the API path is used as before.
+
+## Amendment, 2026-12-14: no write token near untrusted code; pinned actions; checked downloads
+
+The M4 security audit found that `contents: write` covered the whole capture job, and the push step ran repo code (`vision-capture.mjs readme`) with `GITHUB_TOKEN` in its environment. Earlier steps in the same job run untrusted code: pnpm install scripts, `next dev`, and Chromium decoding downloaded videos. Any of them could rewrite the script or shim `git` on `PATH` and push anywhere. The workflow is now split:
+
+1. **`capture` (`contents: read`)** does everything that runs code: install, download, capture, the re-capture check and the branch README. It uploads the output folder as an artifact (1 day retention). The videos stay outside that folder and are deleted, as before.
+2. **`publish` (`contents: write`)** checks nothing out and runs no repo code, node or pnpm. It downloads the artifact and checks it with inline shell in the workflow file, treating it as untrusted data. The checks: branch name rebuilt from the validated inputs (`fixtures/` prefix); only regular files and folders, so no symlinks; plain names with no hidden files such as `.git`; a path allow-list (`README.md`, `data/evaluation-fixtures/vision/<exercise_id>/*.landmarks.json`, `capture/{manifest.json,comparison.md,gate.txt}`); at most 5 MB per file; content type `application/json` or `text/plain`. Then it pushes, and the token is used for that push only. The job summaries are unchanged.
+
+**Actions are pinned by full commit SHA**, with the tag in a comment. The SHAs were read from the `Set up job` log of this repository's own runs, where the runner prints the SHA each tag resolved to, because the action repositories weren't reachable from the session.
+
+**Downloads follow redirects by hand.** `fetch` followed redirects by default, so the `videos.pexels.com` check covered only the first hop, and the whole body was read into memory before the size check. `downloadPexelsVideo` in `headless.ts` now fetches with `redirect: "manual"` and checks every `Location` with `pexelsVideoUrl` before requesting it: https only, `videos.pexels.com` only, no credentials, no explicit port, at most 3 redirects. It streams the body and cancels it as soon as it passes `MAX_VIDEO_BYTES`, or before reading anything if `Content-Length` already does. Both helpers are unit-tested with a fake `fetch`. Capture, outputs, the comparison and the gate are unchanged.
+
+## Amendment, 2026-12-15: contact sheets of real people stay private
+
+Contact sheets are frames of identifiable people, so they no longer go to public branches. An Actions artifact isn't private either, because any signed-in GitHub user can download the artifacts of a public repository. (The status line above is left for the owner to set.)
+
+1. Contact sheets of real people go only to a private repository. That needs a fine-grained token secret (`SHEETS_REPO` plus its token), which doesn't exist yet.
+2. Until it exists, the workflow doesn't publish sheets anywhere. `capture` runs with `--no-sheets`, so none are rendered or uploaded. `publish` removes any `capture/sheets/` it finds before the allow-list, which no longer admits JPEG. The new input `publish_sheets` defaults to false. With it set to true, the run stops before checkout: with an error if the `SHEETS_REPO` secret is missing, and otherwise because the private push isn't implemented yet. The private push is a follow-up.
+3. Landmark JSON files are derived numbers, not images, so they still go to the public `fixtures/*` branch. So do the manifest, the README and the re-capture report.
+4. The seven runs before this change pushed sheets to public branches. Those branches are all deleted, but their commits may stay reachable by SHA until GitHub garbage-collects them.
+
+Until the private repository exists, new clips can't be labelled from CI sheets. Label from the video itself, or capture locally with `vision-capture.mjs file`, which still renders sheets on your own machine. This supersedes the sheet parts of Decision §4–§5 and the "Public branch content" consequence.
