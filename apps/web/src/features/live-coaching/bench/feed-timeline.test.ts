@@ -1,5 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { feedDurationMs, feedFrameAt, type FeedPlan, SHALLOW_MOTION } from "./feed-timeline";
+import {
+  feedDurationMs,
+  feedFrameAt,
+  feedSourceOf,
+  type FeedPlan,
+  SHALLOW_MOTION,
+} from "./feed-timeline";
 
 const base: FeedPlan = {
   width: 320,
@@ -37,5 +43,33 @@ describe("feed timeline (ADR-0010 §8 synthetic camera)", () => {
     const loop1 = 1000 + SHALLOW_MOTION.loopMs + 10;
     expect(feedFrameAt(shallow, 4000, loop1).hidden).toBe(true);
     expect(feedFrameAt(shallow, 4000, loop1 + SHALLOW_MOTION.loopMs).hidden).toBe(false);
+  });
+});
+
+describe("feed sources (which mannequin clip, framed how)", () => {
+  it("defaults to the squat clip with the unchanged camera, so existing feeds are untouched", () => {
+    expect(feedSourceOf(base)).toMatchObject({
+      glb: "/exercises/bodyweight_squat/squat.glb",
+      camera: { distance: 3.4, height: 1.0, targetHeight: 0.85 },
+    });
+  });
+
+  it("frames the push-up from floor level, nearer and lower than the standing camera", () => {
+    const squat = feedSourceOf(base);
+    const pushUp = feedSourceOf({ ...base, exercise: "push_up" });
+    expect(pushUp.glb).toBe("/exercises/push_up/push_up.glb");
+    expect(pushUp.camera.height).toBeLessThan(0.6);
+    expect(pushUp.camera.targetHeight).toBeLessThan(squat.camera.targetHeight);
+    expect(pushUp.camera.distance).toBeLessThan(squat.camera.distance);
+    // a little off dead side-on: see the comment on FEED_SOURCES for why the mannequin needs it
+    expect(Math.abs(pushUp.camera.lateral ?? 0)).toBeGreaterThan(0.3);
+    expect(Math.abs(pushUp.camera.lateral ?? 0)).toBeLessThan(1.2);
+  });
+
+  it("a push-up feed loops the 4.4 s clip and shows an empty room for its hidden loop", () => {
+    const plan: FeedPlan = { ...base, exercise: "push_up" };
+    expect(feedFrameAt(plan, 4400, 1000 + 2400).clipMs).toBe(2400);
+    expect(feedFrameAt(plan, 4400, 1000 + 4400 + 100)).toEqual({ clipMs: 100, hidden: true });
+    expect(feedDurationMs(plan, 4400)).toBe(1000 + 3 * 4400);
   });
 });

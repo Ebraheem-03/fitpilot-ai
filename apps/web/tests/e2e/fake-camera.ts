@@ -41,7 +41,29 @@ export const SHALLOW_FEED_PLAN: FeedPlan = {
 };
 export const SHALLOW_FEED_REPS = 6;
 
+export const PUSH_UP_CAMERA_Y4M = join(__dirname, ".generated", "mannequin-push-up.y4m");
+
+/**
+ * The push-up feed (live-push-up.spec.ts, M4 S4): the push-up mannequin from a low side camera
+ * (`feedSourceOf`), 10 s in the starting plank (model download + warm-up; the member starts from
+ * the top), then 6 push-ups of 4.4 s (the clip); loop 3 shows an empty room. Ground truth: 5
+ * reps, all full depth.
+ */
+export const PUSH_UP_FEED_PLAN: FeedPlan = {
+  exercise: "push_up",
+  width: 320,
+  height: 240,
+  fps: 15,
+  leadInMs: 10_000,
+  loops: 6,
+  hiddenLoops: [3],
+};
+export const PUSH_UP_FEED_REPS = 5;
+
+// TODO(M4 S1, FR-05): CURL_CAMERA_Y4M + CURL_FEED_PLAN (+ a `curl` entry in feed-timeline's
+// FEED_SOURCES, front or side camera as the catalogue declares) and a `live-curl.spec.ts`.
 export const FEEDS = [
   { path: FAKE_CAMERA_Y4M, plan: FEED_PLAN },
   { path: SHALLOW_CAMERA_Y4M, plan: SHALLOW_FEED_PLAN },
+  { path: PUSH_UP_CAMERA_Y4M, plan: PUSH_UP_FEED_PLAN },
 ];

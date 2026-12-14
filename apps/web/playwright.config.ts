@@ -1,5 +1,5 @@
 import { defineConfig, devices } from "@playwright/test";
-import { FAKE_CAMERA_Y4M, SHALLOW_CAMERA_Y4M } from "./tests/e2e/fake-camera";
+import { FAKE_CAMERA_Y4M, PUSH_UP_CAMERA_Y4M, SHALLOW_CAMERA_Y4M } from "./tests/e2e/fake-camera";
 
 // Dedicated ports so e2e never reuses a dev server that may point at the hosted Supabase project.
 // Run via `make e2e` (scripts/e2e.sh), which provides a local Supabase stack + env (ADR-0003).
@@ -24,6 +24,7 @@ export default defineConfig({
       testIgnore: [
         /live-coaching\.spec\.ts/,
         /live-cues\.spec\.ts/,
+        /live-push-up\.spec\.ts/,
         /workout-journey\.spec\.ts/,
         /workout-tracked\.spec\.ts/,
         /\.setup\.ts/,
@@ -52,6 +53,18 @@ export default defineConfig({
         ...devices["Desktop Chrome"],
         launchOptions: {
           args: [...FAKE_MEDIA, `--use-file-for-fake-video-capture=${SHALLOW_CAMERA_Y4M}`],
+        },
+      },
+    },
+    // M4 S4: the same real model on the push-up mannequin from a floor-level side camera.
+    {
+      name: "live-push-up",
+      testMatch: [/live-push-up\.spec\.ts/],
+      dependencies: ["fake-camera"],
+      use: {
+        ...devices["Desktop Chrome"],
+        launchOptions: {
+          args: [...FAKE_MEDIA, `--use-file-for-fake-video-capture=${PUSH_UP_CAMERA_Y4M}`],
         },
       },
     },

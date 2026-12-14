@@ -9,7 +9,7 @@ import { FEEDS } from "./fake-camera";
  * --use-file-for-fake-video-capture. Cached by plan, so each is built once per checkout/CI job.
  */
 setup("build the synthetic camera feeds", async ({ page }) => {
-  setup.setTimeout(360_000);
+  setup.setTimeout(480_000);
   for (const { path, plan } of FEEDS) await build(page, path, plan);
 });
 
