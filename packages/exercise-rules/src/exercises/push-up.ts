@@ -31,12 +31,26 @@ type Side = "left" | "right";
  *   maxHandDriftToTorso). A set that starts on the way down or at the bottom on the very first
  *   tracked frame counts its press back up (the fixture labels count a rep whose bottom and
  *   return are visible); a rep lost mid-set is never resumed.
- * - Rule push_up.depth.shallow (priority 1): on a counted rep, smallest elbow angle >
- *   shallowElbowAngle → "Try lowering your chest a little further if it feels comfortable."
- *   (push_up_depth_shallow_v1). Measurements: min_elbow_angle_deg. Can only fire between
+ *   Note for live use (M4 S4): on a camera feed this means the first rep can be counted
+ *   without its descent ever being seen, if the member is already low when tracking starts.
+ *   That is the labels' definition of a rep, kept on purpose; the live page should start the
+ *   analyzer when the member is in position, or say that the first rep may count from the
+ *   bottom.
+ * - Rule push_up.depth.shallow (priority 1): on a counted rep, the bottom reads above
+ *   shallowElbowAngle on both estimates: the smoothed minimum (which lags on a short, fast
+ *   bottom) and the lowest median of `bottomMedianFrames` raw frames (which ignores a single
+ *   glitched frame and needs that many frames to exist) → "Try lowering your chest a little
+ *   further if it feels comfortable." (push_up_depth_shallow_v1). Measurements:
+ *   min_elbow_angle_deg, the lower of the two estimates. Can only fire between
  *   shallowElbowAngle and countMaxElbowAngle (a shallower dip isn't counted at all).
- *   _Uncalibrated._ Every labelled rep is full depth (smallest elbow angle per rep 44–94°), so
- *   the gate shows it stays quiet on 57 judged reps, never that it fires.
+ *   _Tuned and uncalibrated._ 100° was not derived from shallow reps, because there are none:
+ *   it was moved from 110° to fit under countMaxElbowAngle, which the burpee clip set. On the
+ *   57 labelled full-depth reps the judged bottom is 43–91° (lite), so the margin to the
+ *   deepest one is ~9°. Within a bottom the lite model jitters little (median 0.5°, p90 1.8°
+ *   frame to frame), but the full model reads two of the same reps at 96.7° and 97.4°: the
+ *   model alone moves a bottom by ~7°, and camera angle and arm foreshortening can move it
+ *   more. So a real full-depth rep can still be told to go lower. The gate shows the rule
+ *   stays quiet on 57 judged reps, never that it fires; calibrate on recorded shallow reps.
  * - Rule push_up.hips.sag (priority 2): on a counted rep, the largest smoothed hip sag >
  *   maxHipSagDeg → "Try keeping your hips in line with your shoulders and heels."
  *   (push_up_hips_sag_v1). Measurements: hip_sag_deg. Only a sag counts (hips below the line);
@@ -60,7 +74,10 @@ type Side = "left" | "right";
  * - view on time-smoothed evidence, maxShoulderToTorso 0.62: two side views filmed slightly
  *   from the front measure 0.50–0.53 (median), clear three-quarter views 0.7–1.0.
  * Result: counting P 0.98 (56/57) / R 0.98 (56/57); refusal 36/41 (88%); 0 cues on 104 judged
- * reps. The miss is the first rep after a hands-walk set-up; the false count is a fourth rep the
+ * reps: 57 for push_up.depth.shallow and 47 for push_up.hips.sag. The sag rule alone is under
+ * the gate's 50-rep minimum; it passes only because the gate pools judged reps across rules
+ * (`min_judged_negatives`), as it does for the squat. Treat the sag evidence as thinner than
+ * the total suggests. The miss is the first rep after a hands-walk set-up; the false count is a fourth rep the
  * labels leave out because the clip ends as the arms straighten. The 5 leaks: a ~40° view
  * whose landmark evidence overlaps the oblique side views (9 counts), a stability-ball decline
  * that looks like a floor push-up in 2D (4), a handheld clip labelled three-quarter that the
@@ -104,8 +121,13 @@ export interface PushUpRuleset {
   /** EMA time constant for the view evidence (shoulder width, yaw): the view's hysteresis */
   readonly viewSmoothingTauMs: number;
   readonly maxGapMs: number;
-  /** depth cue: smallest elbow angle in a counted rep above this (uncalibrated) */
+  /**
+   * depth cue: the rep's bottom must read above this on both estimates (smoothed minimum and the
+   * minimum of a running median over `bottomMedianFrames` raw frames). Tuned, uncalibrated.
+   */
   readonly shallowElbowAngle: number;
+  /** raw frames in the running median that judges the bottom for the depth cue (odd, ≥ 3) */
+  readonly bottomMedianFrames: number;
   /** hip-sag cue: hips this far below the shoulder–ankle line, deg (uncalibrated) */
   readonly maxHipSagDeg: number;
 }
@@ -129,8 +151,9 @@ export const PUSH_UP_RULESET: PushUpRuleset = {
   minYawDeg: 65,
   viewSmoothingTauMs: 300,
   maxGapMs: 1000,
-  /** _uncalibrated_: no shallow rep in the fixtures (see the rule notes above) */
+  /** _tuned, uncalibrated_: no shallow rep in the fixtures (see the rule notes above) */
   shallowElbowAngle: 100,
+  bottomMedianFrames: 3,
   /** _uncalibrated_: no sagging rep in the fixtures (see the rule notes above) */
   maxHipSagDeg: 25,
 };
@@ -212,6 +235,9 @@ export class PushUpAnalyzer {
   private outOfFrame = false;
   private repStartedAt: number | null = null;
   private minElbowThisRep = Infinity;
+  /** the rep's last raw elbow angles, and the lowest running median of them (depth cue) */
+  private rawElbows: number[] = [];
+  private minMedianElbowThisRep = Infinity;
   private maxSagThisRep = -Infinity;
   /** where the hand was when the rep started, and the furthest it moved since (torso lengths) */
   private hand: { x: number; y: number } | null = null;
@@ -295,7 +321,7 @@ export class PushUpAnalyzer {
       this.repStartedAt = tMs;
       this.hand = m.wrist;
       this.handDrift = 0;
-      this.track(m.elbow);
+      this.track(m.elbow, m.elbow);
     }
 
     switch (this.phase) {
@@ -306,20 +332,20 @@ export class PushUpAnalyzer {
           this.repStartedAt = tMs;
           this.hand = m.wrist;
           this.handDrift = 0;
-          this.track(elbow);
+          this.track(elbow, m.elbow);
         }
         break;
       case "lowering":
-        this.track(elbow);
+        this.track(elbow, m.elbow);
         if (elbow <= this.cfg.bottomElbowAngle) this.phase = "bottom";
         else if (up) this.phase = "pressing"; // turned early
         break;
       case "bottom":
-        this.track(elbow);
+        this.track(elbow, m.elbow);
         if (up) this.phase = "pressing";
         break;
       case "pressing":
-        this.track(elbow);
+        this.track(elbow, m.elbow);
         if (elbow >= this.cfg.topElbowAngle) {
           const dur = this.repStartedAt === null ? 0 : tMs - this.repStartedAt;
           if (
@@ -369,8 +395,15 @@ export class PushUpAnalyzer {
     this.abandonRep();
   }
 
-  private track(elbow: number) {
+  /** `elbow` is the smoothed angle, `raw` this frame's measurement */
+  private track(elbow: number, raw: number) {
     this.minElbowThisRep = Math.min(this.minElbowThisRep, elbow);
+    const n = this.cfg.bottomMedianFrames;
+    this.rawElbows.push(raw);
+    if (this.rawElbows.length > n) this.rawElbows.shift();
+    if (this.rawElbows.length === n) {
+      this.minMedianElbowThisRep = Math.min(this.minMedianElbowThisRep, median(this.rawElbows));
+    }
     if (this.sag !== null) this.maxSagThisRep = Math.max(this.maxSagThisRep, this.sag);
   }
 
@@ -378,10 +411,14 @@ export class PushUpAnalyzer {
   private evaluateRep(): FeedbackCue[] {
     const v = this.cfg.version;
     const cues: FeedbackCue[] = [];
-    if (this.minElbowThisRep > this.cfg.shallowElbowAngle) {
-      cues.push(
-        cueFor("push_up.depth.shallow", v, { min_elbow_angle_deg: round(this.minElbowThisRep) }),
-      );
+    // Shallow only on evidence that holds up: the smoothed minimum (which lags on a short,
+    // fast bottom) and the lowest median of `bottomMedianFrames` raw frames (which ignores a
+    // single glitched frame) must both read above the threshold, and the median needs that many
+    // frames at all. The cue reports the lower of the two, so its number is never above what
+    // either estimate saw.
+    const bottom = Math.min(this.minElbowThisRep, this.minMedianElbowThisRep);
+    if (Number.isFinite(this.minMedianElbowThisRep) && bottom > this.cfg.shallowElbowAngle) {
+      cues.push(cueFor("push_up.depth.shallow", v, { min_elbow_angle_deg: round(bottom) }));
     }
     if (this.maxSagThisRep > this.cfg.maxHipSagDeg) {
       cues.push(cueFor("push_up.hips.sag", v, { hip_sag_deg: round(this.maxSagThisRep) }));
@@ -394,6 +431,8 @@ export class PushUpAnalyzer {
     this.armed = false;
     this.repStartedAt = null;
     this.minElbowThisRep = Infinity;
+    this.rawElbows = [];
+    this.minMedianElbowThisRep = Infinity;
     this.maxSagThisRep = -Infinity;
     this.hand = null;
     this.handDrift = 0;
@@ -467,6 +506,10 @@ export class PushUpAnalyzer {
    * camera) and yaw from depth (turned towards it). Smoothing is the view's hysteresis: one
    * glitched landmark doesn't flip a side view to unsupported, while a camera that really looks
    * from the front or at three-quarters keeps the evidence over the limit and is refused.
+   *
+   * Fails open: with no evidence at all (far shoulder below the visibility bar and no depth from
+   * the model) the view counts as supported, because a true side view hides the far shoulder.
+   * Evidence seen earlier is kept, not forgotten, when it disappears. Both are pinned in tests.
    */
   private unsupportedView(frame: LandmarkFrame, tMs: number): boolean {
     const dt = this.viewT === null ? 0 : Math.max(1, tMs - this.viewT);
@@ -531,3 +574,8 @@ const other = (s: Side): Side => (s === "left" ? "right" : "left");
 const dist = (a: { x: number; y: number }, b: { x: number; y: number }) =>
   Math.hypot(a.x - b.x, a.y - b.y);
 const round = (n: number) => Math.round(n * 10) / 10;
+const median = (xs: readonly number[]) => {
+  const s = [...xs].sort((a, b) => a - b);
+  const mid = s.length >> 1;
+  return s.length % 2 ? s[mid]! : (s[mid - 1]! + s[mid]!) / 2;
+};

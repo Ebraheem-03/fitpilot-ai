@@ -249,6 +249,8 @@ git checkout origin/fixtures/push_up-<run_id> -- data/evaluation-fixtures/vision
 
 - `push_up.depth.shallow` is `from_rep_labels`. Every labelled rep was judged full depth by eye (chest near the floor or the handles), so all 57 reps are `not_expected`, and there is **no positive (shallow) example**.
 - `push_up.hips.sag` is `by_eye`: `not_expected` on the 47 reps whose body line looked straight on the sheets. It is `not_judged` on `pexels_8456661` (a hoodie hides the hips) and `pexels_5802475` (too small in frame). There is **no positive (sagging) example**, so the gate shows that the rules stay quiet, never that they fire.
+- Judged reps per rule: 57 for depth and 47 for hip sag, 104 in total. The sag rule alone is under the gate's 50-rep minimum (`min_judged_negatives`); it passes only because the gate pools judged reps across rules, as it does for the squat. Treat the sag evidence as thinner than the total suggests.
+- The depth threshold (100°, ruleset v1) is **tuned, not calibrated**. With no shallow rep to learn from, it was moved down from 110° to fit under the counting limit that the burpee clip set. On the labelled full-depth reps the judged bottom is at most ~91° (lite), a margin of ~9°. The full model reads two of the same reps at 96.7° and 97.4°, so a real full-depth rep can still be told to go lower. The cue needs evidence over several frames (a running median of raw frames and the smoothed angle must both read shallow), which guards against a glitched frame or a short fast bottom, not against camera or model bias. Calibrate it on recorded shallow reps.
 
 **Coverage and gaps:**
 

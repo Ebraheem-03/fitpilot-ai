@@ -360,6 +360,57 @@ describe("PushUpAnalyzer — refusal (FR-04: never pretend)", () => {
     expect(reps).toBe(1);
   });
 
+  it("fails open on the view when there is no view evidence (far shoulder hidden, no depth)", () => {
+    // Pinned on purpose: a true side view hides the far shoulder, and a model without z gives no
+    // yaw, so "no evidence" can't mean "unsupported" or no side view would ever be analysed.
+    // The cost: a front view with a hidden far shoulder and no depth is not refused by this
+    // check (the arm-segment and plank checks still apply).
+    const noEvidence = (e: number): LandmarkFrame => {
+      const f = frame({ elbow: e });
+      const strip = <T extends object>(lm: T) => {
+        const { z: _z, ...rest } = lm as T & { z?: number };
+        return rest as T;
+      };
+      const out: LandmarkFrame = {};
+      for (const [name, lm] of Object.entries(f)) {
+        (out as Record<string, unknown>)[name] = name.startsWith("right_")
+          ? { ...strip(lm!), visibility: 0.2 }
+          : strip(lm!);
+      }
+      return out;
+    };
+    const a = new PushUpAnalyzer();
+    let t = 0;
+    let reps = 0;
+    const results = [];
+    for (const e of [
+      ...Array(10).fill(170),
+      ...range(170, 75, -3),
+      ...range(75, 170, 3),
+      ...Array(8).fill(170),
+    ]) {
+      const r = a.step(noEvidence(e), (t += 33));
+      results.push(r);
+      reps = r.reps;
+    }
+    expect(results.some((r) => r.tracking.reason === "unsupported_view")).toBe(false);
+    expect(reps).toBe(1);
+  });
+
+  it("keeps refusing when view evidence disappears after a front view (no silent fail-open)", () => {
+    const a = new PushUpAnalyzer();
+    let t = 0;
+    for (let i = 0; i < 20; i++) a.step(frame({ elbow: 170, side: 0 }), (t += 33));
+    // the far shoulder drops below the visibility bar and depth vanishes: no new evidence
+    const blind = frame({ elbow: 170, side: 0 });
+    blind.right_shoulder = { ...blind.right_shoulder!, visibility: 0.2 };
+    for (const k of Object.keys(blind) as (keyof LandmarkFrame)[]) {
+      const { z: _z, ...rest } = blind[k]!;
+      blind[k] = rest;
+    }
+    expect(a.step(blind, (t += 33)).tracking.reason).toBe("unsupported_view");
+  });
+
   it("withholds with out_of_frame when a required landmark is outside the image", () => {
     const f = frame({ elbow: 160 });
     f.left_ankle = { ...f.left_ankle!, y: 1.05 };
@@ -380,6 +431,49 @@ describe("PushUpAnalyzer — cue rules (declared, uncalibrated)", () => {
     const { out } = run(new PushUpAnalyzer(), 2);
     expect(counted(out)).toBe(2);
     expect(out.flatMap((r) => r.cues)).toEqual([]);
+  });
+
+  it("doesn't call a short, noisy full-depth bottom shallow (needs several frames of evidence)", () => {
+    // a fast push-up: the elbow reaches 82–90° for only two frames. The smoothed angle lags and
+    // never gets below 100°, so one smoothed minimum alone would read it as shallow.
+    const a = new PushUpAnalyzer();
+    let t = 0;
+    const out: AnalysisResult<PushUpPhase>[] = [];
+    const step = (e: number) => out.push(a.step(frame({ elbow: e }), (t += 33)));
+    for (let i = 0; i < 10; i++) step(170);
+    for (const e of [150, 130, 110, 82, 90]) step(e);
+    for (const e of range(110, 170, 2)) step(e); // slower press: the rep lasts > minRepMs
+    for (let i = 0; i < 8; i++) step(170);
+    const done = out.find((r) => r.repCompleted);
+    expect(done, "the rep still counts").toBeDefined();
+    expect(Math.min(...out.map((r) => r.features?.elbow_angle_deg ?? 180))).toBeGreaterThan(
+      PUSH_UP_RULESET.shallowElbowAngle,
+    );
+    expect(out.flatMap((r) => r.cues)).toEqual([]);
+  });
+
+  it("doesn't fire the depth cue when single noisy frames read straighter at a full-depth bottom", () => {
+    const a = new PushUpAnalyzer();
+    let t = 0;
+    const out: AnalysisResult<PushUpPhase>[] = [];
+    const step = (e: number) => out.push(a.step(frame({ elbow: e }), (t += 33)));
+    for (let i = 0; i < 10; i++) step(170);
+    for (const e of range(170, 85, -3)) step(e);
+    // the bottom held for ~0.5 s, every third frame a landmark glitch reads 30° straighter
+    for (let i = 0; i < 15; i++) step(i % 3 === 1 ? 115 : 85 + (i % 2 ? 3 : -3));
+    for (const e of range(85, 170, 3)) step(e);
+    for (let i = 0; i < 8; i++) step(170);
+    expect(out.filter((r) => r.repCompleted)).toHaveLength(1);
+    expect(out.flatMap((r) => r.cues)).toEqual([]);
+  });
+
+  it("reports the depth it judged: steadied over several frames, never below the threshold", () => {
+    const bottom = PUSH_UP_RULESET.shallowElbowAngle + 6;
+    const { out } = run(new PushUpAnalyzer(), 1, { bottom, hold: 6 });
+    const cue = out.flatMap((r) => r.cues).find((c) => c.rule_id === "push_up.depth.shallow")!;
+    expect(cue).toBeDefined();
+    expect(cue.measurements.min_elbow_angle_deg).toBeGreaterThan(PUSH_UP_RULESET.shallowElbowAngle);
+    expect(cue.measurements.min_elbow_angle_deg).toBeLessThanOrEqual(bottom + 1);
   });
 
   it("emits a traceable shallow-depth cue on a counted rep that stays shallow", () => {
