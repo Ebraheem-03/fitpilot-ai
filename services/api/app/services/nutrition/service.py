@@ -109,6 +109,15 @@ def save_preferences(
     return row
 
 
+def delete_preferences(db: Session, user: User) -> None:
+    """Delete the member's saved food preferences, allergies included (FR-08, ADR-0013). Meal
+    plans already made stay (they hold no allergy list); a new one needs preferences again.
+    Idempotent: deleting nothing is fine."""
+    repo.delete_preferences(db, user.id)
+    db.commit()
+    log_event(logger, "nutrition.preferences_deleted")
+
+
 # --- generation ------------------------------------------------------------------------------
 
 

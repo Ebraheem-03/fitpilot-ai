@@ -19,6 +19,8 @@ from sqlalchemy.orm import Session
 os.environ["LLM_PROVIDER"] = "fake"
 os.environ["FITPILOT_ENV"] = "test"  # the fake provider is refused in any other environment
 os.environ["GROQ_API_KEY"] = ""
+# No background chat purge in tests (tests/db/test_chat_purge_job.py drives it directly).
+os.environ["CHAT_PURGE_ENABLED"] = "false"
 
 API_ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_TEST_DB = "postgresql+psycopg://fitpilot:fitpilot@localhost:5432/fitpilot_test"

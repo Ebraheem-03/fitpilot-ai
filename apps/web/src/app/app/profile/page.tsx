@@ -4,15 +4,16 @@ import { redirect } from "next/navigation";
 import { connection } from "next/server";
 import { Suspense } from "react";
 import { hasCurrentTrackingConsent } from "@/lib/api-types";
+import { AccountData } from "@/features/account/AccountData";
 import { TrackingConsentSetting } from "@/features/workouts/TrackingConsentSetting";
-import { getMyProfile } from "@/lib/api";
+import { getMe, getMyProfile } from "@/lib/api";
 import { EQUIPMENT_LABELS, EXPERIENCE_LABELS, GOAL_LABELS } from "@/lib/profile-labels";
 
 export const metadata: Metadata = { title: "Your profile · FitPilot AI" };
 
 async function ProfileDetails() {
   await connection();
-  const profile = await getMyProfile();
+  const [profile, me] = await Promise.all([getMyProfile(), getMe()]);
   if (!profile) redirect("/app/onboarding");
 
   const rows: [string, string][] = [
@@ -43,6 +44,7 @@ async function ProfileDetails() {
           Your gym and trainer
         </Link>
       </p>
+      <AccountData userId={me.id} />
     </>
   );
 }

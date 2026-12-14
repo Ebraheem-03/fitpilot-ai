@@ -483,3 +483,43 @@ def test_db_invariants(api: TestClient, db: Session) -> None:
         "UPDATE member_nutrition_profiles SET dietary_pattern = 'carnivore' WHERE user_id = :u"
     )
     assert violates("UPDATE member_nutrition_profiles SET meals_per_day = 6 WHERE user_id = :u")
+
+
+# --- deleting saved preferences (M5 S7, M4 deferral) -------------------------------------------
+
+
+def test_member_can_clear_allergies_only(api: TestClient, db: Session) -> None:
+    sub, h = member(api)
+    r = api.put(PREFS_URL, json={**PREFS, "allergies": []}, headers=h)
+    assert r.status_code == 200 and r.json()["allergies"] == []
+    row = db.get(MemberNutritionProfile, sub)
+    assert row is not None and row.allergies == [] and row.dietary_pattern == "vegetarian"
+
+
+def test_member_can_delete_the_whole_nutrition_profile(
+    api: TestClient, db: Session, caplog: pytest.LogCaptureFixture
+) -> None:
+    sub, h = member(api)
+    with llm():
+        assert generate(api, h).status_code == 201
+    with caplog.at_level(logging.INFO):
+        assert api.delete(PREFS_URL, headers=h).status_code == 204
+    assert db.get(MemberNutritionProfile, sub) is None
+    assert api.get(PREFS_URL, headers=h).status_code == 404
+    # meal plans already made stay; a new one needs preferences again
+    assert rows(db, sub) == 1
+    with llm() as (_, fake):
+        r = generate(api, h)
+    assert r.status_code == 409 and fake.calls == []
+    # deleting again is fine
+    assert api.delete(PREFS_URL, headers=h).status_code == 204
+    logged = "\n".join(JsonFormatter().format(rec) for rec in caplog.records)
+    assert "nutrition.preferences_deleted" in logged and "peanuts" not in logged
+
+
+def test_deleting_preferences_touches_only_the_caller(api: TestClient, db: Session) -> None:
+    other, _ = member(api)
+    _, h = member(api)
+    assert api.delete(PREFS_URL, headers=h).status_code == 204
+    assert db.get(MemberNutritionProfile, other) is not None
+    assert api.delete(PREFS_URL).status_code == 401

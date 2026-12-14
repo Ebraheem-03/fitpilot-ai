@@ -152,6 +152,26 @@ describe("PreferencesForm", () => {
     expect(sent.getAll("allergies")).toEqual(["peanuts"]);
     expect(sent.get("dietary_pattern")).toBe("omnivore");
   });
+
+  it("shows empty defaults once the saved preferences are deleted", () => {
+    const saved = {
+      dietary_pattern: "vegan" as const,
+      allergies: ["sesame" as const],
+      excluded_ingredients: [],
+      budget_level: "low" as const,
+      meals_per_day: 4,
+      energy_target_kcal: null,
+    };
+    const { rerender } = render(<PreferencesForm ingredients={ingredients} initial={saved} />);
+    expect((screen.getByRole("checkbox", { name: "Sesame" }) as HTMLInputElement).checked).toBe(
+      true,
+    );
+    rerender(<PreferencesForm ingredients={ingredients} initial={null} />);
+    expect((screen.getByLabelText("How you eat") as HTMLSelectElement).value).toBe("omnivore");
+    expect((screen.getByRole("checkbox", { name: "Sesame" }) as HTMLInputElement).checked).toBe(
+      false,
+    );
+  });
 });
 
 describe("GenerateMealPlan", () => {
