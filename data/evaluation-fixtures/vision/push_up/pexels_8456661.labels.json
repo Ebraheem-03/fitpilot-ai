@@ -1,0 +1,59 @@
+{
+  "format_version": 1,
+  "clip_id": "pexels_8456661",
+  "exercise_id": "push_up",
+  "camera_view": "side",
+  "facing": "left",
+  "supported": true,
+  "conditions": {
+    "lighting": "normal",
+    "clothing": "loose",
+    "notes": "outdoor track, hoodie; walk-out into plank 0-2400 ms is not a rep"
+  },
+  "reps": [
+    {
+      "start_ms": 3450,
+      "bottom_ms": 4350,
+      "end_ms": 5250,
+      "full_depth": true
+    },
+    {
+      "start_ms": 6150,
+      "bottom_ms": 7000,
+      "end_ms": 7800,
+      "full_depth": true
+    },
+    {
+      "start_ms": 9150,
+      "bottom_ms": 9900,
+      "end_ms": 10650,
+      "full_depth": true
+    },
+    {
+      "start_ms": 12000,
+      "bottom_ms": 12750,
+      "end_ms": 13650,
+      "full_depth": true
+    }
+  ],
+  "untrackable_ranges_ms": [],
+  "annotated_by": "claude-visual",
+  "cue_labels": {
+    "rules": [
+      {
+        "rule_id": "push_up.depth.shallow",
+        "method": "from_rep_labels",
+        "expected_reps": [],
+        "not_expected_reps": [0, 1, 2, 3],
+        "notes": "every labelled rep is full depth by eye (chest near the floor or the handles)"
+      },
+      {
+        "rule_id": "push_up.hips.sag",
+        "method": "not_judged",
+        "expected_reps": [],
+        "not_expected_reps": [],
+        "notes": "hips not judged: hidden by loose clothing or too small in frame"
+      }
+    ]
+  }
+}

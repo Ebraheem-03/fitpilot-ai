@@ -1,0 +1,16 @@
+{
+  "format_version": 1,
+  "clip_id": "pexels_6455340",
+  "exercise_id": "push_up",
+  "camera_view": "front",
+  "facing": "camera",
+  "supported": false,
+  "conditions": {
+    "lighting": "normal",
+    "clothing": "fitted",
+    "notes": "close-up on dumbbells, portrait"
+  },
+  "reps": [],
+  "untrackable_ranges_ms": [],
+  "annotated_by": "claude-visual"
+}

@@ -1,0 +1,16 @@
+{
+  "format_version": 1,
+  "clip_id": "pexels_8027458",
+  "exercise_id": "push_up",
+  "camera_view": "side",
+  "facing": "left",
+  "supported": false,
+  "conditions": {
+    "lighting": "normal",
+    "clothing": "fitted",
+    "notes": "feet on a stability ball (decline variant)"
+  },
+  "reps": [],
+  "untrackable_ranges_ms": [],
+  "annotated_by": "claude-visual"
+}

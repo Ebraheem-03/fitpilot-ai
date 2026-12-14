@@ -1,0 +1,16 @@
+{
+  "format_version": 1,
+  "clip_id": "pexels_37281098_full",
+  "exercise_id": "push_up",
+  "camera_view": "three_quarter",
+  "facing": "right",
+  "supported": false,
+  "conditions": {
+    "lighting": "normal",
+    "clothing": "loose",
+    "notes": "portrait, feet cut at the left edge"
+  },
+  "reps": [],
+  "untrackable_ranges_ms": [],
+  "annotated_by": "claude-visual"
+}

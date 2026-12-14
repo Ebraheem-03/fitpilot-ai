@@ -1,0 +1,16 @@
+{
+  "format_version": 1,
+  "clip_id": "pexels_6970137",
+  "exercise_id": "push_up",
+  "camera_view": "side",
+  "facing": "right",
+  "supported": false,
+  "conditions": {
+    "lighting": "normal",
+    "clothing": "loose",
+    "notes": "walk-in, then incline on a table; legs cut at the left edge, panning"
+  },
+  "reps": [],
+  "untrackable_ranges_ms": [],
+  "annotated_by": "claude-visual"
+}

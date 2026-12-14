@@ -1,0 +1,16 @@
+{
+  "format_version": 1,
+  "clip_id": "pexels_6022671",
+  "exercise_id": "push_up",
+  "camera_view": "side",
+  "facing": "right",
+  "supported": false,
+  "conditions": {
+    "lighting": "backlit",
+    "clothing": "fitted",
+    "notes": "very close silhouette, camera pans along the body, never whole"
+  },
+  "reps": [],
+  "untrackable_ranges_ms": [],
+  "annotated_by": "claude-visual"
+}

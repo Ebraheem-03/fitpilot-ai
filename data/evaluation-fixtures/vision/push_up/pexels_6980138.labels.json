@@ -1,0 +1,16 @@
+{
+  "format_version": 1,
+  "clip_id": "pexels_6980138",
+  "exercise_id": "push_up",
+  "camera_view": "side",
+  "facing": "left",
+  "supported": false,
+  "conditions": {
+    "lighting": "backlit",
+    "clothing": "fitted",
+    "notes": "two people doing burpees side by side, overlapping"
+  },
+  "reps": [],
+  "untrackable_ranges_ms": [],
+  "annotated_by": "claude-visual"
+}

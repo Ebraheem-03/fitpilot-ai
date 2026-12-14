@@ -1,0 +1,16 @@
+{
+  "format_version": 1,
+  "clip_id": "pexels_3125982_full",
+  "exercise_id": "push_up",
+  "camera_view": "side",
+  "facing": "left",
+  "supported": false,
+  "conditions": {
+    "lighting": "backlit",
+    "clothing": "fitted",
+    "notes": "extreme close-ups of arms and torso, body never whole"
+  },
+  "reps": [],
+  "untrackable_ranges_ms": [],
+  "annotated_by": "claude-visual"
+}
