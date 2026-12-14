@@ -1,5 +1,5 @@
 import { type LandmarkName, MEDIAPIPE_POSE_INDEX } from "@fitpilot/exercise-contracts";
-import { type Placement, placementFor } from "./positioning";
+import type { Placement } from "./positioning";
 import type { SessionFailure, SessionState } from "./engine/session";
 import type { TrackingSnapshot } from "./engine/tracking";
 import { LANDMARK_STRIDE } from "./worker/protocol";
@@ -51,7 +51,7 @@ export function guidance(
   tracking: TrackingSnapshot,
   landmarks: Float32Array | null,
   required: readonly LandmarkName[],
-  placement: Placement = placementFor({ id: "bodyweight_squat" }),
+  placement: Placement,
 ): Guidance {
   switch (tracking.issue) {
     case "no_person":

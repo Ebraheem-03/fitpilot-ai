@@ -372,7 +372,8 @@ export class LiveEngine {
     this.update({
       tracking,
       landmarks,
-      reps: analysis?.reps ?? this.state.reps,
+      // never advance the displayed count on a frame the analyzer called unreliable (principle 3)
+      reps: analysis?.tracking.reliable ? analysis.reps : this.state.reps,
       phase: analysis?.phase ?? this.state.phase,
       latencyMs: Math.round(producedAt - grabbedAt),
       cue: decision.active,

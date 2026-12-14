@@ -376,25 +376,24 @@ describe("LiveEngine (FR-04 live session, ADR-0010 §8)", () => {
 
 describe("LiveEngine: the count and the status the member sees (FR-04, principle 3)", () => {
   it("never moves the count on a frame the analyzer called unreliable; the shown status may lag by its settle time", async () => {
-    // scripted analyzer: unreliable for 1.5 s, then reliable, completing rep 1 on its first
-    // reliable frame, as a real analyzer can when a landmark dip ends
+    // scripted analyzer: unreliable for 1.5 s, then reliable. It misbehaves on purpose: on an
+    // unreliable frame (n === 10) it reports a completed rep and a higher count. The engine must
+    // not show that count; the rep is shown once a reliable frame reports it (n === 45).
     let n = 0;
-    const verdicts: boolean[] = [];
     const scripted = (): Analyzer => ({
       reset: () => {},
       step: () => {
         const reliable = n >= 45;
-        const reps = n >= 45 ? 1 : 0;
+        const reps = n >= 10 ? 1 : 0;
         const result = {
           phase: "top",
           reps,
-          repCompleted: n === 45,
+          repCompleted: n === 10 || n === 45,
           tracking: { reliable, confidence: reliable ? 0.9 : 0.3 },
           features: null,
           cues: [],
         };
         n += 1;
-        verdicts.push(reliable);
         return result;
       },
     });
@@ -404,10 +403,11 @@ describe("LiveEngine: the count and the status the member sees (FR-04, principle
     await h.play(3000, () =>
       seen.push({ reps: h.snap().reps, status: h.snap().tracking.status, analyzed: n }),
     );
-    // the count only moves on a frame whose verdict was reliable
-    for (let i = 1; i < seen.length; i++) {
-      if (seen[i]!.reps > seen[i - 1]!.reps) expect(verdicts[seen[i]!.analyzed - 1]).toBe(true);
-    }
+    // the analyzer claimed the rep at frame 10 (unreliable): nothing was shown until frame 45
+    const unreliableFrames = seen.filter((f) => f.analyzed > 10 && f.analyzed <= 45);
+    expect(unreliableFrames.length).toBeGreaterThan(0);
+    for (const f of unreliableFrames) expect(f.reps).toBe(0);
+    expect(seen.find((f) => f.reps === 1)!.analyzed).toBeGreaterThan(45);
     // the frame that completed the rep: the member was still shown "unreliable" (the monitor
     // waits 300 ms before changing what it shows), and it settles to "tracking" soon after
     const at = seen.findIndex((f) => f.reps === 1);
