@@ -49,7 +49,16 @@ def get_current_user(
             detail="Authentication temporarily unavailable",
         ) from e
 
-    user = users.get_or_create(db, token.sub)
+    try:
+        user = users.get_or_create(db, token.sub)
+    except users.AccountDeleted as e:
+        db.rollback()
+        log_event(logger, "auth.forbidden", logging.WARNING, reason="account_deleted")
+        # 403, not 401: the token is valid, signing in again won't help (ADR-0007, M5 S7)
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail={"code": "account_deleted", "message": "This account was deleted"},
+        ) from e
     db.commit()
     bind_user(str(user.id))
     if user.status is not UserStatus.active:
