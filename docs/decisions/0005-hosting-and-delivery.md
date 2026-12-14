@@ -34,3 +34,10 @@ The web app stays on **Vercel Hobby** (project root `apps/web`). Sentry and Lang
 Deploys run from `.github/workflows/deploy.yml` after CI passes on `main`: apply migrations to the hosted database, trigger the Render deploy hook, then smoke-test `/health/ready`. The workflow skips (and says so) while its secrets are missing, so CI stays green before the owner creates the accounts.
 
 Cold starts of about a minute are accepted for a portfolio demo and stated on the site; a scheduled smoke check (`ops-smoke.yml`) fails loudly if the deployed API is down.
+
+### Implementation notes (M5 S8, 2026-12-14)
+
+- The deploy hook is called with `ref=<sha>` so Render builds the commit CI tested, not whatever `main` is by then; `/health` reports Render's `RENDER_GIT_COMMIT` as `release` so the workflow waits for that build, not the old one.
+- Render's `preDeployCommand` is for paid services only, so migrations run from the workflow (session pooler, IPv4), before the hook.
+- The API connects through Supabase's session pooler (port 5432): Render has no outbound IPv6 and the transaction pooler doesn't support prepared statements.
+- Roles on the hosted database change through the audited `grant_platform_admin` and demo-seed scripts, run from the `Hosted admin` workflow; the demo gym's join code stays out of the public Actions logs.
