@@ -28,6 +28,7 @@ export function resolveRunnerExercises(
       prescription: e.prescription,
       instructions: e.instructions,
       required_landmarks: e.required_landmarks,
+      camera_views: e.camera_views,
       planned: p,
     });
   }

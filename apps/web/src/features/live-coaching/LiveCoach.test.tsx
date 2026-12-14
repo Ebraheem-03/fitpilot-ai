@@ -156,6 +156,34 @@ describe("LiveCoach (FR-04 UI)", () => {
     expect(coach().dataset.session).toBe("idle");
   });
 
+  it("gives push-up placement before the camera starts: side-on, floor level, first rep from the top", () => {
+    render(
+      <LiveCoach
+        exercise={{
+          id: "push_up",
+          name: "Push-up",
+          camera_views: ["side"],
+          required_landmarks: ["left_shoulder", "left_elbow", "left_wrist", "left_hip"],
+        }}
+      />,
+    );
+    const text = screen.getByRole("heading", { name: "Before you start" }).parentElement!
+      .textContent!;
+    expect(text).toMatch(/floor level/);
+    expect(text).toMatch(/side-on/);
+    expect(text).toMatch(/first rep may be counted from the bottom/);
+    expect(text).not.toMatch(/Stand side-on/);
+    expect(screen.getByRole("heading", { name: /Track your push-up/ })).toBeTruthy();
+  });
+
+  it("keeps the squat's placement copy and says nothing about a first rep", () => {
+    render(<LiveCoach exercise={exercise} />);
+    const text = screen.getByRole("heading", { name: "Before you start" }).parentElement!
+      .textContent!;
+    expect(text).toMatch(/Stand side-on to the camera, 2–3 m away/);
+    expect(text).not.toMatch(/first rep/);
+  });
+
   it("practice mode (no session) asks for no consent and holds nothing", () => {
     render(<LiveCoach exercise={exercise} />);
     expect(screen.queryByTestId("tracking-consent")).toBeNull();

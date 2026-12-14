@@ -1,4 +1,5 @@
 import { type LandmarkName, MEDIAPIPE_POSE_INDEX } from "@fitpilot/exercise-contracts";
+import { type Placement, placementFor } from "./positioning";
 import type { SessionFailure, SessionState } from "./engine/session";
 import type { TrackingSnapshot } from "./engine/tracking";
 import { LANDMARK_STRIDE } from "./worker/protocol";
@@ -50,20 +51,20 @@ export function guidance(
   tracking: TrackingSnapshot,
   landmarks: Float32Array | null,
   required: readonly LandmarkName[],
+  placement: Placement = placementFor({ id: "bodyweight_squat" }),
 ): Guidance {
   switch (tracking.issue) {
     case "no_person":
       return {
         tone: "wait",
         title: "Step into view",
-        detail:
-          "Stand side-on to the camera, about 2–3 m away, with your whole body in the picture.",
+        detail: placement.noPerson,
       };
     case "out_of_frame":
       return {
         tone: "warn",
         title: "Part of you is out of the picture",
-        detail: "Move back, or tilt the camera, until your head and feet are both visible.",
+        detail: placement.outOfFrame,
       };
     case "low_light":
       return {
@@ -74,14 +75,14 @@ export function guidance(
     case "low_visibility":
       return {
         tone: "warn",
-        title: "The tracker can't see your hip, knee and ankle clearly",
-        detail: "Turn so your side faces the camera and nothing blocks your legs.",
+        title: `The tracker can't see your ${placement.visibleParts} clearly`,
+        detail: placement.lowVisibility,
       };
     case "unsupported_view":
       return {
         tone: "warn",
         title: "Turn side-on",
-        detail: "Squats are tracked from the side. Turn 90° so your side faces the camera.",
+        detail: placement.unsupportedView,
       };
     case "no_frames":
       return {
@@ -97,7 +98,7 @@ export function guidance(
         detail: "Close other apps and tabs, or try a faster device.",
       };
     case null:
-      if (landmarks && bodyHeight(landmarks, required) < 0.35) {
+      if (landmarks && bodySpan(landmarks, required, placement.orientation) < 0.35) {
         return {
           tone: "ok",
           title: "Tracking — you could move a little closer",
@@ -108,10 +109,18 @@ export function guidance(
   }
 }
 
-/** Vertical span of the required landmarks as a fraction of the image height. */
-function bodyHeight(landmarks: Float32Array, required: readonly LandmarkName[]): number {
-  const ys = required.map((n) => landmarks[MEDIAPIPE_POSE_INDEX[n] * LANDMARK_STRIDE + 1]!);
-  return Math.max(...ys) - Math.min(...ys);
+/**
+ * Span of the required landmarks as a fraction of the image: height for an upright exercise,
+ * width for one done lying (a plank is wide and low).
+ */
+function bodySpan(
+  landmarks: Float32Array,
+  required: readonly LandmarkName[],
+  orientation: Placement["orientation"],
+): number {
+  const axis = orientation === "upright" ? 1 : 0;
+  const v = required.map((n) => landmarks[MEDIAPIPE_POSE_INDEX[n] * LANDMARK_STRIDE + axis]!);
+  return Math.max(...v) - Math.min(...v);
 }
 
 /** Polite live-region text: changes only when something worth announcing changes. */
