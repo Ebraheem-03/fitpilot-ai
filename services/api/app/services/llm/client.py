@@ -2,7 +2,7 @@
 
 Per call:
 1. Budget guard (budget.py), fail closed: unpriced model or billed model over budget ⇒
-   `LLMUnavailable`; daily token cap reached ⇒ `LLMBusy`.
+   `LLMUnavailable`; daily token cap or the member's daily share reached ⇒ `LLMBusy`.
 2. Provider call. A 429 whose `retry-after` ≤ `max_retry_wait_s` is waited out and retried once;
    a longer one (Groq's daily cap) or a second 429 ⇒ `LLMBusy` immediately. 502/503 ⇒ `LLMBusy`.
    Anything else that isn't a reply ⇒ `LLMUnavailable`.
@@ -20,8 +20,8 @@ from typing import Any
 
 from pydantic import BaseModel, ValidationError
 
-from app.core.logging import log_event
-from app.services.llm.budget import BudgetGuard
+from app.core.logging import current_user_id, log_event
+from app.services.llm.budget import BudgetGuard, Reservation
 from app.services.llm.pricing import price_for
 from app.services.llm.providers import Provider
 from app.services.llm.schema import strict_json_schema
@@ -122,16 +122,17 @@ class LLMClient:
         started = time.perf_counter()
         try:
             est_in = sum(len(m["content"]) for m in messages) // 3
-            self.budget.check(price, est_in, cap)
+            # the member of this request: their share of the day's tokens (budget.py)
+            reservation = self.budget.check(price, est_in, cap, member=current_user_id())
         except LLMError as e:
             outcome: CallOutcome = "budget_refused" if isinstance(e, LLMUnavailable) else "busy"
             self._log(self._record(meta, outcome, started), reason=e.reason)
             raise
 
-        response, retries = self._call_with_rate_limit(request, meta, started)
+        response, retries = self._call_reserved(request, meta, started, reservation)
         tokens_in, tokens_out = response.usage.prompt_tokens, response.usage.completion_tokens
         assert price is not None  # checked by the guard
-        self.budget.record(price, tokens_in, tokens_out)
+        self.budget.record(price, tokens_in, tokens_out, reservation)
 
         value: T | None = None
         issues: list[ValidationIssue] = []
@@ -178,6 +179,16 @@ class LLMClient:
             raw_output=raw,
             provider_error=provider_error,
         )
+
+    def _call_reserved(
+        self, request: CompletionRequest, meta: dict[str, Any], started: float, held: Reservation
+    ) -> tuple[ProviderResponse, int]:
+        """The provider call; a reservation of the member's share is given back if it fails."""
+        try:
+            return self._call_with_rate_limit(request, meta, started)
+        except BaseException:
+            self.budget.release(held)
+            raise
 
     def _call_with_rate_limit(
         self, request: CompletionRequest, meta: dict[str, Any], started: float

@@ -2,7 +2,7 @@
 
 import json
 import logging
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 from typing import Any
 
 import pytest
@@ -268,3 +268,109 @@ def test_daily_budget_counts_real_calls() -> None:
     with pytest.raises(LLMBusy):
         client.generate_structured(Answer, MESSAGES, **KW)
     assert len(fake.calls) == 1
+
+
+# --- per-member daily share (security audit M4: one member can't drain the shared budget) --------
+
+
+NOW = datetime(2026, 10, 29, 12, 0, tzinfo=UTC)
+
+
+def _share_guard(share: int, daily: int = 0) -> tuple[BudgetGuard, InMemoryLedger]:
+    ledger = InMemoryLedger()
+    guard = BudgetGuard(
+        monthly_budget_usd=0,
+        daily_token_budget=daily,
+        member_daily_token_share=share,
+        ledger=ledger,
+        clock=lambda: NOW,
+    )
+    return guard, ledger
+
+
+def test_a_member_over_their_share_is_busy_until_midnight_and_another_is_not() -> None:
+    guard, _ = _share_guard(1000)
+    a = guard.check(pricing.FREE, 100, 100, member="a")
+    guard.record(pricing.FREE, 600, 300, reservation=a)  # a has used 900
+    with pytest.raises(LLMBusy) as e:
+        guard.check(pricing.FREE, 100, 100, member="a")  # 900 + worst case 200 > 1000
+    assert e.value.reason == "member_daily_token_budget"
+    assert e.value.retry_after_s == seconds_until_utc_midnight(NOW) == 12 * 3600
+    guard.check(pricing.FREE, 100, 100, member="b")  # b is unaffected
+
+
+def test_a_member_never_uses_more_than_their_share() -> None:
+    guard, ledger = _share_guard(1000)
+    spent = 0
+    for _ in range(50):
+        try:
+            reservation = guard.check(pricing.FREE, 60, 40, member="a")
+        except LLMBusy:
+            break
+        guard.record(pricing.FREE, 60, 40, reservation=reservation)
+        spent += 100
+    assert spent == ledger.member_tokens_today(NOW, "a") <= 1000
+    assert spent == 1000  # every whole call that fit was served
+
+
+def test_calls_in_flight_count_against_the_share() -> None:
+    guard, _ = _share_guard(1000)
+    guard.check(pricing.FREE, 300, 300, member="a")  # 600 reserved, not yet recorded
+    with pytest.raises(LLMBusy):
+        guard.check(pricing.FREE, 300, 300, member="a")  # a second one at once would pass 1000
+
+
+def test_a_released_reservation_frees_the_share() -> None:
+    guard, ledger = _share_guard(1000)
+    reservation = guard.check(pricing.FREE, 300, 300, member="a")
+    guard.release(reservation)
+    guard.check(pricing.FREE, 300, 300, member="a")
+    assert ledger.member_tokens_today(NOW, "a") == 0
+
+
+def test_the_share_is_per_utc_day_and_zero_turns_it_off() -> None:
+    guard, ledger = _share_guard(1000)
+    guard.record(pricing.FREE, 600, 400, reservation=guard.check(pricing.FREE, 1, 1, member="a"))
+    with pytest.raises(LLMBusy):
+        guard.check(pricing.FREE, 1, 1, member="a")
+    tomorrow = NOW + timedelta(days=1)
+    assert ledger.member_tokens_today(tomorrow, "a") == 0
+    off, _ = _share_guard(0)
+    off.record(pricing.FREE, 10**6, 0, reservation=off.check(pricing.FREE, 1, 1, member="a"))
+    off.check(pricing.FREE, 1, 1, member="a")
+
+
+def test_a_call_without_a_member_only_meets_the_global_cap() -> None:
+    guard, _ = _share_guard(10, daily=0)
+    guard.check(pricing.FREE, 100, 100)  # evals and scripts: no member, no share
+
+
+def test_the_global_daily_cap_still_applies_with_a_share() -> None:
+    guard, ledger = _share_guard(10_000, daily=100)
+    ledger.add_tokens(100, NOW)
+    with pytest.raises(LLMBusy) as e:
+        guard.check(pricing.FREE, 1, 1, member="b")
+    assert e.value.reason == "daily_token_budget"
+
+
+def test_the_client_charges_the_member_of_the_request_and_frees_failed_calls() -> None:
+    from app.core.logging import bind_user, end_request, start_request
+
+    client, _, _ = fake_client(
+        FakeReply.ok({"title": "x", "count": 1}),
+        FakeReply.unavailable("auth"),
+        member_daily_token_share=100_000,
+    )
+    token = start_request("req-1")
+    try:
+        bind_user("member-a")
+        client.generate_structured(Answer, MESSAGES, **KW)
+        used = client.budget.ledger.member_tokens_today(datetime.now(UTC), "member-a")
+        assert used > 0
+        with pytest.raises(LLMUnavailable):
+            client.generate_structured(Answer, MESSAGES, **KW)
+        # the failed call's reservation is gone and nothing was charged for it
+        assert client.budget.ledger.member_tokens_today(datetime.now(UTC), "member-a") == used
+        assert client.budget.ledger.member_reserved("member-a") == 0
+    finally:
+        end_request(token)

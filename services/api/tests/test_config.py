@@ -81,3 +81,12 @@ def test_an_unset_environment_is_treated_as_production(monkeypatch: pytest.Monke
     monkeypatch.setenv("LLM_PROVIDER", "fake")
     with pytest.raises(ValidationError, match="LLM_PROVIDER=fake is only allowed"):
         Settings(_env_file=None)  # type: ignore[call-arg]
+
+
+def test_one_member_may_use_a_fraction_of_the_daily_token_budget_by_default() -> None:
+    settings = Settings(_env_file=None)  # type: ignore[call-arg]
+    assert 0 < settings.llm_member_daily_token_share < settings.llm_daily_token_budget
+    client = build_client(
+        Settings(llm_provider="fake", fitpilot_env="test", llm_member_daily_token_share=123)
+    )
+    assert client.budget.member_daily_token_share == 123

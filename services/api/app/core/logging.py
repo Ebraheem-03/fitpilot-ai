@@ -7,7 +7,12 @@ emitted, so request bodies, headers and exception payloads never reach the log b
 import json
 import logging
 import re
+import threading
+import time
 import uuid
+from collections import Counter
+from collections.abc import Callable, Iterator
+from contextlib import contextmanager
 from contextvars import ContextVar, Token
 from datetime import UTC, datetime
 from typing import Any
@@ -27,10 +32,33 @@ def end_request(token: Token[RequestContext | None]) -> None:
     _request_ctx.reset(token)
 
 
+# True inside `unlinked()`: records are emitted with no request id and no member id.
+_unlinked: ContextVar[bool] = ContextVar("unlinked", default=False)
+
+
+@contextmanager
+def unlinked() -> Iterator[None]:
+    """Log without the request or member id. For events about a member's health topic: every
+    linked record is attributable to a member, so such an event may only exist unlinked (or as an
+    aggregate count, `privacy_counters`). Nests; ends even when the body raises."""
+    token = _unlinked.set(True)
+    try:
+        yield
+    finally:
+        _unlinked.reset(token)
+
+
 def bind_user(user_id: str) -> None:
     ctx = _request_ctx.get()
     if ctx is not None:
         ctx["user_id"] = user_id
+
+
+def current_user_id() -> str | None:
+    """The authenticated member of this request, for scoping (e.g. the LLM budget). Unlike log
+    records, it is unaffected by `unlinked()`."""
+    ctx = _request_ctx.get()
+    return ctx["user_id"] if ctx else None
 
 
 def current_request_id() -> str | None:
@@ -67,9 +95,59 @@ class JsonFormatter(logging.Formatter):
 
 def log_event(logger: logging.Logger, event: str, level: int = logging.INFO, **fields: Any) -> None:
     # Context is captured at emit time: handlers may format later, after the request ended.
-    ctx = _request_ctx.get() or {}
+    ctx = {} if _unlinked.get() else (_request_ctx.get() or {})
     context = {"request_id": ctx.get("request_id"), "user_id": ctx.get("user_id")}
     logger.log(level, event, extra={"fields": fields, **context})
+
+
+class PrivacyCounters:
+    """In-process counts of exchanges that must not be logged one by one (a referral to a
+    professional, an exchange the safety router answered). Nothing is logged per event, so there is
+    no per-event time to line up with a member's request. The counts are logged unlinked, once per
+    window (an hour), when the window ends. Per process, like the token ledger."""
+
+    def __init__(self, window_s: int = 3600, clock: Callable[[], float] = time.time) -> None:
+        self.window_s = window_s
+        self._clock = clock
+        self._lock = threading.Lock()
+        self._counts: Counter[str] = Counter()
+        self._window_start = clock()
+
+    def increment(self, name: str) -> None:
+        with self._lock:
+            due = self._clock() - self._window_start >= self.window_s
+            finished = self._take() if due else {}
+            self._counts[name] += 1
+        self._emit(finished)
+
+    def snapshot(self) -> dict[str, int]:
+        with self._lock:
+            return dict(self._counts)
+
+    def flush(self) -> None:
+        """Log what is pending now (e.g. at shutdown)."""
+        with self._lock:
+            finished = self._take()
+        self._emit(finished)
+
+    def _take(self) -> dict[str, int]:
+        finished = dict(self._counts)
+        self._counts.clear()
+        self._window_start = self._clock()
+        return finished
+
+    def _emit(self, counts: dict[str, int]) -> None:
+        if counts:
+            with unlinked():
+                log_event(
+                    logging.getLogger("fitpilot.privacy"),
+                    "privacy.counts",
+                    counts=counts,
+                    window_s=self.window_s,
+                )
+
+
+privacy_counters = PrivacyCounters()
 
 
 def route_template(path: str, path_params: dict[str, Any]) -> str:

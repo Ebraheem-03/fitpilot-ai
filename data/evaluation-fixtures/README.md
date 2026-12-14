@@ -164,7 +164,7 @@ The recorded fixtures come from 25 stock videos on [Pexels](https://www.pexels.c
 
 ### Capturing in CI (M4 S0, [ADR-0012](../../docs/decisions/0012-vision-fixture-capture-in-ci.md))
 
-Stock clips can be captured without a local machine. The **Vision capture** workflow downloads Pexels videos by id, runs `/dev/capture` headless in Chromium (same page, worker and model as above), and pushes the results to a throwaway branch `fixtures/<exercise_id>-<run_id>`. The branch holds the landmark files at their repo paths, `capture/manifest.json` (rendition, sha256, delegate, detection share per clip), and contact sheets with one frame per 150 ms (`capture/sheets/`, no skeleton). The videos never leave the runner.
+Stock clips can be captured without a local machine. The **Vision capture** workflow downloads Pexels videos by id, runs `/dev/capture` headless in Chromium (same page, worker and model as above), and pushes the results to a throwaway branch `fixtures/<exercise_id>-<run_id>`. The branch holds the landmark files at their repo paths and `capture/manifest.json` (rendition, sha256, delegate, detection share per clip). The videos never leave the runner. **Contact sheets are not published** (ADR-0012 amendment of 2026-12-15): frames of real people go only to a private repository, which doesn't exist yet, so CI runs render none. Runs before that change put sheets on public branches, and those branches are deleted.
 
 Without a `PEXELS_API_KEY` secret (Pexels paused new keys in December 2026), the workflow downloads only clips listed in [`pexels-sources.json`](pexels-sources.json): one public `videos.pexels.com` address per clip, plus the page URL and creator, read from the clip's Pexels page. Add a clip by adding its entry there first.
 
@@ -174,7 +174,7 @@ git fetch origin fixtures/push_up-<run_id>
 git checkout origin/fixtures/push_up-<run_id> -- data/evaluation-fixtures/vision/push_up/pexels_123.landmarks.json
 ```
 
-- Label from the sheets exactly as above (by eye, never from traces or the analyzer), with `annotated_by: "claude-visual"` when Claude labels. Add the credit row to a Pexels table here. Then delete the branch: it's never merged.
+- Label by eye exactly as above (never from traces or the analyzer), from the video or from sheets you render locally with `vision-capture.mjs file`, with `annotated_by: "claude-visual"` when Claude labels. Add the credit row to a Pexels table here. Then delete the branch: it's never merged.
 - If a clip already has a committed fixture, the run compares the two (`capture/comparison.md`) and runs `test:vision` with the re-capture in place (`capture/gate.txt`). It reports only.
 - What differs from the M2 Mac captures: Linux x64 and the CPU delegate (M2's headless captures were CPU too). Seeking a `<video>` isn't bit-reproducible, so two captures of one file differ slightly (spike: max |Δx,y| ≤ 0.04, mean ≤ 0.001, same rep counts). Compare captures with tolerances, never byte for byte. `apps/web/scripts/vision-capture.mjs file …` runs the same path on a local recording.
 

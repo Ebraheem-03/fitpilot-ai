@@ -1,6 +1,7 @@
 import logging
 import time
-from collections.abc import Awaitable, Callable
+from collections.abc import AsyncIterator, Awaitable, Callable
+from contextlib import asynccontextmanager
 
 from fastapi import FastAPI, Request, Response
 from fastapi.middleware.cors import CORSMiddleware
@@ -12,6 +13,7 @@ from app.core.logging import (
     current_request_id,
     end_request,
     log_event,
+    privacy_counters,
     request_id_from,
     route_template,
     start_request,
@@ -20,10 +22,16 @@ from app.core.logging import (
 logger = logging.getLogger("fitpilot.http")
 
 
+@asynccontextmanager
+async def lifespan(_: FastAPI) -> AsyncIterator[None]:
+    yield
+    privacy_counters.flush()  # the unlinked counts of the last, unfinished window
+
+
 def create_app() -> FastAPI:
     settings = get_settings()
     configure_logging()
-    app = FastAPI(title="FitPilot AI API", version="0.1.0")
+    app = FastAPI(title="FitPilot AI API", version="0.1.0", lifespan=lifespan)
     app.add_middleware(
         CORSMiddleware,
         allow_origins=settings.cors_origin_list,
