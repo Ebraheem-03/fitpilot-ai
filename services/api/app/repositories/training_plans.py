@@ -102,11 +102,17 @@ def recent_generation_times(
 
 
 def recent_modification_times(
-    db: Session, user_id: uuid.UUID, window: timedelta
+    db: Session, user_id: uuid.UUID, window: timedelta, *, by_trainer: bool
 ) -> tuple[list[datetime], datetime]:
-    """Like `recent_generation_times`, for versions that are changes to a plan (any source other
-    than `generated`, any status: a declined proposal still cost a row)."""
-    return _recent_times(db, user_id, window, TrainingPlanRecord.source != PlanSource.generated)
+    """Like `recent_generation_times`, for versions that are changes to a plan, any status (a
+    declined proposal still cost a row). Two separate counts: the trainer's changes
+    (`by_trainer=True`, source `trainer`) and everyone else's (the member, the rules, the
+    assistant), so neither uses up or is blocked by the other's daily allowance."""
+    if by_trainer:
+        which = TrainingPlanRecord.source == PlanSource.trainer
+    else:
+        which = TrainingPlanRecord.source.not_in((PlanSource.generated, PlanSource.trainer))
+    return _recent_times(db, user_id, window, which)
 
 
 def _recent_times(

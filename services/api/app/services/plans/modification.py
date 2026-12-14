@@ -385,6 +385,10 @@ def propose_modification(
     `expired` (like a regeneration does) and its id is passed to `on_saved`. Every other source
     gets ProposalPending.
 
+    `max_per_day` is counted per source class: the trainer's changes to this member on their own,
+    everything else (member, rules, assistant) together. So a trainer's change neither uses up the
+    member's allowance nor is blocked by it.
+
     Raises PlanNotFound (no active plan), ProfileRequired, ProposalPending, ModificationLimitReached
     (only for new versions), PlanChangeRejected (issues; nothing saved).
     """
@@ -497,7 +501,11 @@ def _propose(
     if pending is not None and source is not PlanSource.trainer:
         log_event(logger, "plan.modification_rejected", logging.WARNING, reason="proposal_pending")
         raise ProposalPending(pending.id)
-    created, now = repo.recent_modification_times(db, user_id, MODIFICATION_WINDOW)
+    # counted per source class: a trainer's change neither uses up nor is blocked by the member's
+    # own daily allowance; the trainer has the same number for each member (M5 review)
+    created, now = repo.recent_modification_times(
+        db, user_id, MODIFICATION_WINDOW, by_trainer=source is PlanSource.trainer
+    )
     retry = plans.retry_after_s(created, now, max_per_day)
     if retry is not None:
         log_event(logger, "plan.modification_rejected", logging.WARNING, reason="daily_limit")
