@@ -36,6 +36,7 @@ export const SOURCE_LABELS: Record<PlanSource, string> = {
   member_modification: "Changed by you",
   adjustment_rule: "Suggested from your workout history",
   assistant: "Suggested by the coach assistant",
+  trainer: "Changed by your trainer",
 };
 
 /** Plain-words reason per validator code. The validator's own message is shown as detail. */

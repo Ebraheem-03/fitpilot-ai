@@ -1,0 +1,25 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "join_code": {
+      "type": "string",
+      "pattern": "^[A-HJ-KM-NP-Z2-9]{10}$"
+    },
+    "display_name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 40
+    },
+    "sharing_consent": {
+      "type": "boolean",
+      "const": true
+    }
+  },
+  "required": [
+    "join_code",
+    "display_name",
+    "sharing_consent"
+  ],
+  "additionalProperties": false
+}
