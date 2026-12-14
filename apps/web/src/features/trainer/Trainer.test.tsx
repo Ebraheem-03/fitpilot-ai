@@ -4,6 +4,7 @@ import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { SAFETY_NOTICE } from "@/lib/gym-labels";
 import { expectNoAxeViolations } from "@/lib/testing/axe";
+import { tabTo } from "@/lib/testing/keyboard";
 import {
   ESCALATION,
   MEMBER,
@@ -296,5 +297,85 @@ describe("TrainerPlanVersions and RecentWorkouts", () => {
     expect(screen.getByTestId("session-summary")).toBeTruthy();
     expect(screen.queryByTestId("summary-note")).toBeNull();
     expect(screen.queryByText(/note/i)).toBeNull();
+  });
+});
+
+describe("keyboard only (WCAG 2.1.1)", () => {
+  const who = new Map([[MEMBER, "Sam"]]);
+
+  it("reaches each member's page link with Tab", async () => {
+    const user = userEvent.setup();
+    render(<MemberList members={[trainerMember()]} />);
+    await tabTo(user, screen.getByRole("link", { name: "Sam" }));
+  });
+
+  it("acknowledges and resolves an escalation with Tab, Enter and Space", async () => {
+    const user = userEvent.setup();
+    acknowledge.mockResolvedValue({ ok: true });
+    resolve.mockResolvedValue({ ok: true });
+    render(<EscalationQueue escalations={[escalation()]} names={who} />);
+    await tabTo(user, screen.getByRole("link", { name: "Open Sam's training" }));
+    await tabTo(user, screen.getByRole("button", { name: "Acknowledge" }));
+    await user.keyboard("{Enter}");
+    expect(acknowledge).toHaveBeenCalledWith(ESCALATION);
+
+    const resolution = screen.getByLabelText("Resolution");
+    await tabTo(user, resolution);
+    await user.selectOptions(resolution, "advice_given"); // native select: arrow keys in a browser
+    await tabTo(user, screen.getByLabelText("Note for the member (optional)"));
+    await user.keyboard("Rest a day.");
+    await tabTo(user, screen.getByRole("button", { name: "Resolve" }));
+    await user.keyboard(" ");
+    expect(resolve).toHaveBeenCalledWith({
+      escalationId: ESCALATION,
+      resolutionCode: "advice_given",
+      note: "Rest a day.",
+    });
+  });
+
+  it("raises an escalation without a pointer", async () => {
+    const user = userEvent.setup();
+    raise.mockResolvedValue({ status: "raised" });
+    render(<RaiseEscalation members={[{ member_id: MEMBER, display_name: "Sam" }]} />);
+    const reason = screen.getByLabelText("Reason");
+    await tabTo(user, reason);
+    await user.selectOptions(reason, "technique_question");
+    await tabTo(user, screen.getByLabelText("Note (optional)"));
+    await user.keyboard("Check the depth.");
+    await tabTo(user, screen.getByRole("button", { name: "Raise escalation" }));
+    await user.keyboard("{Enter}");
+    await screen.findByText("Escalation raised. It is in your queue.");
+    expect(Object.fromEntries(raise.mock.calls[0]![1])).toMatchObject({
+      reason_code: "technique_question",
+      note: "Check the depth.",
+    });
+  });
+
+  it("changes a member's plan by typing the reason and pressing Enter", async () => {
+    const user = userEvent.setup();
+    change.mockResolvedValue({ status: "changed", version: 4, replayed: false });
+    render(
+      <TrainerChangePlan
+        memberId={MEMBER}
+        memberName="Sam"
+        plan={planResource().plan!}
+        names={names}
+        swapOptions={[{ id: "reverse_lunge", name: "Reverse Lunge" }]}
+      />,
+    );
+    const sets = screen.getByLabelText("Sets");
+    await tabTo(user, sets);
+    await user.keyboard("{Control>}a{/Control}2");
+    await tabTo(user, screen.getByLabelText("Reason (shown to Sam)"));
+    await user.keyboard("Shorter Mondays.{Enter}");
+    expect((await screen.findByTestId("trainer-change-done")).textContent).toBe(
+      "Saved: version 4 is now Sam's plan.",
+    );
+    expect(Object.fromEntries(change.mock.calls[0]![1])).toMatchObject({
+      kind: "adjust",
+      sets: "2",
+      reason: "Shorter Mondays.",
+    });
+    await tabTo(user, screen.getByRole("button", { name: "Change plan" }));
   });
 });
