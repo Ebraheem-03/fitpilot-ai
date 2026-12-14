@@ -48,6 +48,9 @@ services:
       # 0 = paid providers are refused (the guard fails closed)
       - key: LLM_MONTHLY_BUDGET_USD
         value: "0"
+      # ADR-0014: the 90-day chat purge must run in production (M5 S7)
+      - key: CHAT_PURGE_ENABLED
+        value: "true"
       - key: LLM_DAILY_TOKEN_BUDGET
         value: "180000"
       - key: LLM_REASONING_EFFORT

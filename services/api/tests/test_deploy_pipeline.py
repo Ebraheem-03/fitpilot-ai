@@ -169,6 +169,7 @@ DEFAULTED_ON_PURPOSE = {
     "coach_messages_per_day": "abuse limits: the code defaults are the reviewed values",
     "llm_timeout_s": "ADR-0006 call setting, code default",
     "llm_member_daily_token_share": "ADR-0006 per-member cap, code default",
+    "chat_purge_interval_s": "ADR-0014 purge cadence, code default (24 h)",
 }
 SECRETS = {"DATABASE_URL", "GROQ_API_KEY"}
 # Project-specific values the owner types in when the Blueprint is created (not secret, not known
