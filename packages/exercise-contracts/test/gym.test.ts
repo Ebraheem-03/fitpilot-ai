@@ -8,8 +8,10 @@ import {
   MemberEscalationRequest,
   MemberEscalationView,
   TrainerEscalationRequest,
+  TrainerExerciseSummary,
   TrainerMemberDetail,
   TrainerMemberSummary,
+  TrainerSessionSummary,
   TrainerPlanModificationRequest,
 } from "../src";
 
@@ -203,5 +205,20 @@ describe("trainer member views", () => {
     expect(keys.sort()).toEqual(
       ["current_plan", "member", "plan_versions", "progress", "recent_sessions"].sort(),
     );
+  });
+
+  it("gives trainers workout summaries without the member's free-text notes", () => {
+    const session = {
+      session_id: ID,
+      started_at: "2026-12-10T09:00:00Z",
+      completed_at: "2026-12-10T09:30:00Z",
+      exercises: [],
+      perceived_difficulty: 6,
+    };
+    expect(TrainerSessionSummary.parse(session)).toEqual(session);
+    expect(TrainerSessionSummary.safeParse({ ...session, note: null }).success).toBe(false);
+    expect(Object.keys(TrainerSessionSummary.shape)).not.toContain("note");
+    expect(Object.keys(TrainerExerciseSummary.shape)).not.toContain("note");
+    expect(TrainerMemberDetail.shape.recent_sessions.element).toBe(TrainerSessionSummary);
   });
 });

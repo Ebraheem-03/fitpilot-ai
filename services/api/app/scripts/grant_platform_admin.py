@@ -6,7 +6,9 @@
 
 The id is the Supabase user id (Authentication > Users). The account must have signed in once.
 Refuses unless FITPILOT_ENV is local, test or ci, or `--allow-hosted` is given on purpose.
-Prints whether the role changed; nothing else about the user.
+Prints whether the role changed; nothing else about the user. Anything unexpected prints the
+exception type only: a database error can carry the pooler host and user, and the hosted-admin
+workflow's log is public. Exit codes: 0 granted (or already), 1 refused or failed, 2 refused env.
 """
 
 import argparse
@@ -30,18 +32,32 @@ def main(argv: Sequence[str] | None = None) -> int:
         print(str(e).replace("seed demo data", "grant platform admin"), file=sys.stderr)
         return 2
 
-    from app.core.db import get_db
-
-    for db in get_db():
-        try:
-            changed = grant_platform_admin(db, args.user)
-        except ValueError as e:
-            db.rollback()
-            print(f"not changed: {e}", file=sys.stderr)
-            return 1
-        db.commit()
+    try:
+        changed = _grant(args.user)
+    except ValueError as e:  # our own rule messages: no connection details
+        print(f"not changed: {e}", file=sys.stderr)
+        return 1
+    except Exception as e:  # the text may contain the DSN: print the type only
+        print(f"grant failed ({type(e).__name__})", file=sys.stderr)
+        return 1
     print("platform admin granted" if changed else "already platform admin; nothing changed")
     return 0
+
+
+def _grant(user_id: uuid.UUID) -> bool:
+    from app.core.db import get_db
+
+    sessions = get_db()
+    db = next(sessions)
+    try:
+        changed = grant_platform_admin(db, user_id)
+        db.commit()
+    except BaseException:
+        db.rollback()
+        raise
+    finally:
+        sessions.close()
+    return changed
 
 
 if __name__ == "__main__":  # pragma: no cover

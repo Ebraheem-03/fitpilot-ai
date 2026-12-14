@@ -206,7 +206,8 @@ def _scopes(db: Session, trainer: User) -> set[tuple[uuid.UUID, uuid.UUID]]:
 
 
 def queue(db: Session, trainer: User, status: EscalationStatus | None) -> Sequence[Escalation]:
-    """Escalations of the trainer's currently assigned members, oldest first."""
+    """Escalations of the trainer's currently assigned members, newest first, at most
+    QUEUE_LIMIT: open and acknowledged by default, one status when asked (resolved only then)."""
     return repo.list_for_members(db, _scopes(db, trainer), status, QUEUE_LIMIT)
 
 

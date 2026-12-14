@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { ProgressSummary } from "./progress";
-import { SessionSummary } from "./session-events";
+import { ExerciseSummary, SessionSummary } from "./session-events";
 import {
   MODIFICATION_LIMITS,
   PlanEdit,
@@ -207,6 +207,15 @@ export const PlanVersionSummary = z.strictObject({
   status: PlanStatus,
 });
 
+/** A completed exercise as a trainer sees it: the member's own summary without their free-text
+ * note (M5 review: notes are for the member; sets, ratings and cues are training data). */
+export const TrainerExerciseSummary = ExerciseSummary.omit({ note: true });
+
+/** A completed workout as a trainer sees it: `SessionSummary` without any free-text note. */
+export const TrainerSessionSummary = SessionSummary.omit({ note: true, exercises: true }).extend({
+  exercises: z.array(TrainerExerciseSummary).max(50),
+});
+
 /** GET /trainer/members/{member_id}: plan, versions, workout summaries and progress only. */
 export const TrainerMemberDetail = z.strictObject({
   member: TrainerMemberSummary,
@@ -214,8 +223,8 @@ export const TrainerMemberDetail = z.strictObject({
   current_plan: TrainingPlanResource.nullable(),
   /** newest first */
   plan_versions: z.array(PlanVersionSummary).max(TRAINER_LIMITS.planVersions),
-  /** completed sessions, newest first */
-  recent_sessions: z.array(SessionSummary).max(TRAINER_LIMITS.recentSessions),
+  /** completed sessions, newest first, without the member's notes */
+  recent_sessions: z.array(TrainerSessionSummary).max(TRAINER_LIMITS.recentSessions),
   progress: ProgressSummary,
 });
 
@@ -303,6 +312,8 @@ export type TrainerPlanStatus = z.infer<typeof TrainerPlanStatus>;
 export type TrainerMemberSummary = z.infer<typeof TrainerMemberSummary>;
 export type PlanVersionSummary = z.infer<typeof PlanVersionSummary>;
 export type TrainerMemberDetail = z.infer<typeof TrainerMemberDetail>;
+export type TrainerExerciseSummary = z.infer<typeof TrainerExerciseSummary>;
+export type TrainerSessionSummary = z.infer<typeof TrainerSessionSummary>;
 export type TrainerPlanModificationRequest = z.infer<typeof TrainerPlanModificationRequest>;
 export type EscalationReason = z.infer<typeof EscalationReason>;
 export type EscalationResolution = z.infer<typeof EscalationResolution>;

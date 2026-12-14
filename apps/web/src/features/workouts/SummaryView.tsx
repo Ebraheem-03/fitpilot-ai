@@ -1,4 +1,9 @@
-import type { ExerciseSummary, SessionSummary } from "@fitpilot/exercise-contracts";
+import type {
+  ExerciseSummary,
+  SessionSummary,
+  TrainerExerciseSummary,
+  TrainerSessionSummary,
+} from "@fitpilot/exercise-contracts";
 import { explainCue } from "@fitpilot/exercise-rules";
 import {
   DEGRADED_LABELS,
@@ -18,19 +23,18 @@ const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? o
  * A saved workout (FR-07), rendered from the server's `SessionSummary` only: what the member
  * did per exercise, which sets the camera counted, every cue with the rule and measurements
  * behind it (FR-06 traceability) and the spans where tracking wasn't reliable. Cue wording and
- * explanations come from `explainCue`; nothing here adds advice of its own.
+ * explanations come from `explainCue`; nothing here adds advice of its own. A trainer's copy
+ * (`TrainerSessionSummary`) has no notes: those are the member's own.
  */
 export function SummaryView({
   summary,
   names,
-  noteLabel = "Your note",
 }: {
-  summary: SessionSummary;
+  summary: SessionSummary | TrainerSessionSummary;
   /** exercise id → display name */
   names: Readonly<Record<string, string>>;
-  /** "Your note" for the member; the trainer's view says whose it is */
-  noteLabel?: string;
 }) {
+  const note = "note" in summary ? summary.note : null;
   const done = summary.exercises.filter((e) => e.status === "completed").length;
   const skipped = summary.exercises.length - done;
   const length = formatSpan(summary.started_at, summary.completed_at);
@@ -61,11 +65,11 @@ export function SummaryView({
             </dd>
           </>
         )}
-        {summary.note && (
+        {note && (
           <>
-            <dt className="text-muted">{noteLabel}</dt>
+            <dt className="text-muted">Your note</dt>
             <dd className="font-medium" data-testid="summary-note">
-              {summary.note}
+              {note}
             </dd>
           </>
         )}
@@ -92,7 +96,14 @@ export function SummaryView({
   );
 }
 
-function ExerciseSection({ exercise, name }: { exercise: ExerciseSummary; name: string }) {
+function ExerciseSection({
+  exercise,
+  name,
+}: {
+  exercise: ExerciseSummary | TrainerExerciseSummary;
+  name: string;
+}) {
+  const note = "note" in exercise ? exercise.note : null;
   const headingId = `summary-${exercise.exercise_id}`;
   const completed = exercise.status === "completed";
   const total =
@@ -144,10 +155,10 @@ function ExerciseSection({ exercise, name }: { exercise: ExerciseSummary; name: 
           <p data-testid="summary-total">Total: {total}</p>
         </>
       )}
-      {exercise.note && (
+      {note && (
         <p>
           <span className="text-muted">Your note: </span>
-          {exercise.note}
+          {note}
         </p>
       )}
 

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { AccountDeletionRequest, AccountExport } from "../src";
+import { AccountDeletionRequest, AccountExport, ExportedEscalation } from "../src";
 
 const ID = "11111111-1111-4111-8111-111111111111";
 const AT = "2026-12-14T10:00:00+00:00";
@@ -55,6 +55,28 @@ describe("account export", () => {
       },
     };
     expect(AccountExport.safeParse({ ...empty, workout_sessions: [session] }).success).toBe(true);
+  });
+
+  it("exports escalations without another person's id (no resolved_by)", () => {
+    const escalation = {
+      id: ID,
+      gym_id: ID,
+      member_id: ID,
+      source: "member_request",
+      reason_code: "plan_too_hard",
+      note: "my note",
+      status: "resolved",
+      resolution_code: "advice_given",
+      resolution_note: "the trainer's answer",
+      plan_id: null,
+      created_at: AT,
+      updated_at: AT,
+      resolved_at: AT,
+    };
+    expect(ExportedEscalation.parse(escalation)).toEqual(escalation);
+    expect(AccountExport.safeParse({ ...empty, escalations: [escalation] }).success).toBe(true);
+    const withTrainer = { ...escalation, resolved_by: ID };
+    expect(AccountExport.safeParse({ ...empty, escalations: [withTrainer] }).success).toBe(false);
   });
 });
 

@@ -18,5 +18,6 @@ while read -r id _; do
   ignores+=(--ignore-vuln "$id")
 done < pip-audit-ignore.txt
 
-uvx --from 'pip-audit==2.*' pip-audit --requirement "$requirements" --require-hashes \
+# Pinned to one release, like every other tool in CI; bump it on purpose (pypi.org/project/pip-audit).
+uvx --from 'pip-audit==2.10.1' pip-audit --requirement "$requirements" --require-hashes \
   --disable-pip --progress-spinner off "${ignores[@]}"

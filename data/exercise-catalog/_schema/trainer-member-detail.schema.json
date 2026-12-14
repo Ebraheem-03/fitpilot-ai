@@ -601,6 +601,18 @@
               }
             ]
           },
+          "perceived_difficulty": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 10
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "exercises": {
             "maxItems": 50,
             "type": "array",
@@ -832,18 +844,6 @@
                       "type": "null"
                     }
                   ]
-                },
-                "note": {
-                  "anyOf": [
-                    {
-                      "type": "string",
-                      "minLength": 1,
-                      "maxLength": 500
-                    },
-                    {
-                      "type": "null"
-                    }
-                  ]
                 }
               },
               "required": [
@@ -857,44 +857,18 @@
                 "total_duration_s",
                 "cues",
                 "tracking_degraded",
-                "perceived_difficulty",
-                "note"
+                "perceived_difficulty"
               ],
               "additionalProperties": false
             }
-          },
-          "perceived_difficulty": {
-            "anyOf": [
-              {
-                "type": "integer",
-                "minimum": 1,
-                "maximum": 10
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "note": {
-            "anyOf": [
-              {
-                "type": "string",
-                "minLength": 1,
-                "maxLength": 500
-              },
-              {
-                "type": "null"
-              }
-            ]
           }
         },
         "required": [
           "session_id",
           "started_at",
           "completed_at",
-          "exercises",
           "perceived_difficulty",
-          "note"
+          "exercises"
         ],
         "additionalProperties": false
       }
