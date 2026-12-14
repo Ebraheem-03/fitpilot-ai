@@ -200,7 +200,8 @@ class EscalationResolveRequest(_Strict):
 
 
 class MemberEscalationView(_Strict):
-    """An escalation as the member sees it: codes and dates, no notes."""
+    """An escalation as the member sees it: codes, dates and the trainer's resolution note (their
+    answer to the member). Never the member's own note or who resolved it."""
 
     id: UUID
     gym_id: UUID
@@ -209,6 +210,7 @@ class MemberEscalationView(_Strict):
     status: EscalationStatus
     created_at: AwareDatetime
     resolution_code: Code | None
+    resolution_note: Note | None
     resolved_at: AwareDatetime | None
     # pain or discomfort: the web shows its fixed safety line (the API carries only the flag)
     safety_notice: bool

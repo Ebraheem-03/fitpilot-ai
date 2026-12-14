@@ -16,15 +16,14 @@ function links(role: Role) {
     .map((a) => a.textContent);
 }
 
+const BASE = ["Home", "Plan", "Workouts", "Exercises", "Nutrition", "Progress", "Profile"];
+
 describe("AppNav", () => {
   it.each<[Role, string[]]>([
-    ["member", ["Home", "Plan", "Workouts", "Exercises", "Profile"]],
-    ["trainer", ["Home", "Plan", "Workouts", "Exercises", "Profile", "My members"]],
-    ["gym_admin", ["Home", "Plan", "Workouts", "Exercises", "Profile", "My members", "Gym admin"]],
-    [
-      "platform_admin",
-      ["Home", "Plan", "Workouts", "Exercises", "Profile", "My members", "Gym admin"],
-    ],
+    ["member", [...BASE, "Gym"]],
+    ["trainer", [...BASE, "Gym", "My members"]],
+    ["gym_admin", [...BASE, "Gym admin"]],
+    ["platform_admin", [...BASE, "Admin"]],
   ])("%s sees %j", (role, expected) => {
     expect(links(role)).toEqual(expected);
   });
@@ -33,5 +32,17 @@ describe("AppNav", () => {
     render(<AppNav role="member" />);
     expect(screen.getByRole("link", { name: "Profile" }).getAttribute("aria-current")).toBe("page");
     expect(screen.getByRole("link", { name: "Home" }).getAttribute("aria-current")).toBeNull();
+  });
+
+  it("points each role's own link at its page", () => {
+    render(<AppNav role="trainer" />);
+    expect(screen.getByRole("link", { name: "My members" }).getAttribute("href")).toBe(
+      "/app/trainer",
+    );
+    expect(screen.getByRole("link", { name: "Gym" }).getAttribute("href")).toBe("/app/gym");
+    cleanup();
+    render(<AppNav role="platform_admin" />);
+    expect(screen.getByRole("link", { name: "Admin" }).getAttribute("href")).toBe("/app/admin");
+    expect(screen.queryByRole("link", { name: "My members" })).toBeNull();
   });
 });

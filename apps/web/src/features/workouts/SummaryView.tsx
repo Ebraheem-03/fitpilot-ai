@@ -23,10 +23,13 @@ const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? o
 export function SummaryView({
   summary,
   names,
+  noteLabel = "Your note",
 }: {
   summary: SessionSummary;
   /** exercise id → display name */
   names: Readonly<Record<string, string>>;
+  /** "Your note" for the member; the trainer's view says whose it is */
+  noteLabel?: string;
 }) {
   const done = summary.exercises.filter((e) => e.status === "completed").length;
   const skipped = summary.exercises.length - done;
@@ -60,7 +63,7 @@ export function SummaryView({
         )}
         {summary.note && (
           <>
-            <dt className="text-muted">Your note</dt>
+            <dt className="text-muted">{noteLabel}</dt>
             <dd className="font-medium" data-testid="summary-note">
               {summary.note}
             </dd>

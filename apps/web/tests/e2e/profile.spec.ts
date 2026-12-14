@@ -50,7 +50,10 @@ test("member nav shows member links only; staff pages are not found", async ({ p
     "Plan",
     "Workouts",
     "Exercises",
+    "Nutrition",
+    "Progress",
     "Profile",
+    "Gym",
   ]);
   // Role check streams inside <Suspense>, so the HTTP status is already 200 by then; assert
   // the rendered not-found state instead. Real access control lives in the API.

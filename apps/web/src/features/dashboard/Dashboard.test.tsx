@@ -88,6 +88,14 @@ const progress = (overrides: Partial<ProgressSummary> = {}): ProgressSummary => 
 });
 
 describe("ProgressView", () => {
+  it("for a trainer: the same numbers without links into the member's own pages", () => {
+    render(<ProgressView progress={progress()} names={names} viewer="trainer" />);
+    expect(screen.getByTestId("stat-completed").textContent).toBe("2");
+    expect(screen.queryByRole("navigation", { name: "Time period" })).toBeNull();
+    expect(screen.queryAllByRole("link")).toHaveLength(0);
+    expect(screen.getByText("Days trained")).toBeTruthy();
+  });
+
   it("shows consistency, completion and per-exercise totals from the recorded numbers", () => {
     render(<ProgressView progress={progress()} names={names} />);
     expect(screen.getByTestId("stat-completed").textContent).toBe("2");
