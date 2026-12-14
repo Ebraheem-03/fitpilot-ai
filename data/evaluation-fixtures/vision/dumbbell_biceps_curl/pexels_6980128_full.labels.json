@@ -8,7 +8,7 @@
   "conditions": {
     "lighting": "normal",
     "clothing": "fitted",
-    "notes": "Pexels 6980128: knees up, slow pan, alternating (near and far arm)"
+    "notes": "Pexels 6980128: knees up, slow pan, alternating (near and far arm). ADR-0015 rule 1 (2026-12-14): far-arm reps not trackable, spans untrackable"
   },
   "reps": [
     {
@@ -18,21 +18,9 @@
       "full_depth": true
     },
     {
-      "start_ms": 6300,
-      "bottom_ms": 7500,
-      "end_ms": 9150,
-      "full_depth": true
-    },
-    {
       "start_ms": 10200,
       "bottom_ms": 11400,
       "end_ms": 12900,
-      "full_depth": true
-    },
-    {
-      "start_ms": 14250,
-      "bottom_ms": 15375,
-      "end_ms": 16950,
       "full_depth": true
     },
     {
@@ -42,19 +30,17 @@
       "full_depth": true
     },
     {
-      "start_ms": 21750,
-      "bottom_ms": 23025,
-      "end_ms": 24600,
-      "full_depth": true
-    },
-    {
       "start_ms": 25350,
       "bottom_ms": 26700,
       "end_ms": 28050,
       "full_depth": true
     }
   ],
-  "untrackable_ranges_ms": [],
+  "untrackable_ranges_ms": [
+    [6300, 9150],
+    [14250, 16950],
+    [21750, 24600]
+  ],
   "annotated_by": "claude-visual",
   "cue_labels": {
     "rules": [
@@ -62,7 +48,7 @@
         "rule_id": "curl.range.partial",
         "method": "from_rep_labels",
         "expected_reps": [],
-        "not_expected_reps": [0, 1, 2, 3, 4, 5, 6],
+        "not_expected_reps": [0, 1, 2, 3],
         "notes": "From the by-eye full_depth rep labels (contact sheets, M4 S1): every labelled rep reached the top and returned to a straight arm, so none warrants 'bring the weight higher'."
       }
     ]
