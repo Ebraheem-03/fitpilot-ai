@@ -15,7 +15,8 @@ Generation (blueprint §7: tolerates retries):
 - A valid plan becomes `active` and the previous active plan `superseded`; a change still waiting
   for the member's confirmation (a `proposed` version, M4 S5) was based on that plan and becomes
   `expired`. An invalid one is saved as `needs_review` with its issues and leaves the active plan
-  alone (ADR-0004 amendment).
+  alone (ADR-0004 amendment). For a member who shares their training with a gym, the same
+  transaction raises a `plan_needs_review` escalation for their trainer (M5 S4, ADR-0016 §5).
 - Changes to a plan (swap / adjust, proposals) live in `modification.py`; the member's plan
   versions are serialised by a row lock on the member (`repo.lock_member`).
 - `LLMBusy` / `LLMUnavailable` propagate and nothing is saved.
@@ -52,6 +53,7 @@ from app.schemas.plan import (
     TrainingPlanOut,
 )
 from app.services.catalog import load_catalog
+from app.services.gym_operations import escalations
 from app.services.llm import LLMBusy, LLMClient, LLMUnavailable
 from app.services.plans import fake_planner  # noqa: F401  (registers the fake responder)
 from app.services.plans.generator import PlanDraft, generate_plan
@@ -272,7 +274,7 @@ def _save(db: Session, user_id: uuid.UUID, key: str, draft: PlanDraft) -> Traini
         repo.expire_proposals(db, user_id)
         repo.supersede_active(db, user_id)
     plan = draft.plan
-    return repo.add(
+    record = repo.add(
         db,
         user_id=user_id,
         exercises=exercise_rows(plan) if plan is not None else [],
@@ -288,6 +290,10 @@ def _save(db: Session, user_id: uuid.UUID, key: str, draft: PlanDraft) -> Traini
         generation_metadata=draft.metadata(),
         validation_issues=[{"code": i.code, "message": i.message} for i in draft.issues],
     )
+    if not active:
+        # a gym member's rejected plan goes to their trainer's queue, in this transaction (S4)
+        escalations.raise_for_needs_review(db, record)
+    return record
 
 
 def exercise_rows(plan: TrainingPlan) -> list[dict[str, object]]:
