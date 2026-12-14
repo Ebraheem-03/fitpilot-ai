@@ -1,6 +1,7 @@
 "use client";
 
 import type {
+  CameraView,
   LandmarkName,
   PlannedExercise,
   SessionEvent,
@@ -44,6 +45,8 @@ export interface RunnerExercise {
   prescription: "reps" | "duration";
   instructions: string[];
   required_landmarks: readonly LandmarkName[];
+  /** the catalogue's camera views (placement guidance) */
+  camera_views?: readonly CameraView[];
   planned: PlannedExercise;
 }
 
@@ -559,6 +562,7 @@ function SetEntry({
           id: exercise.id,
           name: exercise.name,
           required_landmarks: exercise.required_landmarks,
+          camera_views: exercise.camera_views,
         }}
         userId={userId}
         sessionId={sessionId}

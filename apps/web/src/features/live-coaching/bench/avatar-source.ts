@@ -8,10 +8,11 @@ import {
   Scene,
   WebGLRenderer,
 } from "three";
+import { type FeedCamera, STANDING_CAMERA } from "./feed-timeline";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 
 /**
- * Synthetic frame source (pose benchmark, capture tool, e2e camera feed): the M1 squat mannequin rendered side-on into a
+ * Synthetic frame source (pose benchmark, capture tool, e2e camera feed): the generated mannequin (squat by default, any clip via `load`) rendered side-on into a
  * canvas (640×480 by default). No real person, deterministic, works on any device without a camera.
  */
 export class AvatarSource {
@@ -28,6 +29,7 @@ export class AvatarSource {
     width = 640,
     height = 480,
     view: "side" | "front" = "side",
+    camera: FeedCamera = STANDING_CAMERA,
   ) {
     this.canvas = canvas;
     this.renderer = new WebGLRenderer({ canvas, antialias: true });
@@ -40,9 +42,10 @@ export class AvatarSource {
     sun.position.set(2.5, 4, 3);
     this.scene.add(sun);
     // side: the mannequin's left side faces the camera; front: it faces the camera
-    if (view === "side") this.camera.position.set(3.4, 1.0, 0);
-    else this.camera.position.set(0, 1.0, 3.4);
-    this.camera.lookAt(0, 0.85, 0);
+    if (view === "side")
+      this.camera.position.set(camera.distance, camera.height, camera.lateral ?? 0);
+    else this.camera.position.set(0, camera.height, camera.distance);
+    this.camera.lookAt(0, camera.targetHeight, 0);
   }
 
   async load(url: string): Promise<void> {

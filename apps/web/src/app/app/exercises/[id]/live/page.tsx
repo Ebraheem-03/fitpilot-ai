@@ -55,6 +55,7 @@ async function Live({
         id: exercise.id,
         name: exercise.name,
         required_landmarks: exercise.required_landmarks,
+        camera_views: exercise.camera_views,
       }}
     />
   );

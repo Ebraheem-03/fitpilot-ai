@@ -2,6 +2,7 @@ import { createWriteStream, existsSync, mkdirSync, readFileSync, writeFileSync }
 import { dirname } from "node:path";
 import { expect, type Page, test as setup } from "@playwright/test";
 import type { FeedPlan } from "../../src/features/live-coaching/bench/feed-timeline";
+import { feedSourceOf } from "../../src/features/live-coaching/bench/feed-timeline";
 import { FEEDS } from "./fake-camera";
 
 /**
@@ -9,13 +10,14 @@ import { FEEDS } from "./fake-camera";
  * --use-file-for-fake-video-capture. Cached by plan, so each is built once per checkout/CI job.
  */
 setup("build the synthetic camera feeds", async ({ page }) => {
-  setup.setTimeout(360_000);
+  setup.setTimeout(480_000);
   for (const { path, plan } of FEEDS) await build(page, path, plan);
 });
 
 async function build(page: Page, path: string, feedPlan: FeedPlan) {
   const key = `${path}.plan.json`;
-  const plan = JSON.stringify(feedPlan);
+  // the key covers the clip and camera too: changing a feed's framing must rebuild a cached file
+  const plan = JSON.stringify({ plan: feedPlan, source: feedSourceOf(feedPlan) });
   if (existsSync(path) && existsSync(key) && readFileSync(key, "utf8") === plan) return;
 
   await page.goto("/dev/fake-camera");
