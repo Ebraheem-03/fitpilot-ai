@@ -5,7 +5,8 @@ Everything goes through `access.py`: the member list is `access.trainer_members`
 reached only through `access.require_trainer_access`, and anything else is `ScopeNotFound` (404).
 
 A trainer sees training data only: plan versions (source and reason), completed workout summaries
-and the progress view. Never nutrition preferences, allergies, meal plans, chats, consent records
+(without the member's free-text session and set notes: those are the member's own) and the
+progress view. Never nutrition preferences, allergies, meal plans, chats, consent records
 or the profile's constraints; the response models have no field for them.
 
 A trainer's plan change is `propose_modification(source=trainer, apply=True)`: validated like any
@@ -36,6 +37,7 @@ from app.schemas.gym import (
     TrainerMemberDetail,
     TrainerMemberSummary,
     TrainerPlanStatus,
+    TrainerSessionSummary,
 )
 from app.schemas.plan import PlanEdit
 from app.schemas.progress import DEFAULT_WEEKS
@@ -126,7 +128,9 @@ def member_detail(db: Session, trainer: User, member_id: uuid.UUID) -> TrainerMe
         current_plan=plans.to_out(active) if active is not None else None,
         plan_versions=[_version(r) for r in plans_repo.list_owned(db, member.id, PLAN_VERSIONS)],
         recent_sessions=[
-            SessionSummary.model_validate(s.summary) for s in sessions if s.summary is not None
+            TrainerSessionSummary.of(SessionSummary.model_validate(s.summary))
+            for s in sessions
+            if s.summary is not None
         ],
         progress=progress.build_progress(db, member, DEFAULT_WEEKS),
     )

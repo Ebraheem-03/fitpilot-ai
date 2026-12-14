@@ -37,6 +37,7 @@ const { RaiseEscalation } = await import("./RaiseEscalation");
 const { TrainerChangePlan } = await import("./TrainerChangePlan");
 const { TrainerPlanVersions } = await import("./TrainerPlanVersions");
 const { RecentWorkouts } = await import("./RecentWorkouts");
+const { SummaryView } = await import("../workouts/SummaryView");
 
 beforeEach(() => {
   for (const m of [change, acknowledge, resolve, raise, refresh]) m.mockReset();
@@ -286,5 +287,14 @@ describe("TrainerPlanVersions and RecentWorkouts", () => {
     );
     expect(screen.getByText("No plan versions yet.")).toBeTruthy();
     expect(screen.getByTestId("no-workouts")).toBeTruthy();
+  });
+
+  it("render the shared summary without any note: the API sends the trainer none", () => {
+    const [session] = trainerDetail().recent_sessions;
+    expect(session).not.toHaveProperty("note");
+    render(<SummaryView summary={session!} names={Object.fromEntries(names)} />);
+    expect(screen.getByTestId("session-summary")).toBeTruthy();
+    expect(screen.queryByTestId("summary-note")).toBeNull();
+    expect(screen.queryByText(/note/i)).toBeNull();
   });
 });

@@ -243,7 +243,6 @@ export const trainerDetail = (o: Partial<TrainerMemberDetail> = {}): TrainerMemb
         completed_at: "2026-12-10T09:30:00Z",
         exercises: [],
         perceived_difficulty: 6,
-        note: null,
       },
     ],
     progress: progressSummary(),

@@ -1,15 +1,16 @@
-import type { SessionSummary } from "@fitpilot/exercise-contracts";
+import type { TrainerSessionSummary } from "@fitpilot/exercise-contracts";
 import type { ReactNode } from "react";
 import { formatDateTime } from "@/lib/gym-labels";
 
-/** The member's last completed workouts, newest first; each opens to its full summary. */
+/** The member's last completed workouts, newest first, without their notes; each opens to its
+ * summary. */
 export function RecentWorkouts({
   sessions,
   detail,
 }: {
-  sessions: SessionSummary[];
+  sessions: TrainerSessionSummary[];
   /** the full summary of one workout (the page passes the shared summary view) */
-  detail: (session: SessionSummary) => ReactNode;
+  detail: (session: TrainerSessionSummary) => ReactNode;
 }) {
   return (
     <section aria-labelledby="recent-workouts-heading" className="flex flex-col gap-2">

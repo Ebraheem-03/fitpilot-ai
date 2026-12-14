@@ -85,13 +85,7 @@ async function MemberContent({ params }: Pick<PageProps<"/app/trainer/members/[i
       <TrainerPlanVersions versions={detail.plan_versions} />
       <RecentWorkouts
         sessions={detail.recent_sessions}
-        detail={(session) => (
-          <SummaryView
-            summary={session}
-            names={Object.fromEntries(names)}
-            noteLabel={`${name}'s note`}
-          />
-        )}
+        detail={(session) => <SummaryView summary={session} names={Object.fromEntries(names)} />}
       />
       <section aria-labelledby="member-progress-heading" className="flex flex-col gap-3">
         <h2 id="member-progress-heading" className="text-lg font-semibold">
