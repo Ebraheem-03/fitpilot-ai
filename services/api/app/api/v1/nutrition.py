@@ -1,6 +1,7 @@
 """Nutrition (FR-08, ADR-0013, blueprint §7). Thin: parse, call the service, map errors to HTTP.
 
 - `GET|PUT /profiles/me/nutrition`: the caller's food preferences (404 until first saved).
+  `PUT` with `allergies: []` clears the saved allergies; `DELETE` removes the whole profile.
 - `POST /nutrition-plans/generate`: a meal plan, or a referral to a qualified professional.
 - `GET /nutrition-plans/current`, `GET /nutrition-plans`, `GET /nutrition-plans/{id}`.
 - `GET /nutrition/ingredients`: the approved ingredient table (for choosing excluded foods).
@@ -86,6 +87,13 @@ def save_preferences(
             "unknown_ingredients",
             f"Not approved ingredients: {', '.join(e.ids[:10])}",
         ) from e
+
+
+@preferences_router.delete("", status_code=status.HTTP_204_NO_CONTENT)
+def delete_preferences(user: CurrentUser, db: DbSession) -> Response:
+    """Delete the caller's food preferences, allergies included. 204 even if none were saved."""
+    nutrition.delete_preferences(db, user)
+    return Response(status_code=status.HTTP_204_NO_CONTENT)
 
 
 # --- meal plans ---------------------------------------------------------------------------------

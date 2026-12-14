@@ -1,3 +1,5 @@
+import asyncio
+import contextlib
 import logging
 import time
 from collections.abc import AsyncIterator, Awaitable, Callable
@@ -21,6 +23,7 @@ from app.core.logging import (
     start_request,
 )
 from app.core.metrics import metrics
+from app.jobs.purge_chats import purge_loop
 from app.services import readiness
 
 logger = logging.getLogger("fitpilot.http")
@@ -29,7 +32,15 @@ logger = logging.getLogger("fitpilot.http")
 @asynccontextmanager
 async def lifespan(_: FastAPI) -> AsyncIterator[None]:
     readiness.load_runtime_data()  # fail at boot if the image lacks the catalogue or nutrition data
+    settings = get_settings()
+    purge: asyncio.Task[None] | None = None
+    if settings.chat_purge_enabled:  # 90-day chat retention: now, then daily (ADR-0014 §6)
+        purge = asyncio.create_task(purge_loop(settings.chat_purge_interval_s))
     yield
+    if purge is not None:
+        purge.cancel()
+        with contextlib.suppress(asyncio.CancelledError):
+            await purge
     privacy_counters.flush()  # the unlinked counts of the last, unfinished window
 
 

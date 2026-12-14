@@ -70,7 +70,10 @@ def full_member(api: TestClient, db: Session) -> tuple[uuid.UUID, dict[str, str]
     session, nutrition preferences and a meal plan, a saved chat, a gym membership and an
     escalation. Returns (user id, headers, gym id)."""
     sub, h, plan = planned_member(api)
-    assert api.put("/api/v1/profiles/me/tracking-consent", json={"version": 1}, headers=h).status_code == 200
+    assert (
+        api.put("/api/v1/profiles/me/tracking-consent", json={"version": 1}, headers=h).status_code
+        == 200
+    )
     full_day(api, h, plan)
     assert api.put(PREFS_URL, json=PREFS, headers=h).status_code == 200
     with llm():
@@ -109,7 +112,8 @@ def full_member(api: TestClient, db: Session) -> tuple[uuid.UUID, dict[str, str]
 
 def rows_of(db: Session, user_id: uuid.UUID) -> dict[str, int]:
     return {
-        table: db.scalar(text(f"SELECT count(*) FROM {table} WHERE {column} = :u"), {"u": user_id})
+        # table and column names come from OWNED above, never from input
+        table: db.scalar(text(f"SELECT count(*) FROM {table} WHERE {column} = :u"), {"u": user_id})  # noqa: S608
         or 0
         for table, column in OWNED.items()
     }
@@ -294,7 +298,9 @@ def test_export_and_delete_only_ever_act_on_the_caller(api: TestClient, db: Sess
     attacker = bearer(uuid.uuid4())
     doc = api.get(EXPORT, headers=attacker).json()
     assert doc["account"]["id"] != str(victim) and str(victim) not in json.dumps(doc)
-    assert api.request("DELETE", ME, json={"confirm": "DELETE"}, headers=attacker).status_code == 204
+    assert (
+        api.request("DELETE", ME, json={"confirm": "DELETE"}, headers=attacker).status_code == 204
+    )
     assert db.get(User, victim) is not None
     assert api.get(EXPORT, headers=victim_h).status_code == 200
     assert sub_of(victim_h) == victim
