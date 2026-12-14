@@ -102,7 +102,7 @@ export async function changeMemberPlan(
   };
 }
 
-/** The assigned members' escalations, oldest first; null when this isn't a trainer. */
+/** The assigned members' escalations, open and acknowledged, newest first; null when this isn't a trainer. */
 export async function listTrainerEscalations(
   status: EscalationStatus | null = null,
 ): Promise<EscalationView[] | null> {

@@ -26,7 +26,7 @@ const button =
 
 /**
  * The trainer's escalation queue (FR-11, ADR-0016 §5): open and acknowledged requests of their
- * assigned members, oldest first. Acknowledge, or resolve with a fixed code and an optional note
+ * assigned members, newest first (the API sends only these by default). Acknowledge, or resolve with a fixed code and an optional note
  * that the member sees.
  */
 export function EscalationQueue({

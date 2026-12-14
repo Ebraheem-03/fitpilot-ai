@@ -86,15 +86,18 @@ def list_for_members(
     status: EscalationStatus | None,
     limit: int,
 ) -> Sequence[Escalation]:
-    """Escalations of the given (gym_id, member_id) pairs, oldest first (a queue)."""
+    """Escalations of the given (gym_id, member_id) pairs, newest first, at most `limit`.
+    `status=None` means the unresolved ones (open and acknowledged); resolved ones come only when
+    asked for, so they can never push a new request past the limit."""
     if not scopes:
         return []
+    wanted = UNRESOLVED if status is None else (status,)
     stmt = select(Escalation).where(
-        tuple_(Escalation.gym_id, Escalation.member_id).in_(list(scopes))
+        tuple_(Escalation.gym_id, Escalation.member_id).in_(list(scopes)),
+        Escalation.status.in_(wanted),
     )
-    if status is not None:
-        stmt = stmt.where(Escalation.status == status)
-    return db.scalars(stmt.order_by(Escalation.created_at, Escalation.id).limit(limit)).all()
+    order = (Escalation.created_at.desc(), Escalation.id.desc())
+    return db.scalars(stmt.order_by(*order).limit(limit)).all()
 
 
 def get_in_scopes(

@@ -8,6 +8,7 @@ discomfort request leaves no linked log record that says so (only an aggregate c
 
 import logging
 import uuid
+from datetime import UTC, datetime, timedelta
 from typing import Any
 
 import pytest
@@ -16,9 +17,15 @@ from sqlalchemy import delete, func, select
 from sqlalchemy.orm import Session
 
 from app.core.logging import privacy_counters
-from app.models import Escalation, EscalationSource, GymMembership, MembershipStatus
+from app.models import (
+    Escalation,
+    EscalationSource,
+    EscalationStatus,
+    GymMembership,
+    MembershipStatus,
+)
 from app.repositories import gym_operations as gym_repo
-from app.services.gym_operations.escalations import PAIN_COUNTER
+from app.services.gym_operations.escalations import PAIN_COUNTER, QUEUE_LIMIT
 from app.services.llm import FakeReply
 from tests.db.gym_helpers import assign, gym, join
 from tests.db.plan_helpers import generate, llm, member
@@ -395,3 +402,67 @@ def test_open_escalations_count_in_the_member_list(api: TestClient, world: World
     api.post(TRAINER_ESCALATIONS, json=body, headers=world.coach.headers)
     rows = api.get("/api/v1/trainer/members", headers=world.coach.headers).json()
     assert rows[0]["open_escalations"] == 2
+
+
+# --- the queue's order and cap (M5 review) --------------------------------------------------------
+
+
+def _resolved(db: Session, world: World, n: int, start: datetime) -> list[uuid.UUID]:
+    rows = [
+        Escalation(
+            gym_id=world.gym_a.id,
+            member_id=world.member.id,
+            source=EscalationSource.trainer,
+            reason_code="other",
+            status=EscalationStatus.resolved,
+            resolution_code="advice_given",
+            resolved_by=world.coach.id,
+            resolved_at=start + timedelta(minutes=i),
+            created_at=start + timedelta(minutes=i),
+        )
+        for i in range(n)
+    ]
+    db.add_all(rows)
+    db.flush()
+    return [r.id for r in rows]
+
+
+def test_the_default_queue_is_unresolved_newest_first_and_never_buried_by_resolved_ones(
+    api: TestClient, db: Session, world: World
+) -> None:
+    """Review finding: a queue capped at 200, oldest first and with resolved items mixed in hid
+    every new request once a trainer had resolved 200."""
+    old = datetime(2026, 1, 1, tzinfo=UTC)
+    _resolved(db, world, QUEUE_LIMIT + 5, old)
+    first = gym_repo.add_escalation(
+        db,
+        gym_id=world.gym_a.id,
+        member_id=world.member.id,
+        source=EscalationSource.trainer,
+        reason_code="other",
+    )
+    first.created_at = old + timedelta(days=30)
+    first.status = EscalationStatus.acknowledged
+    db.flush()
+    new_id = ask(api, world.member.headers).json()["id"]
+
+    queue = api.get(TRAINER_ESCALATIONS, headers=world.coach.headers).json()
+    assert [e["id"] for e in queue] == [new_id, str(first.id)]
+
+    acked = api.get(
+        TRAINER_ESCALATIONS, params={"status": "acknowledged"}, headers=world.coach.headers
+    ).json()
+    assert [e["id"] for e in acked] == [str(first.id)]
+
+
+def test_resolved_items_come_only_when_asked_newest_first_and_capped(
+    api: TestClient, db: Session, world: World
+) -> None:
+    ids = _resolved(db, world, QUEUE_LIMIT + 5, datetime(2026, 1, 1, tzinfo=UTC))
+    ask(api, world.member.headers)
+    done = api.get(
+        TRAINER_ESCALATIONS, params={"status": "resolved"}, headers=world.coach.headers
+    ).json()
+    assert len(done) == QUEUE_LIMIT
+    assert {e["status"] for e in done} == {"resolved"}
+    assert [e["id"] for e in done] == [str(i) for i in reversed(ids)][:QUEUE_LIMIT]
