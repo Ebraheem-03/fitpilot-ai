@@ -32,7 +32,7 @@ describe("ExerciseGuide", () => {
     );
   });
 
-  // curl tracking is deferred to M5 by owner decision (2026-12-15, see ADR-0015 status); in M4 the curl stays a 3D demo with manual sets: it stays demo-only here.
+  // curl tracking is deferred to M5 by owner decision (2026-12-14, see ADR-0015 status); in M4 the curl stays a 3D demo with manual sets: it stays demo-only here.
   it.each(["dumbbell_biceps_curl"])(
     "%s: shows the 3D viewer but no camera link until live tracking ships",
     (id) => {

@@ -261,7 +261,7 @@ git checkout origin/fixtures/push_up-<run_id> -- data/evaluation-fixtures/vision
 
 ### Biceps curl (M4 S1, deferred to M5)
 
-Live curl tracking is deferred to M5 (owner decision, 2026-12-15): with the runtime lite model, at most 74 of the 80 labelled reps can be tracked (recall ceiling 0.925 against the 0.95 gate). The curl fixtures (42 Pexels clips, lite and full), their by-eye labels, `gate.json` and the credit table are kept on the unmerged branch [`feat/fr-05-curl-analyzer`](https://github.com/Ebraheem-03/fitpilot-ai/tree/feat/fr-05-curl-analyzer). The camera-setup rules they follow, and the routes for M5, are in [ADR-0015](../../docs/decisions/0015-curl-camera-setup-scope.md).
+Live curl tracking is deferred to M5 (owner decision, 2026-12-14): with the runtime lite model, at most 74 of the 80 labelled reps can be tracked (recall ceiling 0.925 against the 0.95 gate). The curl fixtures (42 Pexels clips, lite and full), their by-eye labels, `gate.json` and the credit table are kept on the unmerged branch [`feat/fr-05-curl-analyzer`](https://github.com/Ebraheem-03/fitpilot-ai/tree/feat/fr-05-curl-analyzer). The camera-setup rules they follow, and the routes for M5, are in [ADR-0015](../../docs/decisions/0015-curl-camera-setup-scope.md).
 
 ## ai/
 

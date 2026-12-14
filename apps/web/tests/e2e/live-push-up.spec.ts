@@ -3,7 +3,7 @@
 // camera (fake-camera.ts: PUSH_UP_FEED_PLAN): 5 full-depth reps, an empty room for the 4th loop.
 // No real person, known ground truth. The squat's equivalents are live-coaching.spec.ts and
 // live-cues.spec.ts; a curl spec would follow the same shape when curl
-// tracking lands (curl tracking is deferred to M5 by owner decision (2026-12-15, see ADR-0015 status); in M4 the curl stays a 3D demo with manual sets).
+// tracking lands (curl tracking is deferred to M5 by owner decision (2026-12-14, see ADR-0015 status); in M4 the curl stays a 3D demo with manual sets).
 import { PUSH_UP_RULES, PUSH_UP_RULESET } from "@fitpilot/exercise-rules";
 import { SessionEvent } from "@fitpilot/exercise-contracts";
 import { expect, type Page, test } from "@playwright/test";
