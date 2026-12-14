@@ -103,6 +103,14 @@ export const ExportedPerformanceRecord = z.strictObject({
   created_at: Timestamp,
 });
 
+/**
+ * An escalation in the member's export. The export is the member's full record under the right of
+ * access: it keeps the member's own note, the trainer's resolution note and the notes on
+ * escalations a trainer raised about them, but never another person's identifier, so no
+ * `resolved_by` (the trainer's user id; M5 review, ADR-0016 §5).
+ */
+export const ExportedEscalation = EscalationView.omit({ resolved_by: true });
+
 /** A saved coaching chat with every stored message, oldest first (ADR-0014). */
 export const ExportedCoachConversation = z.strictObject({
   id: Id,
@@ -151,8 +159,9 @@ export const AccountExport = z.strictObject({
   coach_conversations: z.array(ExportedCoachConversation),
   gym_memberships: z.array(ExportedGymMembership),
   /** review requests about the member (raised by them, their trainer or the system) */
-  escalations: z.array(EscalationView),
+  escalations: z.array(ExportedEscalation),
 });
 
 export type AccountDeletionRequest = z.infer<typeof AccountDeletionRequest>;
 export type AccountExport = z.infer<typeof AccountExport>;
+export type ExportedEscalation = z.infer<typeof ExportedEscalation>;

@@ -12,6 +12,14 @@ A member deletes their account from **Profile → Delete my account** (typing `D
 
 Audit events stay, with ids only (ADR-0016 §6). The web then signs the member out.
 
+## Before deleting: the export
+
+**Profile → Download my data** (`GET /api/v1/users/me/export`) gives the member everything we hold
+about them as one JSON file. The export is the member's full record under the right of access, so
+it keeps the member's own notes, the trainer's resolution notes and the notes on escalations a
+trainer raised about them, but no other person's identifier (no trainer ids, no `resolved_by`;
+ADR-0016 §5).
+
 ## What the owner still has to do: remove the Supabase Auth user
 
 The API holds **no Supabase service-role key** (by design: it only verifies tokens against the
