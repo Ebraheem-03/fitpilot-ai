@@ -42,7 +42,7 @@ import hashlib
 import json
 import logging
 import uuid
-from collections.abc import Mapping, Sequence
+from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass, replace
 from datetime import UTC, datetime, timedelta
 from typing import Any
@@ -360,6 +360,7 @@ def propose_modification(
     catalogue: Mapping[str, ExerciseContract] | None = None,
     max_per_day: int = 30,
     metadata: Mapping[str, Any] | None = None,
+    on_saved: Callable[[TrainingPlanRecord, uuid.UUID | None], None] | None = None,
 ) -> Proposed:
     """Validate `edits` against the member's ACTIVE plan and save the result as a new version.
 
@@ -374,6 +375,15 @@ def propose_modification(
 
     `metadata` is stored with the version (`generation_metadata`) for whoever made it to say what
     it was based on, e.g. the sessions a rule cited (FR-10). Ids and counts only, never text.
+
+    `on_saved(record, expired_proposal_id)` runs in the same transaction, after the version is
+    saved and before the commit (the trainer endpoint writes its audit event there); it is not
+    called for a replay.
+
+    A trainer's change (`source=trainer`) wins over a pending proposal from the member, a rule or
+    the assistant: that proposal was based on the plan the trainer is replacing, so it becomes
+    `expired` (like a regeneration does) and its id is passed to `on_saved`. Every other source
+    gets ProposalPending.
 
     Raises PlanNotFound (no active plan), ProfileRequired, ProposalPending, ModificationLimitReached
     (only for new versions), PlanChangeRejected (issues; nothing saved).
@@ -400,7 +410,7 @@ def propose_modification(
         return replay
 
     try:
-        record = _propose(
+        record, expired = _propose(
             db,
             user_id,
             edits,
@@ -412,6 +422,8 @@ def propose_modification(
             max_per_day,
             {**(metadata or {}), REQUEST_HASH_KEY: fingerprint},
         )
+        if on_saved is not None:
+            on_saved(record, expired)
     except BaseException:
         db.rollback()  # also releases the member lock
         raise
@@ -474,14 +486,15 @@ def _propose(
     catalogue: Mapping[str, ExerciseContract] | None,
     max_per_day: int,
     metadata: Mapping[str, Any],
-) -> TrainingPlanRecord:
+) -> tuple[TrainingPlanRecord, uuid.UUID | None]:
+    """The saved version and the id of the pending proposal a trainer's change expired."""
     base = repo.get_active(db, user_id)
     if base is None:
         raise PlanNotFound
     current = plans.plan_of(base)
     assert current is not None  # an active plan always parses
     pending = repo.get_pending_proposal(db, user_id)
-    if pending is not None:
+    if pending is not None and source is not PlanSource.trainer:
         log_event(logger, "plan.modification_rejected", logging.WARNING, reason="proposal_pending")
         raise ProposalPending(pending.id)
     created, now = repo.recent_modification_times(db, user_id, MODIFICATION_WINDOW)
@@ -509,9 +522,14 @@ def _propose(
         _rejected(issues, source, len(edits))
     assert changed is not None
 
+    expired = None
+    if pending is not None:
+        # only a trainer gets here: their change replaces the plan the proposal was based on
+        repo.expire_proposals(db, user_id)
+        expired = pending.id
     if apply:
         repo.supersede_active(db, user_id)
-    return repo.add(
+    record = repo.add(
         db,
         user_id=user_id,
         exercises=plans.exercise_rows(changed),
@@ -531,6 +549,7 @@ def _propose(
         generation_metadata={**metadata, "parent_version": base.version},
         validation_issues=[],
     )
+    return record, expired
 
 
 def _rejected(issues: Sequence[ValidationIssue], source: PlanSource, edits: int) -> None:
