@@ -32,6 +32,7 @@ import {
   TrainerAssignmentView,
   TrainingPlanResource,
 } from "../src";
+import * as gymAdmin from "../src/gym-admin";
 
 export const GENERATED: Record<string, unknown> = {
   "exercise.schema.json": z.toJSONSchema(ExerciseContract),
@@ -63,6 +64,19 @@ export const GENERATED: Record<string, unknown> = {
   // FR-10: the progress view and rule-based adjustment suggestions
   "progress-summary.schema.json": z.toJSONSchema(ProgressSummary),
   "adjustment-suggestions.schema.json": z.toJSONSchema(AdjustmentSuggestions),
+  // FR-11 (ADR-0016, M5 S2): joining a gym and the gym admin API
+  "my-gym-memberships.schema.json": z.toJSONSchema(gymAdmin.MyGymMemberships),
+  "my-gym-membership.schema.json": z.toJSONSchema(gymAdmin.MyGymMembership),
+  "gym-create-request.schema.json": z.toJSONSchema(gymAdmin.GymCreateRequest),
+  "gym-admin-appoint-request.schema.json": z.toJSONSchema(gymAdmin.GymAdminAppointRequest),
+  "gym-summary-list.schema.json": z.toJSONSchema(gymAdmin.GymSummaryList),
+  "admin-member-page.schema.json": z.toJSONSchema(gymAdmin.AdminMemberPage),
+  "membership-status-update.schema.json": z.toJSONSchema(gymAdmin.MembershipStatusUpdate),
+  "trainer-assignment-request.schema.json": z.toJSONSchema(gymAdmin.TrainerAssignmentRequest),
+  "role-change-request.schema.json": z.toJSONSchema(gymAdmin.RoleChangeRequest),
+  "join-code.schema.json": z.toJSONSchema(gymAdmin.JoinCodeView),
+  "admin-audit-event-page.schema.json": z.toJSONSchema(gymAdmin.AdminAuditEventPage),
+  "gym-analytics.schema.json": z.toJSONSchema(gymAdmin.GymAnalytics),
   // FR-11 (ADR-0016): gym operations shared by the admin, trainer and escalation endpoints
   "gym-join-request.schema.json": z.toJSONSchema(GymJoinRequest),
   "gym-membership.schema.json": z.toJSONSchema(GymMembershipView),
