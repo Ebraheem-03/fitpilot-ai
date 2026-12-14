@@ -24,6 +24,7 @@ import {
   SessionEvent,
   SessionEventBatch,
   SessionSummary,
+  SystemHealth,
   TrainingPlan,
   TrainingPlanResource,
 } from "../src";
@@ -58,6 +59,8 @@ export const GENERATED: Record<string, unknown> = {
   // FR-10: the progress view and rule-based adjustment suggestions
   "progress-summary.schema.json": z.toJSONSchema(ProgressSummary),
   "adjustment-suggestions.schema.json": z.toJSONSchema(AdjustmentSuggestions),
+  // FR-13 (M5 S6): platform-admin system health, aggregates only
+  "system-health.schema.json": z.toJSONSchema(SystemHealth),
   // rule_id -> { exercise_id, measurements }: the API rejects undeclared rules and keys with it
   "cue-rules.json": CUE_RULES,
 };
