@@ -1,0 +1,89 @@
+# One-off admin tasks on the HOSTED database, run by hand from the Actions tab (M5 S8; ADR-0007,
+# ADR-0016). Lets the owner do them from a browser or phone without a local Python setup:
+#   grant_platform_admin  make an account platform admin (app/scripts/grant_platform_admin.py)
+#   seed_demo_gym         create or complete the demo gym (app/scripts/seed_demo_gym.py)
+# Both are audited and idempotent; the ids are Supabase user ids (Authentication > Users), and each
+# account must have signed in to the deployed app once. Needs the HOSTED_DATABASE_URL secret.
+# Steps and examples: docs/runbooks/deploy.md.
+name: Hosted admin
+
+on:
+  workflow_dispatch:
+    inputs:
+      task:
+        description: What to do
+        type: choice
+        options: [grant_platform_admin, seed_demo_gym]
+      user_id:
+        description: "grant_platform_admin: the account's user id. seed_demo_gym: the demo gym admin's user id"
+        type: string
+        required: true
+      trainer_ids:
+        description: "seed_demo_gym only: trainer user ids, space-separated (optional)"
+        type: string
+        default: ""
+      member_ids:
+        description: "seed_demo_gym only: member user ids, space-separated (optional)"
+        type: string
+        default: ""
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: services/api
+    steps:
+      - name: Needs the hosted database secret
+        env:
+          HOSTED_DATABASE_URL: ${{ secrets.HOSTED_DATABASE_URL }}
+          REF: ${{ github.ref }}
+        run: |
+          if [ "$REF" != "refs/heads/main" ]; then
+            echo "::error::Run this from main only (got $REF)."
+            exit 1
+          fi
+          if [ -z "$HOSTED_DATABASE_URL" ]; then
+            echo "::error::Add the HOSTED_DATABASE_URL repository secret first (docs/runbooks/deploy.md)."
+            exit 1
+          fi
+        working-directory: .
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@d0cc045d04ccac9d8b7881df0226f9e82c39688e # v6.8.0
+      - run: uv sync --frozen --no-dev
+      - name: Run ${{ inputs.task }}
+        env:
+          HOSTED_DATABASE_URL: ${{ secrets.HOSTED_DATABASE_URL }}
+          TASK: ${{ inputs.task }}
+          USER_ID: ${{ inputs.user_id }}
+          TRAINER_IDS: ${{ inputs.trainer_ids }}
+          MEMBER_IDS: ${{ inputs.member_ids }}
+        run: |
+          # Same guard and psycopg driver as the migration step; the URL is never printed.
+          DATABASE_URL=$(uv run --no-sync python -c 'import os; from app.scripts.migrate_hosted import hosted_url; print(hosted_url(os.environ["HOSTED_DATABASE_URL"]))')
+          echo "::add-mask::$DATABASE_URL"
+          export DATABASE_URL
+          # Inputs arrive as env vars, never pasted into the script; argparse checks they are UUIDs.
+          args=()
+          case "$TASK" in
+            grant_platform_admin)
+              args=(-m app.scripts.grant_platform_admin --user "$USER_ID" --allow-hosted) ;;
+            seed_demo_gym)
+              args=(-m app.scripts.seed_demo_gym --admin "$USER_ID" --allow-hosted)
+              for id in $TRAINER_IDS; do args+=(--trainer "$id"); done
+              for id in $MEMBER_IDS; do args+=(--member "$id"); done ;;
+            *) echo "::error::unknown task"; exit 1 ;;
+          esac
+          # The repo is public and so are its Actions logs: the join code is read in /app/admin instead.
+          uv run --no-sync python "${args[@]}" | sed -E 's/join code [^ ]+/join code (hidden here: see \/app\/admin)/' | tee result.txt
+          { echo "### $TASK"; echo; echo '```'; cat result.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"

@@ -1,0 +1,223 @@
+# Production deploy (M5 S8; ADR-0005, NFR-Portability, FR-13). Owner steps: docs/runbooks/deploy.md.
+#
+# After CI passes on main (or when run by hand from the Actions tab):
+#   preflight  which secrets exist; skips the rest with a notice while they are missing
+#   nutrition  refuses values still marked "transcribed" (owner override: allow_unverified_nutrition)
+#   migrate    alembic upgrade head on the hosted database (refuses local hosts, prints revisions only)
+#   deploy     Render deploy hook for the exact commit CI tested, then waits for that release to be
+#              live and ready (/health/ready at the migrations head) and smoke-tests the catalogue
+#
+# Secrets (Settings > Secrets and variables > Actions): HOSTED_DATABASE_URL, RENDER_DEPLOY_HOOK_URL,
+# RENDER_API_URL. The migration runs with only HOSTED_DATABASE_URL set, so the database can be
+# prepared before the Render service exists (runbook step order).
+name: Deploy
+
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      allow_unverified_nutrition:
+        description: "Deploy although data/nutrition values are not verified against USDA FDC (logged in the summary)"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+# One deploy at a time; a newer one waits instead of cancelling a migration half way.
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
+jobs:
+  preflight:
+    # workflow_run fires for every CI run on main: only a successful push run deploys.
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push')
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      sha: ${{ steps.check.outputs.sha }}
+      migrate: ${{ steps.check.outputs.migrate }}
+      deploy: ${{ steps.check.outputs.deploy }}
+    steps:
+      - id: check
+        env:
+          EVENT: ${{ github.event_name }}
+          REF: ${{ github.ref }}
+          DISPATCH_SHA: ${{ github.sha }}
+          RUN_SHA: ${{ github.event.workflow_run.head_sha }}
+          HOSTED_DATABASE_URL: ${{ secrets.HOSTED_DATABASE_URL }}
+          RENDER_DEPLOY_HOOK_URL: ${{ secrets.RENDER_DEPLOY_HOOK_URL }}
+          RENDER_API_URL: ${{ secrets.RENDER_API_URL || vars.RENDER_API_URL }}
+        run: |
+          if [ "$EVENT" = "workflow_dispatch" ]; then
+            if [ "$REF" != "refs/heads/main" ]; then
+              echo "::error::Deploy runs from main only (got $REF)."
+              exit 1
+            fi
+            sha="$DISPATCH_SHA"
+          else
+            sha="$RUN_SHA"
+          fi
+          echo "sha=$sha" >> "$GITHUB_OUTPUT"
+
+          missing=()
+          [ -n "$HOSTED_DATABASE_URL" ] || missing+=(HOSTED_DATABASE_URL)
+          [ -n "$RENDER_DEPLOY_HOOK_URL" ] || missing+=(RENDER_DEPLOY_HOOK_URL)
+          [ -n "$RENDER_API_URL" ] || missing+=(RENDER_API_URL)
+
+          migrate=false; deploy=false
+          [ -n "$HOSTED_DATABASE_URL" ] && migrate=true
+          if [ "$migrate" = true ] && [ -n "$RENDER_DEPLOY_HOOK_URL" ] && [ -n "$RENDER_API_URL" ]; then
+            deploy=true
+          fi
+          echo "migrate=$migrate" >> "$GITHUB_OUTPUT"
+          echo "deploy=$deploy" >> "$GITHUB_OUTPUT"
+
+          {
+            echo "### Deploy preflight"
+            echo
+            echo "Commit: \`$sha\`"
+            echo
+            if [ ${#missing[@]} -eq 0 ]; then
+              echo "All deploy secrets are set: migrate, deploy and smoke-test."
+            else
+              echo "Missing repository secrets: ${missing[*]}."
+              echo
+              if [ "$migrate" = true ]; then
+                echo "The hosted database will be migrated; the Render deploy is **skipped**."
+              else
+                echo "Nothing to do yet: deploy is **skipped** (not failed)."
+              fi
+              echo "Set them up with docs/runbooks/deploy.md."
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"
+          if [ ${#missing[@]} -ne 0 ]; then
+            echo "::notice title=Deploy skipped::Missing secrets: ${missing[*]} (see docs/runbooks/deploy.md)"
+          fi
+
+  nutrition-gate:
+    needs: preflight
+    if: needs.preflight.outputs.migrate == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: services/api
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          ref: ${{ needs.preflight.outputs.sha }}
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@d0cc045d04ccac9d8b7881df0226f9e82c39688e # v6.8.0
+      - run: uv sync --frozen --no-dev
+      - name: Nutrition values must be verified before hosting
+        env:
+          ALLOW_UNVERIFIED: ${{ github.event_name == 'workflow_dispatch' && inputs.allow_unverified_nutrition }}
+        run: |
+          if [ "$ALLOW_UNVERIFIED" = "true" ]; then
+            uv run --no-sync python -m app.scripts.nutrition_gate --allow-unverified
+          else
+            uv run --no-sync python -m app.scripts.nutrition_gate
+          fi
+
+  migrate:
+    needs: [preflight, nutrition-gate]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: services/api
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          ref: ${{ needs.preflight.outputs.sha }}
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@d0cc045d04ccac9d8b7881df0226f9e82c39688e # v6.8.0
+      - run: uv sync --frozen --no-dev
+      - name: Migrate the hosted database to head
+        env:
+          HOSTED_DATABASE_URL: ${{ secrets.HOSTED_DATABASE_URL }}
+        run: |
+          uv run --no-sync python -m app.scripts.migrate_hosted | tee revisions.txt
+          {
+            echo "### Hosted database"
+            echo
+            echo '```'
+            cat revisions.txt
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+  deploy:
+    needs: [preflight, migrate]
+    if: needs.preflight.outputs.deploy == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    environment:
+      name: production
+      url: ${{ steps.smoke.outputs.url }}
+    steps:
+      - name: Trigger the Render deploy for this commit
+        env:
+          HOOK: ${{ secrets.RENDER_DEPLOY_HOOK_URL }}
+          SHA: ${{ needs.preflight.outputs.sha }}
+        run: |
+          # The hook URL is a secret (masked); ref pins the commit CI tested, not "latest main".
+          code=$(curl -sS -X POST -o /dev/null -w '%{http_code}' "${HOOK}&ref=${SHA}" || true)
+          echo "Render answered HTTP $code"
+          case "$code" in
+            200|201|202) ;;
+            *) echo "::error::Render deploy hook failed (HTTP $code). Check RENDER_DEPLOY_HOOK_URL."; exit 1 ;;
+          esac
+
+      - name: Wait for the new release to be live and ready
+        id: smoke
+        env:
+          API: ${{ secrets.RENDER_API_URL || vars.RENDER_API_URL }}
+          SHA: ${{ needs.preflight.outputs.sha }}
+        run: |
+          api="${API%/}"
+          echo "url=$api/health" >> "$GITHUB_OUTPUT"
+          # Render builds the image (several minutes), then a free instance can take ~1 min to wake.
+          deadline=$(( $(date +%s) + 900 ))
+          release=""; ready=""
+          while [ "$(date +%s)" -lt "$deadline" ]; do
+            release=$(curl -sS --max-time 90 "$api/health" | jq -r '.release // ""' 2>/dev/null || true)
+            if [ "$release" = "$SHA" ]; then
+              ready=$(curl -sS --max-time 90 -o ready.json -w '%{http_code}' "$api/health/ready" || true)
+              if [ "$ready" = "200" ] && jq -e '.migrations == "head"' ready.json > /dev/null; then
+                echo "Release $SHA is live and ready."
+                break
+              fi
+            fi
+            echo "waiting: live release '${release:-unknown}', ready HTTP '${ready:-not checked}'"
+            sleep 20
+          done
+          if [ "$release" != "$SHA" ] || [ "$ready" != "200" ]; then
+            echo "::error::Release $SHA not live and ready within 15 min (live: '${release:-unknown}', ready: '${ready:-n/a}'). See the Render dashboard > Events/Logs."
+            exit 1
+          fi
+
+      - name: Smoke-test the exercise catalogue
+        env:
+          API: ${{ secrets.RENDER_API_URL || vars.RENDER_API_URL }}
+          SHA: ${{ needs.preflight.outputs.sha }}
+        run: |
+          api="${API%/}"
+          code=$(curl -sS --max-time 90 -o exercises.json -w '%{http_code}' "$api/api/v1/exercises" || true)
+          if [ "$code" != "200" ]; then
+            echo "::error::GET /api/v1/exercises answered HTTP $code"; exit 1
+          fi
+          count=$(jq 'length' exercises.json)
+          echo "catalogue: $count exercises"
+          test "$count" -gt 0
+          {
+            echo "### Deployed"
+            echo
+            echo "Commit \`$SHA\` is live: /health/ready 200 at the migrations head, catalogue serves $count exercises."
+          } >> "$GITHUB_STEP_SUMMARY"
