@@ -41,7 +41,7 @@ Constraints:
 6. **Minimal context to the model.** The prompt gets the dietary pattern, budget level, meals per day, the energy band and the already-filtered recipe table. **Allergies and excluded ingredients are never sent to the provider**: the recipes it can choose from already exclude them, and the validator re-checks every recipe against them after generation.
 7. **Policy checks before saving** (validate → repair once → `needs_review`, as in ADR-0004): approved recipe, diet pattern, every listed allergen absent, excluded ingredients absent, budget (a `low` budget excludes high-cost recipes), seven distinct days, meals per day, slot fit and timing windows, daily energy inside the band (target ±10 %, or 1,600–2,800 kcal when the member set none), no repeated recipe in a day, no medical wording and no exact-value claims in the rationale.
 8. **Storage.** `member_nutrition_profiles` (separate from `member_profiles`, so training generation never reads food or allergy data), `meal_plans` (versioned like training plans: `active` / `superseded` / `needs_review`, at most one active), `meal_plan_generation_claims` (single-flight per member). Same posture as every table: RLS on, no policies, Data API grants revoked. A plan stores the validated model output and the computed presentation as a snapshot, so later table edits don't change history. `generation_metadata` holds counts (number of allergies and exclusions), never the allergy list.
-9. **Limits and telemetry.** Idempotency-Key required, replay without a model call; `NUTRITION_PLANS_PER_DAY` (default 5) per rolling 24 h; `llm.call` events plus `nutrition.generated` / `nutrition.escalated` / `nutrition.referred` with ids, counts, tokens and latency only.
+9. **Limits and telemetry.** Idempotency-Key required, replay without a model call; `NUTRITION_PLANS_PER_DAY` (default 5) per rolling 24 h; `llm.call` events plus `nutrition.generated` with ids; see the amendment of 2026-12-14 for what is and is not logged.
 10. **Prompts and evaluation.** Prompts are versioned files (`meal-v1`) with a hash guard. The offline eval (fake provider, synthetic profiles) runs in CI; `make eval-ai-nutrition` runs the live eval, which the owner runs before relying on the hosted provider for meal plans.
 
 ## Consequences
@@ -52,3 +52,11 @@ Constraints:
 - Screening is self-reported each time; the app can't verify it. Not storing the answers means trainers (M5) can't see them either; any trainer view of nutrition needs its own consent decision.
 - Halal handling is conservative: pork, ham and parmesan (animal rennet) are never halal-compatible, and shellfish is left out because schools differ. The plan's assumptions tell the member to buy halal-certified meat and cheese made with microbial rennet.
 - Migration numbering: S5/S6 may add a migration in parallel; whichever lands second renumbers its `down_revision`.
+
+## Amendment 2026-12-14: log privacy (M4 security audit)
+
+Every log record carries `user_id` and `request_id`, so three events tied health data to a member: `nutrition.referred` (three of the five reasons are medical), and `nutrition.escalated` whose `issue_codes` can include `allergen` (the same codes appear in `llm.call`). Decision 9 is replaced by the same approach as ADR-0014 §8 (amended today):
+
+- A referral is **only counted** (`privacy_counters["nutrition.referred"]`, logged as an aggregate, unlinked, once an hour and at shutdown). No per-event record, no reason.
+- A generated plan logs one identical `nutrition.generated` (`meal_plan_id`, `version`) whatever its status. Its status, result, attempts, first issue codes, issue codes, tokens and latency go to `nutrition.plan_stats`, logged **unlinked** (no member, request or plan id). The generator's `llm.call` records are unlinked as well.
+- Residual: the HTTP status (200 referral or replay, 201 plan, 202 `needs_review`) is in the linked `http.request` record. Changing it would change the API contract; a referral is indistinguishable from a replay there, and a 202 can come from an LLM failure as well as a policy issue. The stored plan row is the member's own data and unchanged.

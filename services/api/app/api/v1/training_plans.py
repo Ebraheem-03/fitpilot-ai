@@ -26,7 +26,8 @@ from app.services.plans import modification
 from app.services.plans import service as plans
 
 # The largest valid request is 8 edits with a 200-character progression and reason each, which is
-# about 12 KB with every character written as a six-byte unicode escape. Anything larger is refused before parsing.
+# about 12 KB with every character written as a six-byte unicode escape. Anything larger is
+# refused before parsing.
 MAX_BODY_BYTES = 16 * 1024
 router = APIRouter(route_class=limited_route(MAX_BODY_BYTES))
 
