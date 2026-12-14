@@ -12,9 +12,9 @@ from collections.abc import Iterable, Mapping
 from pathlib import Path
 from typing import TypedDict
 
-CUE_RULES_PATH = (
-    Path(__file__).resolve().parents[4] / "data" / "exercise-catalog" / "_schema" / "cue-rules.json"
-)
+from app.core.paths import DATA_ROOT
+
+CUE_RULES_PATH = DATA_ROOT / "exercise-catalog" / "_schema" / "cue-rules.json"
 
 
 class CueRuleDeclaration(TypedDict):
