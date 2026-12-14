@@ -6,7 +6,7 @@ gyms) gets 404 `not_found`, never 403.
 `GET  /trainer/members`                               assigned members with engagement
 `GET  /trainer/members/{member_id}`                   plan, versions, workout summaries, progress
 `POST /trainer/members/{member_id}/plan-modifications` the trainer's change (Idempotency-Key)
-`GET  /trainer/escalations?status=`                   the assigned members' escalations
+`GET  /trainer/escalations?status=`                   open + acknowledged by default, newest first
 `POST /trainer/escalations`                           raise one for an assigned member
 `POST /trainer/escalations/{id}/acknowledge|resolve`
 """
@@ -150,7 +150,8 @@ def list_escalations(
     db: DbSession,
     status_filter: Annotated[EscalationStatus | None, Query(alias="status")] = None,
 ) -> list[EscalationView]:
-    """Escalations of the caller's currently assigned members, oldest first."""
+    """Escalations of the caller's currently assigned members, newest first, at most 200. No
+    `status`: open and acknowledged only; resolved ones only with `status=resolved`."""
     try:
         return [escalation_view(e) for e in escalations.queue(db, user, status_filter)]
     except ScopeNotFound as e:

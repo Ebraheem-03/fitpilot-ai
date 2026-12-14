@@ -13,6 +13,12 @@ concurrency:
   group: ci-${{ github.ref }}
   cancel-in-progress: true
 
+# Every run step uses bash with pipefail (`shell: bash` is `bash -eo pipefail`; GitHub's implicit
+# default has no pipefail, so `script | tee out` would pass when the script fails).
+defaults:
+  run:
+    shell: bash
+
 jobs:
   web-and-packages:
     runs-on: ubuntu-latest
@@ -34,6 +40,7 @@ jobs:
     runs-on: ubuntu-latest
     defaults:
       run:
+        shell: bash
         working-directory: services/api
     # Same image as docker-compose.yml so integration tests run against the real engine.
     services:

@@ -3,6 +3,7 @@ import { cleanup, render, screen, waitFor, within } from "@testing-library/react
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { expectNoAxeViolations } from "@/lib/testing/axe";
+import { tabTo } from "@/lib/testing/keyboard";
 import {
   ADMIN,
   AT,
@@ -324,5 +325,71 @@ describe("PlatformAdmin", () => {
     expect(
       (screen.getByRole("button", { name: "Appoint gym admin" }) as HTMLButtonElement).disabled,
     ).toBe(true);
+  });
+});
+
+describe("keyboard only (WCAG 2.1.1)", () => {
+  it("copies and rotates the join code with Tab, Enter and Space", async () => {
+    const user = userEvent.setup();
+    const writeText = vi.spyOn(navigator.clipboard, "writeText").mockResolvedValue();
+    rotate.mockResolvedValue({ ok: true, joinCode: "BCDEFGHJKM" });
+    render(<JoinCodeCard gymId={GYM} gymName="Demo Gym" joinCode="ABCDEFGHJK" />);
+    await tabTo(user, screen.getByRole("button", { name: "Copy join code" }));
+    await user.keyboard("{Enter}");
+    expect(writeText).toHaveBeenCalledWith("ABCDEFGHJK");
+    await tabTo(user, screen.getByRole("button", { name: "Rotate join code" }));
+    await user.keyboard(" ");
+    await tabTo(user, screen.getByRole("button", { name: "Yes, make a new code" }));
+    await user.keyboard("{Enter}");
+    expect(rotate).toHaveBeenCalledWith(GYM);
+    await waitFor(() => expect(screen.getByTestId("join-code").textContent).toBe("BCDEFGHJKM"));
+  });
+
+  it("opens a member's panel, changes the status and the role without a pointer", async () => {
+    const user = userEvent.setup();
+    setStatus.mockResolvedValue({ ok: true });
+    role.mockResolvedValue({ ok: true });
+    render(
+      <MembersTable gymId={GYM} members={[memberRow(), trainerRow()]} total={2} selfId={ADMIN} />,
+    );
+    await tabTo(user, screen.getByRole("button", { name: "Manage Sam" }));
+    await user.keyboard("{Enter}");
+    const panel = within(screen.getByRole("group", { name: "Manage Sam" }));
+    const status = panel.getByLabelText("Membership status");
+    await tabTo(user, status);
+    // a native select: the browser's arrow keys pick the option; jsdom has no such behaviour
+    await user.selectOptions(status, "paused");
+    expect(document.activeElement).toBe(status);
+    await tabTo(user, panel.getByRole("button", { name: "Change status" }));
+    await user.keyboard("{Enter}");
+    expect(setStatus).toHaveBeenCalledWith({ gymId: GYM, userId: MEMBER, status: "paused" });
+
+    await tabTo(user, panel.getByRole("button", { name: "Make trainer" }));
+    await user.keyboard(" ");
+    await tabTo(user, screen.getByRole("button", { name: "Yes, make Sam a trainer" }));
+    await user.keyboard("{Enter}");
+    expect(role).toHaveBeenCalledWith({ gymId: GYM, userId: MEMBER, role: "trainer" });
+  });
+
+  it("creates a gym by typing its name and pressing Enter", async () => {
+    const user = userEvent.setup();
+    create.mockResolvedValue({
+      status: "created",
+      gym: { id: GYM, name: "North Gym", created_at: AT },
+    });
+    render(<PlatformAdmin gyms={[{ id: GYM, name: "Demo Gym", created_at: AT }]} />);
+    await tabTo(user, screen.getByLabelText("Gym name"));
+    await user.keyboard("North Gym{Enter}");
+    await screen.findByText("Created North Gym.");
+    expect(create.mock.calls[0]![1].get("name")).toBe("North Gym");
+    const gym = screen.getByLabelText("Gym");
+    await tabTo(user, gym);
+    await user.selectOptions(gym, GYM); // native select (arrow keys in a browser)
+    await tabTo(user, screen.getByLabelText("User id"));
+    await user.keyboard(MEMBER);
+    await tabTo(user, screen.getByRole("button", { name: "Appoint gym admin" }));
+    appoint.mockResolvedValue({ status: "appointed" });
+    await user.keyboard(" ");
+    await screen.findByText("Gym admin appointed.");
   });
 });

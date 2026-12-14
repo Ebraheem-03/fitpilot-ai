@@ -11,9 +11,18 @@ from uuid import UUID
 
 from pydantic import AwareDatetime, BaseModel, ConfigDict, Field, StringConstraints
 
+from app.schemas.exercise import Prescription
 from app.schemas.plan import EDITS, REASON_LENGTH, PlanEdit, PlanSource, PlanStatus, TrainingPlanOut
 from app.schemas.progress import ProgressSummary
-from app.schemas.session import SessionSummary
+from app.schemas.session import (
+    Difficulty,
+    ExerciseId,
+    SessionSummary,
+    SkipReason,
+    SummaryCue,
+    SummarySet,
+    SummaryTrackingSpan,
+)
 
 # GYM_LIMITS in gym.ts
 JOIN_CODE_LENGTH = 10
@@ -156,11 +165,44 @@ class PlanVersionSummary(_Strict):
     status: PlanStatus
 
 
+class TrainerExerciseSummary(_Strict):
+    """`ExerciseSummary` without the member's free-text note (M5 review)."""
+
+    exercise_id: ExerciseId
+    status: Literal["completed", "skipped"]
+    skip_reason: SkipReason | None
+    prescription: Prescription
+    tracked: bool
+    sets: list[SummarySet] = Field(max_length=51)
+    total_reps: int = Field(ge=0)
+    total_duration_s: int = Field(ge=0)
+    cues: list[SummaryCue] = Field(max_length=200)
+    tracking_degraded: list[SummaryTrackingSpan] = Field(max_length=100)
+    perceived_difficulty: Difficulty | None
+
+
+class TrainerSessionSummary(_Strict):
+    """A completed workout as the trainer sees it: `SessionSummary` without any note."""
+
+    session_id: UUID
+    started_at: AwareDatetime | None
+    completed_at: AwareDatetime | None
+    exercises: list[TrainerExerciseSummary] = Field(max_length=50)
+    perceived_difficulty: Difficulty | None
+
+    @classmethod
+    def of(cls, summary: SessionSummary) -> "TrainerSessionSummary":
+        return cls.model_validate(
+            summary.model_dump(exclude={"note": True, "exercises": {"__all__": {"note"}}})
+        )
+
+
 class TrainerMemberDetail(_Strict):
     member: TrainerMemberSummary
     current_plan: TrainingPlanOut | None
     plan_versions: list[PlanVersionSummary] = Field(max_length=PLAN_VERSIONS)
-    recent_sessions: list[SessionSummary] = Field(max_length=RECENT_SESSIONS)
+    # without the member's notes: those are theirs (M5 review)
+    recent_sessions: list[TrainerSessionSummary] = Field(max_length=RECENT_SESSIONS)
     progress: ProgressSummary
 
 

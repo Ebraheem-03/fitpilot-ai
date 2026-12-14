@@ -12,7 +12,14 @@ from uuid import UUID
 from pydantic import AwareDatetime, BaseModel, ConfigDict, Field
 
 from app.schemas.coach import CoachMessage
-from app.schemas.gym import EscalationView, MembershipStatus, UserRole
+from app.schemas.gym import (
+    Code,
+    EscalationSource,
+    EscalationStatus,
+    MembershipStatus,
+    Note,
+    UserRole,
+)
 from app.schemas.nutrition import MealPlanOut, NutritionPreferencesOut
 from app.schemas.plan import TrainingPlanOut
 from app.schemas.profile import Equipment
@@ -112,6 +119,25 @@ class ExportedGymMembership(_Strict):
     sharing_consented_at: AwareDatetime | None
 
 
+class ExportedEscalation(_Strict):
+    """`EscalationView` without `resolved_by`: no other person's id in the member's export (the
+    notes stay: the export is the member's full record under the right of access)."""
+
+    id: UUID
+    gym_id: UUID
+    member_id: UUID
+    source: EscalationSource
+    reason_code: Code
+    note: Note | None
+    status: EscalationStatus
+    resolution_code: Code | None
+    resolution_note: Note | None
+    plan_id: UUID | None
+    created_at: AwareDatetime
+    updated_at: AwareDatetime
+    resolved_at: AwareDatetime | None
+
+
 class ExportedAccount(_Strict):
     id: UUID
     role: UserRole
@@ -138,4 +164,4 @@ class AccountExport(_Strict):
     meal_plans: list[MealPlanOut]
     coach_conversations: list[ExportedCoachConversation]
     gym_memberships: list[ExportedGymMembership]
-    escalations: list[EscalationView]
+    escalations: list[ExportedEscalation]

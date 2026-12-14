@@ -19,6 +19,9 @@ from app.models import (
     GymMembership,
     MembershipStatus,
     TrainerAssignment,
+    User,
+    UserRole,
+    UserStatus,
 )
 
 UNRESOLVED = (EscalationStatus.open, EscalationStatus.acknowledged)
@@ -41,10 +44,12 @@ def consenting_gym_ids(db: Session, member_id: uuid.UUID) -> list[uuid.UUID]:
 
 def gyms_with_reachable_trainer(db: Session, member_id: uuid.UUID) -> list[uuid.UUID]:
     """Gyms where the member could be seen by an assigned trainer right now: the member's
-    membership is active with consent, an assignment is active and the trainer's membership is
-    active (the same conditions as `gym_operations.trainer_links`), oldest membership first."""
+    membership is active with consent, an assignment is active, the trainer's membership is
+    active and the trainer's account is an active `trainer` (the same conditions as
+    `access.trainer_members`), oldest membership first."""
     member_ms = aliased(GymMembership)
     trainer_ms = aliased(GymMembership)
+    trainer = aliased(User)
     return list(
         db.scalars(
             select(member_ms.gym_id)
@@ -59,11 +64,14 @@ def gyms_with_reachable_trainer(db: Session, member_id: uuid.UUID) -> list[uuid.
                 (trainer_ms.gym_id == TrainerAssignment.gym_id)
                 & (trainer_ms.user_id == TrainerAssignment.trainer_id),
             )
+            .join(trainer, trainer.id == TrainerAssignment.trainer_id)
             .where(
                 member_ms.user_id == member_id,
                 member_ms.status == MembershipStatus.active,
                 member_ms.sharing_consented_at.is_not(None),
                 trainer_ms.status == MembershipStatus.active,
+                trainer.role == UserRole.trainer,
+                trainer.status == UserStatus.active,
             )
             .order_by(member_ms.created_at, member_ms.gym_id)
         )
@@ -86,15 +94,18 @@ def list_for_members(
     status: EscalationStatus | None,
     limit: int,
 ) -> Sequence[Escalation]:
-    """Escalations of the given (gym_id, member_id) pairs, oldest first (a queue)."""
+    """Escalations of the given (gym_id, member_id) pairs, newest first, at most `limit`.
+    `status=None` means the unresolved ones (open and acknowledged); resolved ones come only when
+    asked for, so they can never push a new request past the limit."""
     if not scopes:
         return []
+    wanted = UNRESOLVED if status is None else (status,)
     stmt = select(Escalation).where(
-        tuple_(Escalation.gym_id, Escalation.member_id).in_(list(scopes))
+        tuple_(Escalation.gym_id, Escalation.member_id).in_(list(scopes)),
+        Escalation.status.in_(wanted),
     )
-    if status is not None:
-        stmt = stmt.where(Escalation.status == status)
-    return db.scalars(stmt.order_by(Escalation.created_at, Escalation.id).limit(limit)).all()
+    order = (Escalation.created_at.desc(), Escalation.id.desc())
+    return db.scalars(stmt.order_by(*order).limit(limit)).all()
 
 
 def get_in_scopes(

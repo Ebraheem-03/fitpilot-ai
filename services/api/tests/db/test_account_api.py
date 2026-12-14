@@ -31,6 +31,7 @@ from tests.auth_helpers import bearer
 from tests.db.gym_helpers import assign, gym, join, user
 from tests.db.plan_helpers import llm, sub_of
 from tests.db.progress_helpers import full_day, planned_member
+from tests.db.test_plan_modification import adjust
 
 ME = "/api/v1/users/me"
 EXPORT = f"{ME}/export"
@@ -304,3 +305,56 @@ def test_export_and_delete_only_ever_act_on_the_caller(api: TestClient, db: Sess
     assert db.get(User, victim) is not None
     assert api.get(EXPORT, headers=victim_h).status_code == 200
     assert sub_of(victim_h) == victim
+
+
+def test_export_contains_no_other_persons_id_but_keeps_the_members_record(
+    api: TestClient, db: Session
+) -> None:
+    """Review finding (M5): the export held `resolved_by`, the trainer's user id. The export is the
+    member's full record under the right of access, so it keeps the member's own notes, the
+    trainer's resolution note and notes on escalations a trainer raised about them, but no
+    identifier of any other person (ADR-0016 §5)."""
+    sub, h, _ = planned_member(api)
+    member_row = db.get(User, sub)
+    assert member_row is not None
+    g = gym(db, "Iron Temple")
+    join(db, g.id, member_row, display_name=DISPLAY)
+    trainer = user(db, UserRole.trainer)
+    join(db, g.id, trainer, display_name="Coach")
+    assign(db, g.id, trainer, member_row)
+    th = bearer(trainer.id)
+    trainer_api = "/api/v1/trainer"
+
+    changed = api.post(
+        f"{trainer_api}/members/{sub}/plan-modifications",
+        json={"edits": [adjust(sets=4)], "reason": "Shorter Mondays"},
+        headers={**th, "Idempotency-Key": f"t-{uuid.uuid4()}"},
+    )
+    assert changed.status_code == 201, changed.text
+    asked = api.post(
+        "/api/v1/escalations",
+        json={"reason_code": "plan_too_hard", "note": MEMBER_NOTE},
+        headers=h,
+    )
+    assert asked.status_code == 201, asked.text
+    resolved = api.post(
+        f"{trainer_api}/escalations/{asked.json()['id']}/resolve",
+        json={"resolution_code": "advice_given", "note": "Rest a day between sessions"},
+        headers=th,
+    )
+    assert resolved.status_code == 200, resolved.text
+    raised = api.post(
+        f"{trainer_api}/escalations",
+        json={"member_id": str(sub), "reason_code": "technique_question", "note": "Check depth"},
+        headers=th,
+    )
+    assert raised.status_code == 201, raised.text
+
+    body = api.get(EXPORT, headers=h).text
+    assert str(trainer.id) not in body
+    doc = json.loads(body)
+    for e in doc["escalations"]:
+        assert "resolved_by" not in e
+    notes = {(e["note"], e["resolution_note"]) for e in doc["escalations"]}
+    assert notes == {(MEMBER_NOTE, "Rest a day between sessions"), ("Check depth", None)}
+    assert len(doc["training_plans"]) == 2  # the trainer's change is part of the record

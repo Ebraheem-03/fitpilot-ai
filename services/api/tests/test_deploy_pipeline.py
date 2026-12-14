@@ -9,6 +9,7 @@
 """
 
 import json
+import re
 from pathlib import Path
 from typing import Any
 
@@ -293,3 +294,68 @@ def test_health_reports_no_release_locally(monkeypatch: pytest.MonkeyPatch) -> N
     finally:
         get_settings.cache_clear()
     assert body["release"] is None
+
+
+# --- workflows (M5 review) -----------------------------------------------------------------------
+
+WORKFLOWS = sorted((REPO_ROOT / ".github" / "workflows").glob("*.yml"))
+# a `|` that isn't part of `||`
+PIPE = re.compile(r"(?<!\|)\|(?!\|)")
+
+
+def _shell(*scopes: dict[str, Any]) -> str | None:
+    """The step's effective shell: step, then job defaults, then workflow defaults."""
+    step, job, workflow = scopes
+    return step.get("shell") or (
+        (job.get("defaults") or {}).get("run", {}).get("shell")
+        or (workflow.get("defaults") or {}).get("run", {}).get("shell")
+    )
+
+
+def _steps() -> list[tuple[str, str, dict[str, Any], dict[str, Any], dict[str, Any]]]:
+    out = []
+    for path in WORKFLOWS:
+        workflow = yaml.safe_load(path.read_text())
+        for job_name, job in workflow["jobs"].items():
+            for step in job.get("steps", []):
+                if "run" in step:
+                    out.append((path.name, job_name, step, job, workflow))
+    return out
+
+
+def test_every_step_that_pipes_fails_when_any_command_in_the_pipe_fails() -> None:
+    """GitHub's default `bash -e` has no pipefail: `script | tee out` passes when the script fails.
+    `shell: bash` runs `bash -eo pipefail`; a script may set pipefail itself instead."""
+    checked = 0
+    for name, job_name, step, job, workflow in _steps():
+        lines = [line for line in step["run"].splitlines() if not line.strip().startswith("#")]
+        if not any(PIPE.search(line) for line in lines):
+            continue
+        checked += 1
+        ok = _shell(step, job, workflow) == "bash" or "pipefail" in step["run"]
+        assert ok, (
+            f"{name} {job_name}: {step.get('name', step['run'][:40])!r} pipes without pipefail"
+        )
+    assert checked >= 3  # the migrate step, the hosted-admin task and the container smoke
+
+
+def test_the_hosted_database_secret_is_read_only_in_the_production_environment() -> None:
+    """HOSTED_DATABASE_URL lives in the `production` environment's secrets (runbook), so only jobs
+    that run in that environment can read it."""
+    jobs = 0
+    for path in WORKFLOWS:
+        workflow = yaml.safe_load(path.read_text())
+        for job_name, job in workflow["jobs"].items():
+            if "secrets.HOSTED_DATABASE_URL" not in yaml.safe_dump(job):
+                continue
+            jobs += 1
+            environment = job.get("environment")
+            name = environment.get("name") if isinstance(environment, dict) else environment
+            assert name == "production", f"{path.name} {job_name} reads the DB secret outside it"
+    assert jobs >= 3  # deploy preflight, deploy migrate, hosted admin
+
+
+def test_pip_audit_is_pinned_to_one_version() -> None:
+    script = (REPO_ROOT / "services" / "api" / "scripts" / "pip-audit.sh").read_text()
+    pins = re.findall(r"pip-audit==([^'\"\s]+)", script)
+    assert pins and all(re.fullmatch(r"\d+\.\d+\.\d+", p) for p in pins), pins

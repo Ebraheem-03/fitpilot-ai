@@ -30,13 +30,13 @@ from app.schemas.account import (
     ExportedAccount,
     ExportedCoachConversation,
     ExportedConsents,
+    ExportedEscalation,
     ExportedGymMembership,
     ExportedPerformanceRecord,
     ExportedProfile,
     ExportedWorkoutSession,
     SessionEventCounts,
 )
-from app.schemas.gym import EscalationView
 from app.schemas.nutrition import NutritionPreferencesOut
 from app.services.coaching.service import to_message
 from app.services.gym_operations import audit
@@ -167,7 +167,7 @@ def export(db: Session, user: User) -> AccountExport:
             for m, name in repo.memberships(db, user.id)
         ],
         escalations=[
-            EscalationView.model_validate(e, from_attributes=True)
+            ExportedEscalation.model_validate(e, from_attributes=True)
             for e in repo.escalations(db, user.id)
         ],
     )

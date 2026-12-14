@@ -16,6 +16,8 @@ from fastapi.testclient import TestClient
 from sqlalchemy import delete, select
 from sqlalchemy.orm import Session
 
+from app.core.config import Settings, get_settings
+from app.main import app
 from app.models import (
     GymMembership,
     MembershipStatus,
@@ -24,10 +26,12 @@ from app.models import (
     TrainingPlanRecord,
 )
 from app.services.llm import FakeReply
+from tests.auth_helpers import SUPABASE_URL
 from tests.db.gym_helpers import assign, join
 from tests.db.plan_helpers import generate, llm
 from tests.db.progress_helpers import full_day
-from tests.db.test_plan_modification import adjust, swap
+from tests.db.session_helpers import SESSIONS, send, set_logged
+from tests.db.test_plan_modification import adjust, modify, swap
 from tests.db.trainer_helpers import (
     MEMBERS,
     PLANS,
@@ -391,3 +395,80 @@ def test_logs_carry_ids_but_never_the_reason_or_names(
     assert REASON not in text and "Sam" not in text
     names = {e["event"] for e in log_events(caplog)}
     assert {"trainer.members_listed", "trainer.member_viewed", "trainer.plan_changed"} <= names
+
+
+def _keys(value: Any) -> set[str]:
+    if isinstance(value, dict):
+        return set(value) | {k for v in value.values() for k in _keys(v)}
+    if isinstance(value, list):
+        return {k for v in value for k in _keys(v)}
+    return set()
+
+
+def test_workout_summaries_reach_the_trainer_without_the_members_notes(
+    api: TestClient, world: World
+) -> None:
+    """Review finding (M5): a member's free-text notes are theirs; the trainer gets the training
+    data (sets, ratings, cues) of each workout, never the session or set notes."""
+    plan_body = api.get(f"{PLANS}/current", headers=world.member.headers).json()
+    headers = world.member.headers
+    r = api.post(
+        SESSIONS, json={"training_plan_id": plan_body["id"], "plan_day_index": 0}, headers=headers
+    )
+    sid = str(r.json()["id"])
+    events = [set_logged(sid, 0, "bodyweight_squat", reps=10, note="SET NOTE about my knee")]
+    assert send(api, headers, sid, events).status_code == 200
+    done = api.post(
+        f"{SESSIONS}/{sid}/complete",
+        json={"perceived_difficulty": 7, "note": "SESSION NOTE about my week"},
+        headers=headers,
+    )
+    assert done.status_code == 200, done.text
+    # the member still has their notes
+    own = api.get(f"{SESSIONS}/{sid}", headers=headers).json()
+    assert "SESSION NOTE" in str(own)
+
+    r = api.get(f"{MEMBERS}/{world.member.id}", headers=world.coach.headers)
+    assert r.status_code == 200, r.text
+    [summary] = r.json()["recent_sessions"]
+    assert summary["perceived_difficulty"] == 7
+    assert summary["exercises"][0]["total_reps"] == 10
+    assert "note" not in _keys(summary)
+    assert "SESSION NOTE" not in r.text and "SET NOTE" not in r.text
+
+
+# --- the daily change cap, per source class (M5 review) ------------------------------------------
+
+
+@pytest.fixture
+def two_a_day(api: TestClient) -> None:
+    app.dependency_overrides[get_settings] = lambda: Settings(
+        supabase_url=SUPABASE_URL, plan_modifications_per_day=2
+    )
+    return  # the api fixture clears the overrides afterwards
+
+
+def test_a_trainers_changes_do_not_use_up_the_members_allowance(
+    api: TestClient, world: World, two_a_day: None
+) -> None:
+    for sets in (4, 2):
+        assert (
+            change(api, world.coach.headers, world.member.id, adjust(sets=sets)).status_code == 201
+        )
+    capped = change(api, world.coach.headers, world.member.id, adjust(sets=5))
+    assert capped.status_code == 429  # the trainer has their own daily cap for this member
+    assert capped.json()["detail"]["code"] == "modification_limit_reached"
+    # the member's own allowance is untouched
+    for sets in (3, 4):
+        r = modify(api, world.member.headers, adjust(sets=sets), apply=True)
+        assert r.status_code == 201, r.text
+
+
+def test_a_member_at_their_cap_does_not_block_the_trainer(
+    api: TestClient, world: World, two_a_day: None
+) -> None:
+    for sets in (4, 2):
+        assert modify(api, world.member.headers, adjust(sets=sets), apply=True).status_code == 201
+    assert modify(api, world.member.headers, adjust(sets=5), apply=True).status_code == 429
+    r = change(api, world.coach.headers, world.member.id, adjust(sets=3))
+    assert r.status_code == 201, r.text

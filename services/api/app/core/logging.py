@@ -102,9 +102,11 @@ def log_event(logger: logging.Logger, event: str, level: int = logging.INFO, **f
 
 class PrivacyCounters:
     """In-process counts of exchanges that must not be logged one by one (a referral to a
-    professional, an exchange the safety router answered). Nothing is logged per event, so there is
-    no per-event time to line up with a member's request. The counts are logged unlinked, once per
-    window (an hour), when the window ends. Per process, like the token ledger."""
+    professional, an exchange the safety router answered, a pain escalation). Nothing is logged
+    per event, so there is no per-event time to line up with a member's request. The counts are
+    logged unlinked, once per window (an hour), by a background task when the window ends
+    (`app/jobs/privacy_counts.py`), never from inside a request: the line's place in the log must
+    not sit next to the request that crossed the window. Per process, like the token ledger."""
 
     def __init__(self, window_s: int = 3600, clock: Callable[[], float] = time.time) -> None:
         self.window_s = window_s
@@ -115,11 +117,22 @@ class PrivacyCounters:
         self._window_start = clock()
 
     def increment(self, name: str) -> None:
+        """Count only. Never logs, even when the window is over (the flusher does that)."""
         with self._lock:
-            due = self._clock() - self._window_start >= self.window_s
-            finished = self._take() if due else {}
             self._counts[name] += 1
+
+    def seconds_until_due(self) -> float:
+        with self._lock:
+            return max(0.0, self._window_start + self.window_s - self._clock())
+
+    def flush_if_due(self) -> bool:
+        """End the window and log its counts if it is over (the background flusher calls this)."""
+        with self._lock:
+            if self._clock() - self._window_start < self.window_s:
+                return False
+            finished = self._take()
         self._emit(finished)
+        return True
 
     def snapshot(self) -> dict[str, int]:
         with self._lock:

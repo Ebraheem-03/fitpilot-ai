@@ -23,6 +23,7 @@ from app.core.logging import (
     start_request,
 )
 from app.core.metrics import metrics
+from app.jobs.privacy_counts import privacy_flush_loop
 from app.jobs.purge_chats import purge_loop
 from app.services import readiness
 
@@ -36,11 +37,14 @@ async def lifespan(_: FastAPI) -> AsyncIterator[None]:
     purge: asyncio.Task[None] | None = None
     if settings.chat_purge_enabled:  # 90-day chat retention: now, then daily (ADR-0014 §6)
         purge = asyncio.create_task(purge_loop(settings.chat_purge_interval_s))
+    # the hourly privacy.counts line, written outside any request (core/logging.py)
+    flusher = asyncio.create_task(privacy_flush_loop(privacy_counters))
     yield
-    if purge is not None:
-        purge.cancel()
-        with contextlib.suppress(asyncio.CancelledError):
-            await purge
+    for task in (purge, flusher):
+        if task is not None:
+            task.cancel()
+            with contextlib.suppress(asyncio.CancelledError):
+                await task
     privacy_counters.flush()  # the unlinked counts of the last, unfinished window
 
 
