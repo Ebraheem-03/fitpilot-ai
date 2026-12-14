@@ -368,12 +368,19 @@ export class LiveEngine {
       tMs,
     );
     const producedAt = this.deps.now();
-    this.recorder?.frame({ tMs, analysis, tracking, shown: decision.shown });
+    // One guarded count feeds the display, the recorded events and the set summary (principle 3):
+    // a rep counts only when the frame that completed it was reliable, so what the member sees,
+    // the `rep_completed` events and `set_completed.reps` always agree.
+    const counted =
+      this.state.reps + (analysis?.tracking.reliable && analysis.repCompleted ? 1 : 0);
+    const guarded = analysis
+      ? { ...analysis, reps: counted, repCompleted: counted > this.state.reps }
+      : null;
+    this.recorder?.frame({ tMs, analysis: guarded, tracking, shown: decision.shown });
     this.update({
       tracking,
       landmarks,
-      // never advance the displayed count on a frame the analyzer called unreliable (principle 3)
-      reps: analysis?.tracking.reliable ? analysis.reps : this.state.reps,
+      reps: counted,
       phase: analysis?.phase ?? this.state.phase,
       latencyMs: Math.round(producedAt - grabbedAt),
       cue: decision.active,

@@ -417,6 +417,58 @@ describe("LiveEngine: the count and the status the member sees (FR-04, principle
   });
 });
 
+describe("LiveEngine: the recorded set agrees with the count shown (FR-06/07, principle 3)", () => {
+  it("records no rep and no cue for a rep the analyzer claimed on an unreliable frame; count, events and summary agree", async () => {
+    // scripted analyzer: on unreliable frame 10 it claims a rep and offers a cue; from frame 45 it
+    // is reliable, still reporting reps 1 (it never reports that rep again as completed), and
+    // genuinely completes a second rep at frame 90
+    let n = 0;
+    const scripted = (): Analyzer => ({
+      reset: () => {},
+      step: () => {
+        const reliable = n >= 45;
+        const reps = n >= 90 ? 2 : n >= 10 ? 1 : 0;
+        const claimed = n === 10;
+        const result = {
+          phase: "top",
+          reps,
+          repCompleted: claimed || n === 90,
+          tracking: { reliable, confidence: reliable ? 0.9 : 0.3 },
+          features: null,
+          cues: claimed
+            ? [
+                {
+                  rule_id: "squat.depth.shallow",
+                  ruleset_version: 4,
+                  message_id: "squat_depth_shallow_v1",
+                  message: "Try sitting a little deeper if it feels comfortable.",
+                  measurements: { min_knee_angle: 130 },
+                  priority: 1,
+                },
+              ]
+            : [],
+        };
+        n += 1;
+        return result;
+      },
+    });
+    const recorder = new SessionRecorder({ exerciseId: "bodyweight_squat" });
+    const h = harness({ analyzer: scripted, options: { recorder } });
+    await h.engine.start();
+    await h.play(4000);
+    // the displayed count only gained the rep a reliable frame completed
+    expect(h.snap().reps).toBe(1);
+    h.engine.stop();
+    const events = recorder.events;
+    const reps = events.filter((e) => e.type === "rep_completed");
+    expect(reps).toHaveLength(1);
+    expect(reps[0]).toMatchObject({ rep_index: 0 });
+    expect(events.filter((e) => e.type === "feedback_shown")).toEqual([]);
+    // the saved set says what the member was shown
+    expect(events.find((e) => e.type === "set_completed")).toMatchObject({ reps: 1 });
+  });
+});
+
 /**
  * The shallow feed the cue e2e uses (fake-camera.ts), replayed from the recorded lite-model
  * landmarks of the mannequin's first descent: 1 s standing, then 7 shallow reps (~130° knee) of
